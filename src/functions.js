@@ -1,4 +1,3 @@
-import { skilledActive, skilledCombatOnly, skilledCanGain, skilledStorage } from './skilled.js';
 import { global, save, message_logs, message_filters, webWorker, keyMultiplier, intervals, resizeGame, atrack, p_on, quantum_level, tmp_vars, exTrialSeal, exTrialVerify, exSuperValid, exIsSuper } from './vars.js';
 import { loc } from './locale.js';
 import { races, traits, genus_def, traitSkin, fathomCheck } from './races.js';
@@ -236,6 +235,10 @@ export function tspeedBuy(){
 export function tspeedSet(n){
     n = Math.floor(Number(n)) || 1;
     global.settings['tspeed'] = n < 2 ? 1 : Math.min(n, tspeedMax());
+    if (webWorker.s){
+        gameLoop('stop');
+        gameLoop('start');
+    }
 }
 
 // Adds accelerated time if enough time has passed since `global.stats.current`. Returns true if there was accelerated
@@ -736,7 +739,6 @@ export function resetResBuffer(){
 }
 
 export function modRes(res,val,notrack){
-    if (!skilledCanGain(val) && res !== global.race.species){ return false; }
     if(res === 'Food' && global.race['fasting']){
         global.resource[res].amount = 0;
         return false;
@@ -1420,7 +1422,6 @@ export function darkEffect(universe, flag, info, inputs){
 export const calc_mastery = (function(){
     var mastery;
     return function(recalc){
-        if (skilledActive()){ return 0; }
         if (mastery && !recalc){
             return mastery;
         }
@@ -2037,15 +2038,11 @@ function divineTrialAdjust(costs, offset, wiki){
 }
 
 function redTapeAdjust(costs, offset, wiki){
-    if (expMod('know') !== 1 && (costs['Knowledge'] || costs['Omniscience'])){
+    if (expMod('know') !== 1 && costs['Knowledge']){
         var newCosts = {};
         Object.keys(costs).forEach(function (res){
-            if (res === 'Knowledge' || res === 'Omniscience'){
-                newCosts[res] = function(){
-                    let multiplier = expMod('know');
-                    if (res === 'Omniscience'){ multiplier = 1 + (multiplier - 1) / 3; }
-                    return Math.round(costs[res](offset, wiki) * multiplier);
-                }
+            if (res === 'Knowledge'){
+                newCosts[res] = function(){ return Math.round(costs[res](offset, wiki) * expMod('know')); }
             }
             else {
                 newCosts[res] = function(){ return costs[res](offset, wiki); }
@@ -2867,7 +2864,7 @@ export function calcGenomeScore(genome,wiki,tRanks){
     
     if (!wiki){
         // Expansion: +1 gene for every Ascension and Apotheosis you have done, with no cap
-        genes += skilledActive() ? 0 : (global.stats['ex_genes'] || 0);
+        genes += global.stats['ex_genes'] || 0;
     }
     if (wiki){
         genes += wiki.technophobe * 4;
@@ -2953,7 +2950,7 @@ export function calcGenomeScore(genome,wiki,tRanks){
     }
 
     // Expansion 3.0: superusers get unlimited race points
-    if (!wiki && exIsSuper() && !skilledActive()){ return Infinity; }
+    if (!wiki && exIsSuper()){ genes += 1000000; }
     return genes;
 }
 
@@ -3655,7 +3652,7 @@ export function getTraitDesc(info, trait, opts){
                             data.rank =  4;
                             break;
                         case 4:
-                            data.rank = exIsSuper() ? 5 : 4;
+                            data.rank =  4;
                             break;
                     }
                 },
@@ -3680,10 +3677,7 @@ export function getTraitDesc(info, trait, opts){
                             data.rank =  2;
                             break;
                         case 4:
-                            data.rank = 3;
-                            break;
-                        case 5:
-                            data.rank = 4;
+                            data.rank =  3;
                             break;
                     }
                 },
@@ -3719,7 +3713,6 @@ export function infLevel(key){
 
 // ---- Expansion challenge modifiers ----
 export function expMod(kind){
-    let skillStorage = kind === 'storage' ? skilledStorage() : 1;
     let m = 1;
     switch (kind){
         case 'food': m *= 1 + infLevel('inf_granary') * 0.02 + (perkLvl('barren_soil') + perkLvl('gauntlet')) * 0.01; break;
@@ -3729,7 +3722,7 @@ export function expMod(kind){
         case 'tax': m *= 1 + infLevel('inf_treasury') * 0.02 + (perkLvl('land_limit') + perkLvl('gauntlet')) * 0.01; break;
         case 'growth': m *= 1 + infLevel('inf_fertility') * 0.03 + perkLvl('doomsday') * 0.02 + perkLvl('eden_gate') * 0.03; break;
     }
-    m *= exBonus(kind) * skillStorage;
+    m *= exBonus(kind);
     let p = exPenalty(kind);
     switch (kind){
         case 'food':
@@ -4123,7 +4116,6 @@ export function expPrestigeNeed(){
     return need;
 }
 export function expSafety(){
-    if (skilledActive()){ return false; }
     return expPrestige() >= expPrestigeNeed();
 }
 

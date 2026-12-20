@@ -183,6 +183,11 @@ window.EVOLVE_FORK_UPGRADES = [
     "max": 0
    },
    {
+    "k": "vp_hunger",
+    "name": "Void Hunger",
+    "max": 0
+   },
+   {
     "k": "vp_hollow",
     "name": "Hollow Space",
     "max": 0
@@ -206,63 +211,6 @@ window.EVOLVE_FORK_UPGRADES = [
     "k": "vp_rift",
     "name": "Rift Echo",
     "max": 0
-   }
-  ]
- },
- {
-  "title": "Conquest Legacy",
-  "note": "Permanent (stats.ex3.up_conquest)",
-  "path": [
-   "stats",
-   "ex3",
-   "up_conquest"
-  ],
-  "items": [
-   {
-    "k": "cq_legion",
-    "name": "Veteran Doctrine",
-    "max": 0
-   },
-   {
-    "k": "cq_supply",
-    "name": "Enduring Supply Lines",
-    "max": 0
-   },
-   {
-    "k": "cq_rations",
-    "name": "Campaign Granaries",
-    "max": 0
-   }
-  ]
- },
- {
-  "title": "Eclipse Legacy",
-  "note": "Permanent (stats.ex3.up_eclipse)",
-  "path": [
-   "stats",
-   "ex3",
-   "up_eclipse"
-  ],
-  "items": [
-   {
-    "k": "ecp_vault",
-    "name": "Twilight Vault",
-    "max": 0
-   },
-   {
-    "k": "ecp_legion",
-    "name": "Eternal Legion",
-    "max": 0
-   },
-   {
-    "k": "ecp_harvest",
-    "name": "Dawn Harvest",
-    "max": 0
-   },
-   {
-    "k": "ecp_dawn",
-    "name": "Lasting Dawn",
-    "max": 20
    }
   ]
  },
@@ -453,7 +401,7 @@ window.EVOLVE_FORK_UPGRADES = [
    },
    {
     "k": "ex_shipyard",
-    "name": "Grand Depot",
+    "name": "Grand Shipyard",
     "max": 0
    },
    {
