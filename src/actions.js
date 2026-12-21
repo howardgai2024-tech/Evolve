@@ -22,7 +22,7 @@ import { defineGovernor, govActive, removeTask, gov_tasks } from './governor.js'
 import { bioseed } from './resets.js';
 import { loadTab } from './index.js';
 import { perkRank } from './functions.js';
-import { exHooks, towerHooks, exScenarioList, exScenarioUnlocked, exScenarioArt } from './expansion2.js';
+import { exHooks, towerHooks, exScenarioList, exScenarioUnlocked, exScenarioArt, exBuildingEffect } from './expansion2.js';
 
 export const actions = {
     evolution: {
@@ -5349,7 +5349,7 @@ function genus_condition(r,t){
     return ((global.tech[t] && global.tech[t] === r) || (global.evolution['gselect'])) && f < 100;
 }
 
-registerPathContent(actions, { costMultiplier, spaceCostMultiplier, payCosts, incrementStruct, powerModifier });
+registerPathContent(actions, { costMultiplier, spaceCostMultiplier, payCosts, incrementStruct, powerModifier, exBuildingEffect });
 
 [...expansionGenera,'omnivore'].forEach(genus => {
     actions.evolution[`ex_${genus}`] = {
@@ -6515,6 +6515,11 @@ export function setAction(c_action,action,type,old,prediction){
     }
     if (c_action['region']){
         action = c_action.region;
+    }
+    // Older saves may not contain newly unlocked structures yet. Initialize
+    // their defaults before power controls and Vue bind to the saved state.
+    if (typeof c_action.struct === 'function'){
+        initStruct(c_action);
     }
     if (c_action['powered'] && !global[action][type]['on']){
         global[action][type]['on'] = 0;
