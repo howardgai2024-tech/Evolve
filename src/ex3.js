@@ -3,7 +3,7 @@
 import { global, exTrialSeal, exIsSuper, exSuperMint } from './vars.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
-import { messageQueue, vBind } from './functions.js';
+import { messageQueue, vBind, drawPet } from './functions.js';
 import { arenaOpts } from './exarena.js';
 
 // ------------------------------------------------------------------ save hook (called right before every save)
@@ -168,7 +168,7 @@ export function exPetRelease(i){
 export function exPetRename(i, name){
     name = String(name || '').replace(/[<>&"'`]/g, '').trim().slice(0, 24);
     if (!name){ return; }
-    if (i === 'orig'){ if (global.race['pet']){ global.race.pet.custom = name; $('#playerPet').empty(); } }
+    if (i === 'orig'){ if (global.race['pet']){ global.race.pet.custom = name; $('#playerPet').empty(); drawPet(); } }
     else if (pets()[i]){ pets()[i].name = name; }
 }
 function petBonus(kind){
@@ -223,6 +223,7 @@ export function exPetPanel(parent){
                     <div style="display:flex;gap:.25rem;margin-top:.2rem">
                         <input class="input is-small" style="width:8rem" maxlength="24" :placeholder="p.name" v-model="names[p.i]">
                         <button class="button is-small" @click="rename(p.i)">${loc('ex3_pet_rename')}</button>
+                        <button class="button is-small" :disabled="!canPet(p.i)" @click="pet(p.i)">{{ 'ex4_pet_pet' | label }}</button>
                         <button v-if="p.i !== 'orig'" class="button is-small is-outlined" @click="release(p.i)">${loc('ex3_pet_release')}</button>
                     </div>
                 </div>
@@ -250,7 +251,13 @@ export function exPetPanel(parent){
                 return out;
             },
             rename(i){ exPetRename(i, this.names[i]); this.names[i] = ''; this.t.n++; },
-            release(i){ exPetRelease(i); this.t.n++; }
+            release(i){ exPetRelease(i); this.t.n++; },
+            canPet(i){ this.t.n; if (i === 'orig'){ return global.race['pet'] && global.race.pet.pet === 0; } let p = pets()[i]; return p && !(p.cool > 0); },
+            pet(i){
+                if (i === 'orig'){ if (global.race['pet'] && global.race.pet.pet === 0){ global.race.pet.pet = 60; messageQueue(loc(`event_${global.race.pet.type}_pet_success`,[(global.race.pet.custom || loc(`event_${global.race.pet.type}_name${global.race.pet.name}`))]),false,false,['events','minor_events']); } }
+                else if (pets()[i]){ pets()[i].cool = 60; messageQueue(loc('ex4_pet_happy',[pets()[i].name]),false,false,['events','minor_events']); }
+                this.t.n++;
+            }
         }
     });
 }
@@ -362,5 +369,6 @@ let dayCount = 0;
 export function exCoreDaily(){
     eventTick();
     dayCount++;
+    pets().forEach(function(p){ if (p.cool > 0){ p.cool--; } });
     if (dayCount % 120 === 0){ superCheck(); }
 }

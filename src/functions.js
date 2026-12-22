@@ -265,6 +265,35 @@ window.exportGame = function exportGame(){
     return LZString.compressToBase64(JSON.stringify(global)) + (exHooks.exportSuffix ? exHooks.exportSuffix() : '');
 }
 
+function exRepairJson(text){
+    try { return JSON.parse(text); } catch (e){}
+    let t = String(text).replace(/^\uFEFF/, '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+    // a missing comma between two lines/values
+    t = t.replace(/(["\d\]}el])(\s*\n\s*)(")/g, function(m, a, b, c){ return a + ',' + b + c; });
+    // trailing commas
+    t = t.replace(/,(\s*[}\]])/g, '$1');
+    // close anything left open (a deleted closing line), skipping strings
+    let stack = [], inStr = false, esc = false, out = '';
+    for (let i = 0; i < t.length; i++){
+        let c = t[i];
+        if (inStr){ if (esc){ esc = false; } else if (c === '\\'){ esc = true; } else if (c === '"'){ inStr = false; } out += c; continue; }
+        if (c === '"'){ inStr = true; out += c; continue; }
+        if (c === '{' || c === '['){ stack.push(c === '{' ? '}' : ']'); out += c; continue; }
+        if (c === '}' || c === ']'){
+            // closer that does not match the newest opener: insert the missing closers first
+            while (stack.length && stack[stack.length - 1] !== c){ out = out.replace(/,\s*$/, '') + stack.pop(); }
+            if (stack.length){ stack.pop(); out += c; }
+            continue;
+        }
+        out += c;
+    }
+    if (inStr){ out += '"'; }
+    out = out.replace(/[,:]\s*$/, '');
+    while (stack.length){ out = out.replace(/,\s*$/, '') + stack.pop(); }
+    out = out.replace(/,(\s*[}\]])/g, '$1');
+    return JSON.parse(out);
+}
+
 window.importGame = function importGame(data,utf16){
     // Expansion 3.0: a superuser token at the end of the code ("!EVSU." + token) is kept on this computer only
     if (!utf16 && typeof data === 'string' && data.indexOf('!EVSU.') !== -1){
@@ -273,7 +302,8 @@ window.importGame = function importGame(data,utf16){
         if (exSuperValid(parts[1])){ try { localStorage.setItem('evolve-su', parts[1]); } catch (e){} }
     }
     if (!utf16 && typeof data === 'string'){ data = data.trim(); }
-    let saveState = JSON.parse(utf16 ? LZString.decompressFromUTF16(data) : LZString.decompressFromBase64(data));
+    if (!utf16 && typeof data === 'string'){ data = data.replace(/\s+/g, ''); }
+    let saveState = exRepairJson(utf16 ? LZString.decompressFromUTF16(data) : LZString.decompressFromBase64(data));
     if (saveState){ exTrialVerify(saveState); }
     if (saveState && 'evolution' in saveState && 'settings' in saveState && 'stats' in saveState && 'plasmid' in saveState.stats){
         if (webWorker.w){

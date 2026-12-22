@@ -1,7 +1,7 @@
 import { global, tmp_vars, save, message_logs, message_filters, webWorker } from './vars.js';
 import { loc, locales } from './locale.js';
 import { setupStats, alevel } from './achieve.js';
-import { vBind, initMessageQueue, clearElement, flib, tagEvent, gameLoop, popover, clearPopper, powerGrid, easterEgg, trickOrTreat, drawIcon } from './functions.js';
+import { vBind, initMessageQueue, clearElement, flib, tagEvent, gameLoop, popover, clearPopper, powerGrid, easterEgg, trickOrTreat, drawIcon, messageQueue } from './functions.js';
 import { tradeRatio, atomic_mass, supplyValue, marketItem, containerItem, loadEjector, loadSupply, loadAlchemy, initResourceTabs, drawResourceTab, tradeSummery } from './resources.js';
 import { defineJobs, } from './jobs.js';
 import { clearSpyopDrag } from './governor.js';
@@ -21,15 +21,53 @@ import { tspeedMax, tspeedSel, tspeedSet, tspeedBuy, tspeedCosts, tspeedCurrency
 import { exHooks } from './expansion2.js';
 import { drawEclipseTab } from './extower.js';
 
+function slotRead(i){
+    try {
+        let j = JSON.parse(localStorage.getItem(`evolved-slot-${i}`));
+        if (j && j.code){ return { name: j.name || '', code: j.code, when: new Date(j.time || 0).toLocaleString() }; }
+    } catch (e){}
+    return { name: '', code: '', when: '' };
+}
+
 export function mainVue(){
     vBind({
         el: '#mainColumn div:first-child',
         data: {
             s: global.settings,
             st: global.stats,
-            pr: global.prestige
+            pr: global.prestige,
+            slots: [slotRead(0), slotRead(1), slotRead(2)],
+            slotNames: [slotRead(0).name, slotRead(1).name, slotRead(2).name]
         },
         methods: {
+            slotSave(i){
+                let cur = slotRead(i);
+                if (cur.code && !confirm(loc('ex4_slot_overwrite',[cur.name || i + 1]))){ return; }
+                let name = (this.slotNames[i] || cur.name || loc('ex4_slot_default',[i + 1])).slice(0, 24);
+                try { localStorage.setItem(`evolved-slot-${i}`, JSON.stringify({ name: name, code: window.exportGame(), time: Date.now() })); }
+                catch (e){ messageQueue(loc('ex4_slot_fail'),'danger',false,['progress']); return; }
+                this.$set(this.slots, i, slotRead(i)); this.$set(this.slotNames, i, name);
+                messageQueue(loc('ex4_slot_saved',[name]),'success',false,['progress']);
+            },
+            slotRename(i){
+                let cur = slotRead(i);
+                if (!cur.code){ return; }
+                cur.name = (this.slotNames[i] || cur.name).slice(0, 24);
+                localStorage.setItem(`evolved-slot-${i}`, JSON.stringify(cur));
+                this.$set(this.slots, i, slotRead(i));
+            },
+            slotLoad(i){
+                let cur = slotRead(i);
+                if (!cur.code || !confirm(loc('ex4_slot_load_ask',[cur.name]))){ return; }
+                // keep the current game as a backup first
+                try { localStorage.setItem('evolved-before-slot', JSON.stringify({ code: window.exportGame(), time: Date.now() })); } catch (e){}
+                importGame(cur.code);
+            },
+            slotDelete(i){
+                if (!confirm(loc('ex4_slot_delete_ask',[slotRead(i).name]))){ return; }
+                localStorage.removeItem(`evolved-slot-${i}`);
+                this.$set(this.slots, i, slotRead(i)); this.$set(this.slotNames, i, '');
+            },
             swapTab(tab){
                 if (!global.settings.tabLoad){
                     loadTab(tab);
@@ -1564,6 +1602,17 @@ export function index(){
         </div>
         <div class="stringPack setting">
             <span>{{  | sPack}}</span>
+        </div>
+        <div class="importExport">
+            <div class="has-text-warning">{{ 'ex4_slots' | label }}</div>
+            <div v-for="(sl, i) in slots" :key="i" style="display:flex;gap:.3rem;align-items:center;flex-wrap:wrap;margin:.2rem 0">
+                <span style="min-width:4rem">{{ 'ex4_slot' | label }} {{ i + 1 }}</span>
+                <input class="input is-small" style="width:10rem" maxlength="24" v-model="slotNames[i]" @change="slotRename(i)" :placeholder="'ex4_slot_name' | label">
+                <button class="button is-small" @click="slotSave(i)">{{ 'ex4_slot_save' | label }}</button>
+                <button class="button is-small" :disabled="!sl.code" @click="slotLoad(i)">{{ 'ex4_slot_load' | label }}</button>
+                <button class="button is-small" :disabled="!sl.code" @click="slotDelete(i)">{{ 'ex4_slot_delete' | label }}</button>
+                <span class="has-text-advanced" v-if="sl.code">{{ sl.when }}</span>
+            </div>
         </div>
         <div class="importExport">
             <b-field label="${loc('import_export')}">
