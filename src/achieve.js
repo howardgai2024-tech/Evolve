@@ -27,6 +27,7 @@ const achieve_list = {
         'extinct_satyr','extinct_phoenix','extinct_salamander','extinct_yeti','extinct_wendigo','extinct_tuskin','extinct_kamel','extinct_balorg',
         'extinct_imp','extinct_seraph','extinct_unicorn','extinct_synth','extinct_nano','extinct_ghast','extinct_shoggoth','extinct_dwarf',
         'extinct_raccoon','extinct_lichen','extinct_wyvern','extinct_beholder','extinct_djinn','extinct_narwhal','extinct_bombardier','extinct_nephilim','extinct_golemite','extinct_strix','extinct_musteli','extinct_ovine','extinct_froglin','extinct_beetleborn','extinct_mycelid','extinct_thornkin','extinct_krakenite','extinct_emberling','extinct_frostkin','extinct_sprite',
+        'extinct_lumenar','extinct_vesperi','extinct_stoatling','extinct_lynxar','extinct_pixelkin','extinct_colossan','extinct_skinkal','extinct_basilar','extinct_kestrian','extinct_mosskin','extinct_truffler','extinct_cicadan','extinct_mudskipper','extinct_anglerfin','extinct_pixiwing','extinct_willowisp','extinct_cinderkin','extinct_magmara','extinct_glaciar','extinct_snowhare','extinct_dunemole','extinct_mirageling','extinct_scarabin','extinct_cindrake','extinct_hexling','extinct_halcyon','extinct_cherubi','extinct_lumina','extinct_mechanoid','extinct_cybershade','extinct_nanoswarm','extinct_gazer','extinct_tentaclid','extinct_voidling',
         'extinct_junker','extinct_sludge','extinct_ultra_sludge','extinct_custom','extinct_hybrid'
     ],
     genus: [

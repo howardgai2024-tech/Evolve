@@ -475,6 +475,8 @@ export function challengesPage(content){
     {
         let exp = infoBoxBuilder(mainContent,{ name: 'exp_intro', template: 'challenges', paragraphs: 6, break: [4,5,6], h_level: 2 });
         sideMenu('add',`challenges-gameplay`,'exp_intro',loc('wiki_challenges_exp_intro'));
+        mainContent.append(`<div id="challenges-skilled" class="infoBox"><h2 class="has-text-caution">${loc('ex4_wiki_skilled_t')}</h2><div>${loc('ex4_wiki_skilled')}</div></div>`);
+        sideMenu('add',`challenges-gameplay`,'skilled',loc('ex4_wiki_skilled_t'));
         {
             let box = infoBoxBuilder(exp,{ name: 'exp_genes', template: 'challenges', paragraphs: 7, h_level: 2 });
             subSideMenu('add',`challenges-gameplay`,'exp_genes',loc('wiki_challenges_exp_genes'));

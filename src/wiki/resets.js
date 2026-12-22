@@ -305,4 +305,10 @@ export function resetsPage(content){
     prestigeCalc(section,'plasmid',false,'eden');
     prestigeCalc(section,'phage',false,'eden');
     sideMenu('add',`resets-prestige`,'eden',loc('wiki_resets_eden'));
+
+    // Fan fork resets
+    [['extinction','ex4_wiki_reset_extinction'],['abyssal','ex4_wiki_reset_abyssal'],['transcend','ex4_wiki_reset_transcend'],['pharaoh','ex4_wiki_reset_pharaoh']].forEach(function(r){
+        mainContent.append(`<div id="resets-${r[0]}" class="infoBox"><h2 class="has-text-caution">${loc(`${r[1]}_t`)}</h2><div>${loc(r[1])}</div></div>`);
+        sideMenu('add',`resets-prestige`,r[0],loc(`${r[1]}_t`));
+    });
 }

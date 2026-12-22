@@ -13,7 +13,8 @@ export const changeList = [
             `Changes: Grand Hotel is now a normal Hotel building (20 citizens, very expensive); the Grand Shipyard is replaced by the Depot in every path; Grand Observatory adds base Knowledge and disappears when fully built; Colosseum gives +2 minimum morale per level; Skyscrapers give storage after 10 floors.`,
             `Changes: permanent Eclipse perks bought with Eclipse Stones; Conquest Marks (Fortress Conquest) buy permanent trophies; Radiant Champions cost more each and need housing (Radiant Hall); harder Pyramid and Pharaoh reset (no Supercoiled Plasmids); 5 new Oblivion buildings with story messages; Settings: 3 named save slots, Spire floor selector, "All" multiplier key, keys 8 and 9 for Map and Events.`,
             `Save codes: a damaged or hand-edited save code with a missing line or bracket is repaired automatically on import; the Save Editor has a two-column compare view. The first two players to reach Extinction after this update become admins.`,
-            `Save migration: saves now carry a schema number and are upgraded step by step; buildings the game does not know are parked in the save and handed back if they return, so codes from other versions load. Abyss: a mini boss pair on floors ending in 5. Locked achievements show current%/(best%) with a grey or yellow bar.`
+            `Save migration: saves now carry a schema number and are upgraded step by step; buildings the game does not know are parked in the save and handed back if they return, so codes from other versions load. Abyss: a mini boss pair on floors ending in 5. Locked achievements show current%/(best%) with a grey or yellow bar.`,
+            `New: Skilled Runs (Tight Storage, Architect, Campaign; tiers 1-5 in Settings; Human only, no perks). 34 new species so every genus has five. The wiki lists the fan fork resets and Skilled Runs.`
         ]
     },
     {

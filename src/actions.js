@@ -5352,6 +5352,7 @@ const raceList = [
     'ghast','shoggoth',
     'dwarf','raccoon','lichen','wyvern','beholder','djinn','narwhal','bombardier','nephilim',
     'golemite','strix','musteli','ovine','froglin','beetleborn','mycelid','thornkin','krakenite','emberling','frostkin','sprite',
+    'lumenar','vesperi','stoatling','lynxar','pixelkin','colossan','skinkal','basilar','kestrian','mosskin','truffler','cicadan','mudskipper','anglerfin','pixiwing','willowisp','cinderkin','magmara','glaciar','snowhare','dunemole','mirageling','scarabin','cindrake','hexling','halcyon','cherubi','lumina','mechanoid','cybershade','nanoswarm','gazer','tentaclid','voidling',
     'custom','hybrid'
 ];
 raceList.forEach(function(race){
