@@ -154,7 +154,7 @@ export const arpaProjects = {
         grant: 'ex_skyscraper',
         effect(){
             let r = global.tech['ex_skyscraper'] || 0;
-            return loc('arpa_projects_ex_skyscraper_effect',[3, r * 3]);
+            return loc('arpa_projects_ex_skyscraper_effect',[3, Math.min(r, 10) * 3, 10, 2, Math.max(0, r - 10) * 2]);
         },
         cost: {
             Money(offset,wiki){ return costMultiplier('ex_skyscraper', offset, 2000000, 1.07, wiki); },
@@ -163,49 +163,17 @@ export const arpaProjects = {
             Brick(offset,wiki){ return costMultiplier('ex_skyscraper', offset, 40000, 1.07, wiki); }
         }
     },
-    // Orbital Shipyard: trade fleets and cargo haulers
-    ex_shipyard: {
-        title(){ return loc('arpa_projects_ex_shipyard_title'); },
-        desc(){ return loc('arpa_projects_ex_shipyard_desc'); },
-        reqs: { space_explore: 2 },
-        grant: 'ex_shipyard',
-        effect(){
-            let r = global.tech['ex_shipyard'] || 0;
-            return loc('arpa_projects_ex_shipyard_effect',[4, r * 4]);
-        },
-        cost: {
-            Money(offset,wiki){ return costMultiplier('ex_shipyard', offset, 4000000, 1.07, wiki); },
-            Titanium(offset,wiki){ return costMultiplier('ex_shipyard', offset, 100000, 1.07, wiki); },
-            Alloy(offset,wiki){ return costMultiplier('ex_shipyard', offset, 60000, 1.07, wiki); },
-            Polymer(offset,wiki){ return costMultiplier('ex_shipyard', offset, 50000, 1.07, wiki); }
-        }
-    },
-    // Grand Hotel: tourists bring money and good moods
-    ex_hotel: {
-        title(){ return loc('arpa_projects_ex_hotel_title'); },
-        desc(){ return loc('arpa_projects_ex_hotel_desc'); },
-        reqs: { theatre: 2 },
-        grant: 'ex_hotel',
-        effect(){
-            let r = global.tech['ex_hotel'] || 0;
-            return loc('arpa_projects_ex_hotel_effect',[1, 3, Math.min(r, 15), 15, r * 3]);
-        },
-        cost: {
-            Money(offset,wiki){ return costMultiplier('ex_hotel', offset, 1500000, 1.07, wiki); },
-            Plywood(offset,wiki){ return costMultiplier('ex_hotel', offset, 30000, 1.07, wiki); },
-            Brick(offset,wiki){ return costMultiplier('ex_hotel', offset, 30000, 1.07, wiki); },
-            Furs(offset,wiki){ return costMultiplier('ex_hotel', offset, 60000, 1.07, wiki); }
-        }
-    },
     // Grand Observatory: scholars from everywhere make research cheaper
     ex_observatory: {
         title(){ return loc('arpa_projects_ex_observatory_title'); },
         desc(){ return loc('arpa_projects_ex_observatory_desc'); },
         reqs: { high_tech: 7 },
         grant: 'ex_observatory',
+        // it can be built 20 times; after that the project disappears
+        condition(){ return (global.tech['ex_observatory'] || 0) < 20; },
         effect(){
             let r = global.tech['ex_observatory'] || 0;
-            return loc('arpa_projects_ex_observatory_effect',[1, Math.min(r, 20), 20]);
+            return loc('arpa_projects_ex_observatory_effect',[1, Math.min(r, 20), 20, 5000, 5000 * r]);
         },
         cost: {
             Money(offset,wiki){ return costMultiplier('ex_observatory', offset, 3000000, 1.08, wiki); },
@@ -222,7 +190,7 @@ export const arpaProjects = {
         grant: 'ex_colosseum',
         effect(){
             let r = global.tech['ex_colosseum'] || 0;
-            return loc('arpa_projects_ex_colosseum_effect',[2, 1, r * 2, Math.min(r, 10), 10]);
+            return loc('arpa_projects_ex_colosseum_effect',[2, 2, r * 2, Math.min(r, 10) * 2, 20]);
         },
         cost: {
             Money(offset,wiki){ return costMultiplier('ex_colosseum', offset, 1200000, 1.07, wiki); },
@@ -236,7 +204,6 @@ export const arpaProjects = {
         desc: loc('arpa_projects_depot_desc'),
         reqs: { high_tech: 6, storage: 4 },
         grant: 'tp_depot',
-        path: ['truepath'],
         effect(){
             return loc(global.tech['isolation'] ? 'arpa_projects_depot_effect_iso' : 'arpa_projects_depot_effect',[5,50]);
         },

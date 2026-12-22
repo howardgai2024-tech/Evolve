@@ -1532,6 +1532,42 @@ export const actions = {
                 return pop;
             }
         },
+        hotel: {
+            id: 'city-hotel',
+            title: loc('city_hotel'),
+            desc(){
+                return loc('city_hotel_desc',[$(this)[0].citizens()]);
+            },
+            category: 'residential',
+            reqs: { housing: 3, theatre: 2 },
+            not_trait: ['cataclysm','lone_survivor'],
+            cost: {
+                Money(offset){ return costMultiplier('hotel', offset, 2500000, 1.45); },
+                Plywood(offset){ return costMultiplier('hotel', offset, 30000, 1.4); },
+                Brick(offset){ return costMultiplier('hotel', offset, 30000, 1.4); },
+                Furs(offset){ return costMultiplier('hotel', offset, 60000, 1.4); }
+            },
+            effect(){
+                return loc('plus_max_citizens',[$(this)[0].citizens()]);
+            },
+            action(args){
+                if (payCosts($(this)[0])){
+                    global['resource'][global.race.species].max += $(this)[0].citizens();
+                    incrementStruct('hotel','city');
+                    return true;
+                }
+                return false;
+            },
+            struct(){
+                return {
+                    d: { count: 0 },
+                    p: ['hotel','city']
+                };
+            },
+            citizens(){
+                return 20;
+            }
+        },
         apartment: {
             id: 'city-apartment',
             title(){

@@ -8884,6 +8884,10 @@ function midLoop(){
             let zen = global.resource.Zen.amount / (global.resource.Zen.amount + 5000);
             breakdown.c.Zen[loc('trait_calm_desc')] = `+${(zen * 100).toFixed(2)}%`;
         }
+        if (global.tech['ex_observatory']){
+            caps['Knowledge'] += Math.min(global.tech['ex_observatory'], 20) * 5000;
+            breakdown.c.Knowledge[loc('arpa_projects_ex_observatory_title')] = (Math.min(global.tech['ex_observatory'], 20) * 5000) + 'v';
+        }
         if (global.city['basic_housing']){
             let pop = global.city.basic_housing.count * actions.city.basic_housing.citizens();
             caps[global.race.species] += pop;
@@ -8893,6 +8897,11 @@ function midLoop(){
             let pop = global.tauceti.tau_housing.count * actions.tauceti.tau_home.tau_housing.citizens();
             caps[global.race.species] += pop;
             breakdown.c[global.race.species][housingLabel('small')] = pop + 'v';
+        }
+        if (global.city['hotel']){
+            let pop = global.city.hotel.count * actions.city.hotel.citizens();
+            caps[global.race.species] += pop;
+            breakdown.c[global.race.species][loc('city_hotel')] = pop + 'v';
         }
         if (global.city['cottage']){
             let pop = global.city.cottage.count * actions.city.cottage.citizens();
