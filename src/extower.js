@@ -1168,7 +1168,11 @@ export function spireMap(){
 }
 
 // ------------------------------------------------------------------ per game tick (from main.js long loop)
+let lastTowerDaily = 0;
 export function exTowerDaily(){
+    let nowT = Date.now();
+    if (nowT - lastTowerDaily < 400){ return; }
+    lastTowerDaily = nowT;
     if (global.portal && global.portal['ex_eclipse'] && global.portal.ex_eclipse.pyr){ pyramidState(); }
     if (global.portal && global.portal['spire'] && document.getElementById('exSpireMap')){ spireTick(); }
     if (global.settings && eclipseVisible() && !global.settings['showEclipse']){ global.settings['showEclipse'] = true; }

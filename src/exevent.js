@@ -210,7 +210,12 @@ exHooks.eventBonus = function(kind){
 // Expansion 3.0: passive Candy Canes come from real time played (1 per real minute), not game days or population,
 // so Time Speed and huge populations don't make them too easy. Daily quests, the boss and snowball fights give the rest.
 let lastWorld = 0;
+let lastEventTick = 0;
 export function eventTick(){
+    // Time Speed runs the long loop many times a second: the event only needs real-time updates
+    let nowT = Date.now();
+    if (nowT - lastEventTick < 700){ return; }
+    lastEventTick = nowT;
     if (!net.checked || Date.now() - net.checked > 600000){ eventSync(); }
     let ev = current();
     // the event ended (or the game went offline for good): troops at the Frost Tyrant come home

@@ -31,6 +31,8 @@ function exB(key, reqs, costs, mult){
         action(args){
             if (payCosts($(this)[0])){
                 incrementStruct($(this)[0]);
+                // missions that need this building appear right away (no page refresh)
+                setTimeout(function(){ renderEdenic(); }, 0);
                 return true;
             }
             return false;

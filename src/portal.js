@@ -7853,7 +7853,7 @@ export function mechRating(mech,boss){
 
 
 export function drawHellObservations(startup){
-    if (!global.settings.tabLoad && global.settings.civTabs !== ($(`#mainTabs > nav ul li`).length - 1) && !startup){
+    if (!global.settings.tabLoad && global.settings.civTabs !== 8 && !startup){
         return;
     }
     let info = $('#mTabObserve');
