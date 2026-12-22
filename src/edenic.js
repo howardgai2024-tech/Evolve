@@ -31,6 +31,10 @@ function exB(key, reqs, costs, mult){
         action(args){
             if (payCosts($(this)[0])){
                 incrementStruct($(this)[0]);
+                let n = global.eden[key] ? global.eden[key].count : 0;
+                if ([1, 5, 10, 20].includes(n) && loc(`ex4_story_${key}_${n}`) !== `ex4_story_${key}_${n}`){
+                    messageQueue(loc(`ex4_story_${key}_${n}`),'info',false,['progress']);
+                }
                 // missions that need this building appear right away (no page refresh)
                 setTimeout(function(){ renderEdenic(); }, 0);
                 return true;
@@ -2509,6 +2513,7 @@ const edenicModules = {
             prop(){ return exBanner('oblivion'); }
         },
         void_anchor: exB('void_anchor', { oblivion: 1 }, { Money: 5000000000, Neutronium: 5000000, Orichalcum: 6000000 }),
+        void_lantern: exB('void_lantern', { oblivion: 1 }, { Money: 6000000000, Neutronium: 6000000, Soul_Gem: 10 }, 1.24),
         gaze_void: exMission('gaze_void', { oblivion: 1 }, ['oblivion',2],
             { Money: 40000000000, Asphodel_Powder: 40000 },
             function(){ global.settings.eden['wastes'] = true; },
@@ -2520,6 +2525,9 @@ const edenicModules = {
             desc(){ return loc('ex_wastes_desc'); }
         },
         entropy_siphon: exB('entropy_siphon', { oblivion: 2 }, { Money: 8000000000, Orichalcum: 10000000, Stanene: 40000000 }),
+        memory_well: exB('memory_well', { oblivion: 2 }, { Money: 9000000000, Orichalcum: 9000000, Asphodel_Powder: 9000 }, 1.24),
+        hollow_forge: exB('hollow_forge', { oblivion: 2 }, { Money: 9500000000, Neutronium: 9000000, Adamantite: 40000000 }, 1.25),
+        null_garden: exB('null_garden', { oblivion: 2 }, { Money: 8500000000, Stanene: 30000000, Nano_Tube: 30000000 }, 1.24),
         bone_cathedral: exB('bone_cathedral', { oblivion: 2 }, { Money: 7000000000, Neutronium: 8000000, Soul_Gem: 20 }, 1.22),
         heart_expedition: exMission('heart_expedition', { oblivion: 2 }, ['oblivion',3],
             { Money: 80000000000, Neutronium: 60000000, Orichalcum: 60000000 },
@@ -2532,6 +2540,7 @@ const edenicModules = {
             desc(){ return loc('ex_heart_desc'); },
             prop(){ return exBanner('extinction'); }
         },
+        echo_vault: exB('echo_vault', { oblivion: 3 }, { Money: 20000000000, Neutronium: 30000000, Soul_Gem: 40 }, 1.3),
         doom_engine: {
             id: 'eden-doom_engine',
             title(){ return loc('ex_doom_engine_title'); },

@@ -146,6 +146,11 @@ export const exBuildings = {
     // Expansion 3.0: the 5 Hell Abyss buildings were removed (the Abyss is now a raid in Oblivion)
     radiant_hall:     { s: 'eden',   kind: 'house_champ', per: 20, cap: 100, zone: 'gardens' },
     void_anchor:      { s: 'eden',   kind: 'storage', per: 2,   cap: 25, zone: 'oblivion' },
+    void_lantern:     { s: 'eden',   kind: 'know',    per: 1.2, cap: 20, zone: 'oblivion' },
+    memory_well:      { s: 'eden',   kind: 'growth',  per: 2.5, cap: 20, morale: 1, zone: 'oblivion' },
+    hollow_forge:     { s: 'eden',   kind: 'army',    per: 3,   cap: 20, zone: 'oblivion' },
+    null_garden:      { s: 'eden',   kind: 'food',    per: 3,   cap: 20, zone: 'oblivion' },
+    echo_vault:       { s: 'eden',   kind: 'reward',  per: 1,   cap: 10, zone: 'oblivion' },
     entropy_siphon:   { s: 'eden',   kind: 'tax',     per: 3,   cap: 25, zone: 'oblivion' },
     bone_cathedral:   { s: 'eden',   kind: 'growth',  per: 2,   cap: 25, morale: 1, zone: 'oblivion' },
     // Tower of Hell summit: reward for beating the Tower Lord (floor bonuses come from exbattle.js)
