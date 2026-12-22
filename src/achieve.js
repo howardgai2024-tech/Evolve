@@ -7,6 +7,7 @@ import { monsters } from './portal.js';
 import { loc } from './locale.js'
 import { perkRank, scenarioAchieves } from './functions.js';
 import { exPerkData, exMilestoneHTML, towerHooks } from './expansion2.js';
+import { exOwnedUpgrades } from './experm.js';
 
 const achieve_list = {
     misc: [
@@ -421,6 +422,15 @@ export function setupStats(){
     }
 }
 
+function exAchieveImpossible(a){
+    let sp = global.race && global.race.species;
+    if (!sp || sp === 'protoplasm'){ return false; }
+    let m = /^extinct_(.+)$/.exec(a);
+    if (m && races[m[1]] && !['custom','hybrid','junker','sludge','ultra_sludge'].includes(m[1])){ return m[1] !== sp; }
+    m = /^genus_(.+)$/.exec(a);
+    if (m && races[sp] && ['humanoid','carnivore','herbivore','small','giant','reptilian','avian','insectoid','plant','fungi','aquatic','fey','heat','polar','sand','demonic','angelic','synthetic','eldritch'].includes(m[1])){ return races[sp].type !== m[1]; }
+    return false;
+}
 export function drawAchieve(args){
     clearElement($('#achievePanel'));
     let achieve = $('#achievePanel');
@@ -462,6 +472,9 @@ export function drawAchieve(args){
             global.stats.ex_ach_best[achievement] = best;
             let label = pr ? `${pr[0]} / ${pr[1]} - ${pct}%/(${best}%)` : `0%/(${best}%)`;
             let fill = pct > 0 ? '#c9a43b' : '#555';
+            // red: cannot be earned in the current run (a different species/genus is already chosen)
+            let imp = exAchieveImpossible(achievement);
+            if (imp){ fill = '#c0392b'; label = `${label} (${loc('ex4_ach_impossible')})`; shown = 100; }
             let shown = pct > 0 ? pct : best;
             achieve.append($(`<b-tooltip :label="flair('${achievement}')" position="is-bottom" size="is-small" animated><div class="achievement ex-ach-locked"><span class="has-text-grey">${achievements[achievement].name}</span><span>${achievements[achievement].desc}</span><span class="ex-ach-bar" title="${label}"><span style="width:${shown}%;background:${fill}"></span></span><span class="ex-ach-pct">${label}</span></div></b-tooltip>`));
         });
@@ -2879,6 +2892,12 @@ export function drawPerks(){
         perks.append($(`<div class="has-text-caution">${loc(`perks_none`)}</div>`));
     }
     perks.append($(exMilestoneHTML(false)));
+    // infinite (permanent) upgrades you own, listed like the other perks
+    let owned = exOwnedUpgrades();
+    if (owned.length){
+        perks.append($(`<h3 class="has-text-warning" style="margin-top:1rem">${loc('ex4_inf_title')}</h3>`));
+        owned.forEach(o => perks.append($(`<div class="achievement"><span class="has-text-warning">${o.name} <span class="has-text-advanced">${o.lvl}</span></span><span>${o.desc}</span></div>`)));
+    }
 }
 
 export function drawStats(){

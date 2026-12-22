@@ -373,12 +373,25 @@ export function exMilestoneHTML(wiki){
     if (!wiki && global.race && global.race['divine_trial']){
         html += `<div class="has-text-danger">${loc('ex_milestones_trial')}</div>`;
     }
+    let pending = [];
     exMilestones.forEach(function(m){
         let done = !wiki && exMilestoneDone(m);
         let cur = wiki ? 0 : Math.min(m.get(), m.need);
         let bonus = Object.keys(m.b).map(function(k){ return loc(`ex_bonus_${k}`,[m.b[k]]); }).join(' ');
-        html += `<div class="ex-ms" style="display:flex;align-items:center;gap:.7rem;margin:.35rem 0;padding:.35rem .6rem;text-align:left;border:1px solid ${done ? '#c9a43b' : 'rgba(128,128,128,.35)'};border-radius:6px">${exIcon(m.icon, done || wiki, 36)}<div><span class="${done ? 'has-text-success' : 'has-text-warning'}">${loc(`ex_ms_${m.key}`)}</span> <span class="has-text-advanced">${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}${wiki ? '' : ` (${cur.toLocaleString()}/${m.need.toLocaleString()})`}</span><div>${bonus}</div></div></div>`;
+        if (wiki){
+            html += `<div class="ex-ms" style="display:flex;align-items:center;gap:.7rem;margin:.35rem 0;padding:.35rem .6rem;text-align:left;border:1px solid rgba(128,128,128,.35);border-radius:6px">${exIcon(m.icon, true, 36)}<div><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span> <span class="has-text-advanced">${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}</span><div>${bonus}</div></div></div>`;
+        }
+        else if (done){
+            // same layout as the original perk cards
+            html += `<div class="achievement"><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span><span>${bonus}</span></div>`;
+        }
+        else {
+            pending.push(`<div class="has-text-advanced">${loc(`ex_ms_${m.key}`)}: ${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])} (${cur.toLocaleString()}/${m.need.toLocaleString()}) - ${bonus}</div>`);
+        }
     });
+    if (!wiki && pending.length){
+        html += `<div style="margin-top:.4rem"><div class="has-text-caution">${loc('ex4_ms_pending')}</div>${pending.join('')}</div>`;
+    }
     html += `</div>`;
     return html;
 }

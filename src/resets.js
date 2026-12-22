@@ -860,7 +860,19 @@ export function apotheosis(){
 
 // Expansion: Extinction (end of the Oblivion section, which locks you out of Apotheosis)
 // type: 'extinction' (Oblivion), 'abyssal' (Abyssal Path ending) or 'transcend' (Pilgrim's Path ending)
+// Hell Sigils and Abyss Shards you are holding make every Expansion reset pay out more (small, logarithmic)
+function exCurrencyMult(){
+    let e = global.stats && global.stats.ex3 ? global.stats.ex3 : {};
+    let m = 1 + 0.03 * Math.log2(1 + Math.max(0, e.shards || 0)) + 0.03 * Math.log2(1 + Math.max(0, e.sigils || 0));
+    return Math.min(m, 1.6);
+}
 export function exResetGains(type){
+    let g = exResetGainsBase(type), m = exCurrencyMult();
+    ['plasmid','phage','supercoiled'].forEach(k => { if (g[k]){ g[k] = Math.round(g[k] * m); } });
+    if (g.harmony){ g.harmony = +(g.harmony * m).toFixed(2); }
+    return g;
+}
+function exResetGainsBase(type){
     let base = calcPrestige('descend');
     let stars = exStarGain(alevel());
     let micro = global.race.universe === 'micro';

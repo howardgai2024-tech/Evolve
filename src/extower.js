@@ -940,6 +940,7 @@ export function drawEclipseTab(){
             <input class="input is-small" type="number" min="1" style="width:5rem" v-model.number="st.buy">
             <button class="button is-small" @click="buy()">{{ buyLabel() }}</button>
             <button class="button is-small" v-if="!st.active" :disabled="st.golems < 1" @click="go()">${loc('ex3_eclipse_go')}</button>
+            <label class="checkbox"><input type="checkbox" v-model="st.autoGo"> ${loc('ex4_auto_go')}</label>
         </div>
         <div class="has-text-advanced">${loc('ex3_golem_info')}</div>
         <div class="has-text-advanced">{{ info() }}</div>
@@ -1268,6 +1269,10 @@ export function spireMap(){
 let lastTowerDaily = 0;
 export function exTowerDaily(){
     exOblivionDaily();
+    if (global.portal && global.portal['ex_eclipse'] && global.portal.ex_eclipse.autoGo){
+        let q = global.portal.ex_eclipse;
+        if (!q.active && q.golems > 0 && eclipseUncovered()){ eclipseStart(); }
+    }
     let nowT = Date.now();
     if (nowT - lastTowerDaily < 400){ return; }
     lastTowerDaily = nowT;

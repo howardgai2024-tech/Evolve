@@ -2069,11 +2069,15 @@ function divineTrialAdjust(costs, offset, wiki){
 }
 
 function redTapeAdjust(costs, offset, wiki){
-    if (expMod('know') !== 1 && costs['Knowledge']){
+    if (expMod('know') !== 1 && (costs['Knowledge'] || costs['Omniscience'])){
         var newCosts = {};
         Object.keys(costs).forEach(function (res){
             if (res === 'Knowledge'){
                 newCosts[res] = function(){ return Math.round(costs[res](offset, wiki) * expMod('know')); }
+            }
+            else if (res === 'Omniscience'){
+                // Knowledge discounts only work at a third of their strength on Omniscience
+                newCosts[res] = function(){ return Math.round(costs[res](offset, wiki) * (1 - (1 - expMod('know')) / 3)); }
             }
             else {
                 newCosts[res] = function(){ return costs[res](offset, wiki); }

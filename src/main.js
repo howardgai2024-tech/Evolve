@@ -2083,6 +2083,15 @@ function fastLoop(){
             power_generated[loc('city_mill_title2')] = -(power);
         }
 
+        ['wind_farm','geo_tap','solar_roof'].forEach(function(k){
+            if (global.city[k] && global.city[k].count > 0){
+                let power = powerModifier(global.city[k].count * actions.city[k].powered());
+                max_power += power;
+                power_grid -= power;
+                power_generated[loc(`city_${k}`)] = -(power);
+            }
+        });
+
         if (global.race['elemental'] && traits.elemental.vars()[0] === 'electric'){
             let power = powerModifier(highPopAdjust((global.resource[global.race.species].amount * traits.elemental.vars()[1]) ** 1.28));
             max_power -= power;

@@ -38,7 +38,8 @@ export function mainVue(){
             pr: global.prestige,
             slots: [slotRead(0), slotRead(1), slotRead(2)],
             spireFloor: 1,
-            slotNames: [slotRead(0).name, slotRead(1).name, slotRead(2).name]
+            slotNames: [slotRead(0).name, slotRead(1).name, slotRead(2).name],
+            slotCur: localStorage.getItem('evolved-slot-current') || ''
         },
         methods: {
             slotSave(i){
@@ -48,8 +49,10 @@ export function mainVue(){
                 try { localStorage.setItem(`evolved-slot-${i}`, JSON.stringify({ name: name, code: window.exportGame(), time: Date.now() })); }
                 catch (e){ messageQueue(loc('ex4_slot_fail'),'danger',false,['progress']); return; }
                 this.$set(this.slots, i, slotRead(i)); this.$set(this.slotNames, i, name);
+                localStorage.setItem('evolved-slot-current', name); this.slotCur = name;
                 messageQueue(loc('ex4_slot_saved',[name]),'success',false,['progress']);
             },
+            slotCurText(){ return this.slotCur ? loc('ex4_slot_current',[this.slotCur]) : loc('ex4_slot_current_none'); },
             slotRename(i){
                 let cur = slotRead(i);
                 if (!cur.code){ return; }
@@ -62,6 +65,7 @@ export function mainVue(){
                 if (!cur.code || !confirm(loc('ex4_slot_load_ask',[cur.name]))){ return; }
                 // keep the current game as a backup first
                 try { localStorage.setItem('evolved-before-slot', JSON.stringify({ code: window.exportGame(), time: Date.now() })); } catch (e){}
+                localStorage.setItem('evolved-slot-current', cur.name);
                 importGame(cur.code);
             },
             slotDelete(i){
@@ -1622,6 +1626,7 @@ export function index(){
         </div>
         <div class="importExport">
             <div class="has-text-warning">{{ 'ex4_slots' | label }}</div>
+            <div class="has-text-success">{{ slotCurText() }}</div>
             <div v-for="(sl, i) in slots" :key="i" style="display:flex;gap:.3rem;align-items:center;flex-wrap:wrap;margin:.2rem 0">
                 <span style="min-width:4rem">{{ 'ex4_slot' | label }} {{ i + 1 }}</span>
                 <input class="input is-small" style="width:10rem" maxlength="24" v-model="slotNames[i]" @change="slotRename(i)" :placeholder="'ex4_slot_name' | label">

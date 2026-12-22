@@ -2017,6 +2017,102 @@ export const actions = {
                 };
             },
         },
+        wind_farm: {
+            id: 'city-wind_farm',
+            title: loc('city_wind_farm'),
+            desc: loc('city_wind_farm'),
+            category: 'utility',
+            reqs: { wind_plant: 1, high_tech: 3 },
+            not_trait: ['cataclysm','lone_survivor'],
+            powered(){ return powerModifier(-3); },
+            power_reqs: { false: 1 },
+            cost: {
+                Money(offset){ return costMultiplier('wind_farm', offset, 9000, 1.31); },
+                Steel(offset){ return costMultiplier('wind_farm', offset, 900, 1.33); },
+                Copper(offset){ return costMultiplier('wind_farm', offset, 700, 1.33); },
+            },
+            effect(){
+                let power = $(this)[0].powered() * -1;
+                return `<div>${loc('space_dwarf_reactor_effect1',[power])}</div><div class="has-text-special">${loc('city_wind_farm_desc')}</div>`;
+            },
+            action(args){
+                if (payCosts($(this)[0])){
+                    incrementStruct('wind_farm','city');
+                    return true;
+                }
+                return false;
+            },
+            struct(){
+                return {
+                    d: { count: 0, on: 0 },
+                    p: ['wind_farm','city']
+                };
+            },
+        },
+        geo_tap: {
+            id: 'city-geo_tap',
+            title: loc('city_geo_tap'),
+            desc: loc('city_geo_tap'),
+            category: 'utility',
+            reqs: { high_tech: 4 },
+            not_trait: ['cataclysm','lone_survivor'],
+            powered(){ return powerModifier(-6); },
+            power_reqs: { false: 1 },
+            cost: {
+                Money(offset){ return costMultiplier('geo_tap', offset, 40000, 1.31); },
+                Titanium(offset){ return costMultiplier('geo_tap', offset, 2500, 1.33); },
+                Cement(offset){ return costMultiplier('geo_tap', offset, 3000, 1.33); },
+            },
+            effect(){
+                let power = $(this)[0].powered() * -1;
+                return `<div>${loc('space_dwarf_reactor_effect1',[power])}</div><div class="has-text-special">${loc('city_geo_tap_desc')}</div>`;
+            },
+            action(args){
+                if (payCosts($(this)[0])){
+                    incrementStruct('geo_tap','city');
+                    return true;
+                }
+                return false;
+            },
+            struct(){
+                return {
+                    d: { count: 0, on: 0 },
+                    p: ['geo_tap','city']
+                };
+            },
+        },
+        solar_roof: {
+            id: 'city-solar_roof',
+            title: loc('city_solar_roof'),
+            desc: loc('city_solar_roof'),
+            category: 'utility',
+            reqs: { high_tech: 5 },
+            not_trait: ['cataclysm','lone_survivor'],
+            powered(){ return powerModifier(-10); },
+            power_reqs: { false: 1 },
+            cost: {
+                Money(offset){ return costMultiplier('solar_roof', offset, 150000, 1.31); },
+                Alloy(offset){ return costMultiplier('solar_roof', offset, 3500, 1.33); },
+                Polymer(offset){ return costMultiplier('solar_roof', offset, 3500, 1.33); },
+            },
+            effect(){
+                let power = $(this)[0].powered() * -1;
+                return `<div>${loc('space_dwarf_reactor_effect1',[power])}</div><div class="has-text-special">${loc('city_solar_roof_desc')}</div>`;
+            },
+            action(args){
+                if (payCosts($(this)[0])){
+                    incrementStruct('solar_roof','city');
+                    return true;
+                }
+                return false;
+            },
+            struct(){
+                return {
+                    d: { count: 0, on: 0 },
+                    p: ['solar_roof','city']
+                };
+            },
+        },
         silo: {
             id: 'city-silo',
             title: loc('city_silo'),

@@ -41,6 +41,17 @@ export function riteBuy(k){
     if (s.total === 40){ messageQueue(loc('ex4_rite_forty'),'danger',false,['progress']); }
     return true;
 }
+// Restart the Rites: refunds all Void Essence spent on them
+export function ritesRestart(){
+    let s = st();
+    if (!s){ return 0; }
+    let back = 0;
+    Object.keys(s.up).forEach(function(k){ for (let i = 0; i < s.up[k]; i++){ back += Math.round(rites[k].base * (1.5 ** i)); } });
+    s.essence += back;
+    s.up = {};
+    s.total = 0;
+    return back;
+}
 export function riteBonus(kind){
     if (!global.eden || !global.eden['ex_rites'] || (global.race && (global.race['divine_trial'] || global.race['sk_storage'] || global.race['sk_architect'] || global.race['sk_campaign']))){ return 0; }
     let s = global.eden.ex_rites, t = 0;
@@ -77,7 +88,8 @@ export function oblivionPanel(){
                     <div>{{ r.desc }}</div>
                     <button class="button is-small" :disabled="!r.can" @click="buy(r.k)">{{ r.cost }}</button>
                 </div>
-            </div>`);
+            </div>
+            <button class="button is-small" style="margin-top:.4rem" @click="restart()">{{ restartText() }}</button>`);
         let tick = { n: 0 };
         vBind({
             el: `#${id}`,
@@ -92,7 +104,9 @@ export function oblivionPanel(){
                             can: !maxed && st().essence >= riteCost(k), cost: maxed ? loc('ex3_maxed') : loc('ex3_buy',[`${riteCost(k)} ${loc('ex4_essence')}`]) };
                     });
                 },
-                buy(k){ riteBuy(k); this.t.n++; }
+                buy(k){ riteBuy(k); this.t.n++; },
+                restartText(){ return loc('ex4_rites_restart'); },
+                restart(){ let b = ritesRestart(); messageQueue(loc('ex4_rites_refund',[b.toLocaleString()]),'info',false,['progress']); this.t.n++; }
             }
         });
         let timer = setInterval(function(){

@@ -2145,7 +2145,7 @@ const edenicModules = {
             desc(){ return `<div>${loc('ex_breach_veil_title')}</div><div class="has-text-danger">${loc('ex_breach_veil_warn')}</div>`; },
             reqs: { palace: 5, veil: 1 },
             grant: ['oblivion',1],
-            condition(){ return !global.tech['oblivion'] && !global.race['pilgrim_path'] && !(global.eden['apotheosis'] && global.eden.apotheosis.count > 0); },
+            condition(){ return !global.tech['oblivion'] && !global.race['pilgrim_path'] && !(global.eden['apotheosis'] && global.eden.apotheosis.count > 0) && !!(global.eden['infuser'] && global.eden.infuser.count >= 25); },
             queue_complete(){ return global.tech['oblivion'] ? 0 : 1; },
             no_queue(){ return true; },
             cost: {
@@ -2256,7 +2256,7 @@ const edenicModules = {
             desc: loc('eden_apotheosis'),
             reqs: { palace: 7 },
             condition(){
-                return global.eden.hasOwnProperty('apotheosis') && global.eden.apotheosis.count === 0 && !global.tech['oblivion'];
+                return global.eden.hasOwnProperty('apotheosis') && global.eden.apotheosis.count === 0;
             },
             queue_complete(){ return 0; },
             no_multi: true,

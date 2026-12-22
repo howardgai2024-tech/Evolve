@@ -81,7 +81,6 @@ export const exShops = {
         items: {
             vp_edge:     { kind: 'abyss_dmg',  val: 10, base: 8 },
             vp_ward:     { kind: 'abyss_hp',   val: 10, base: 8 },
-            vp_hunger:   { kind: 'shards',     val: 5,  base: 15 },
             vp_hollow:   { kind: 'storage',    val: 3,  base: 12 },
             vp_tribute:  { kind: 'tax',        val: 3,  base: 12 },
             vp_whisper:  { kind: 'know',       val: 2,  base: 15, max: 15 },
@@ -182,6 +181,19 @@ export function exShopBuy(shop, key){
 function trial(){ return global.race && global.race['divine_trial'] ? true : false; }
 
 // Sum of a bonus kind (percent) from every shop, plus the Hellfire Embers you carry and the Tower's level perks
+// every infinite upgrade with at least one level, for the Perks tab
+export function exOwnedUpgrades(){
+    let out = [];
+    Object.keys(exShops).forEach(function(shop){
+        Object.keys(exShops[shop].items).forEach(function(k){
+            let it = exShops[shop].items[k], lvl = exLevel(shop, k);
+            if (lvl > 0){
+                out.push({ name: loc(`ex3_${k}`), lvl: it.max ? loc('ex3_lvl_max',[lvl, it.max]) : loc('ex3_lvl',[lvl]), desc: loc(`ex3_kind_${it.kind}`,[+(lvl * it.val).toFixed(2)]) });
+            }
+        });
+    });
+    return out;
+}
 export function exPermBonus(kind){
     if (trial() || (global.race && (global.race['rationed'] || global.race['sk_storage'] || global.race['sk_architect'] || global.race['sk_campaign']))){ return 0; }
     let total = 0;

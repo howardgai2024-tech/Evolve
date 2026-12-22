@@ -382,8 +382,26 @@ function skStatus(){
     }
     el.textContent = t;
 }
+// sidebar: the permanent currencies you hold (only those you have earned)
+function sideCurrencies(){
+    let e = global.stats && global.stats.ex3 ? global.stats.ex3 : null;
+    let host = document.getElementById('resources');
+    if (!e || !host){ return; }
+    let rows = [['sigils','#e0884a'],['embers','#ff6a3a'],['shards','#b57cff'],['relics','#ffd66b'],['marks','#7cc4ff']].filter(r => e[r[0]] > 0);
+    let el = document.getElementById('exSideCur');
+    if (!rows.length){ if (el){ el.remove(); } return; }
+    if (!el){
+        el = document.createElement('div');
+        el.id = 'exSideCur';
+        el.style.cssText = 'font-size:.8rem;padding:.2rem .4rem;border-top:1px solid rgba(255,255,255,.15)';
+        host.parentNode.insertBefore(el, host.nextSibling);
+    }
+    let html = rows.map(r => `<div style="display:flex;justify-content:space-between;color:${r[1]}"><span>${loc(`ex3_cur_${r[0]}`)}</span><span>${Math.floor(e[r[0]]).toLocaleString()}</span></div>`).join('');
+    if (el.dataset.h !== html){ el.dataset.h = html; el.innerHTML = html; }
+}
 export function exCoreDaily(){
     skStatus();
+    sideCurrencies();
     eventTick();
     dayCount++;
     pets().forEach(function(p){ if (p.cool > 0){ p.cool--; } });
