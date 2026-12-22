@@ -14,6 +14,7 @@ import { astrologySign, astroVal } from './seasons.js';
 import { shipCosts, TPShipDesc } from './truepath.js';
 import { mechCost, mechDesc } from './portal.js';
 import { godPenalty } from './godstones.js';
+import { skActive } from './exskilled.js';
 import { exHooks, exBonus, exPenalty, exRewardMult, exStarGain, exCapStars, exBuildCostMult, exScenarios, exPathCostMult } from './expansion2.js';
 
 var popperRef = false;
@@ -3718,6 +3719,7 @@ export function getTraitDesc(info, trait, opts){
 
 // ---- Infinite end-game upgrades ----
 export function perkLvl(a){
+    if (skActive()){ return 0; }
     // Expansion perks: ranks 1-5 scale normally; 10 stars (Divine, earned in Trial of the Gods) doubles the perk
     let l = global.stats.achieve[a] && global.stats.achieve[a].l ? global.stats.achieve[a].l : 0;
     return Math.min(l, 5) + (l >= 10 ? 5 : 0);
@@ -3728,6 +3730,7 @@ export function perkLvl(a){
 export const divinePerks = ['blackhole','trade','creator','mass_extinction','explorer','miners_dream','whitehole','heavyweight','anarchist','ascended','soul_sponge','nightmare','gladiator'];
 export const divinePerkRank = 7;
 export function perkRank(a){
+    if (skActive()){ return 0; }
     let l = global.stats.achieve[a] && global.stats.achieve[a].l ? global.stats.achieve[a].l : 0;
     return l >= 10 ? divinePerkRank : Math.min(l, 5);
 }
@@ -3791,7 +3794,7 @@ export function expMod(kind){
     }
     // Floors keep stacked challenges possible (Trial of the Gods alone never reaches them)
     let floor = { food: 0.35, storage: 0.3, army: 0.4, tax: 0.3, growth: 0.3 };
-    if (!expSafety()){
+    if (!expSafety() || skActive()){
         // not enough prestige: penalties stack in full
     }
     else if (kind === 'know'){
@@ -4131,7 +4134,7 @@ export const expPrestigeReq = {
     plague: exScenarios.plague.req, endless_night: exScenarios.endless_night.req,
     iron_rule: exScenarios.iron_rule.req, last_light: exScenarios.last_light.req,
     abyssal_path: exScenarios.abyssal_path.req, pilgrim_path: exScenarios.pilgrim_path.req,
-    rationed: exScenarios.rationed.req, one_gov: exScenarios.one_gov.req
+    rationed: exScenarios.rationed.req, one_gov: exScenarios.one_gov.req, sk_storage: 0, sk_architect: 0, sk_campaign: 0
 };
 export function expPrestige(){
     return Math.floor((global.prestige.Plasmid ? global.prestige.Plasmid.count : 0) + (global.prestige.AntiPlasmid ? global.prestige.AntiPlasmid.count : 0));
@@ -4146,6 +4149,7 @@ export function expPrestigeNeed(){
     return need;
 }
 export function expSafety(){
+    if (skActive()){ return false; }
     return expPrestige() >= expPrestigeNeed();
 }
 

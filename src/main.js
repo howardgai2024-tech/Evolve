@@ -34,6 +34,7 @@ import { exTowerDaily, exBattleLoad } from './extower.js';
 import { exExpedTick } from './exexped.js';
 import { ex3 } from './experm.js';
 import { exMigrate, exSanitize } from './exmigrate.js';
+import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
 import { exCoreInit, exCoreDaily, exSaveHook } from './ex3.js';
 import { exGovMorale } from './civics.js';
@@ -723,7 +724,7 @@ popover('topBarPlanet',
             if (global.race['gravity_well']){
                 challenges = challenges + `<div>${loc('evo_challenge_gravity_well_desc')}</div>`;
             }
-            ['barren_soil','red_tape','gloom_age','cramped','land_limit','dark_ages','doomsday','total_collapse','hell_siege','eden_gate','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov'].forEach(function(c){
+            ['barren_soil','red_tape','gloom_age','cramped','land_limit','dark_ages','doomsday','total_collapse','hell_siege','eden_gate','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov','sk_storage','sk_architect','sk_campaign'].forEach(function(c){
                 if (global.race[c]){
                     let extra = c === 'doomsday' ? ` ${loc('evo_challenge_doomsday_left',[Math.max(0, 2000 - global.stats.days)])}` : '';
                     challenges = challenges + `<div>${loc(`evo_challenge_${c}_desc`)} ${loc(`evo_challenge_${c}_conditions`)}${extra}</div>`;
@@ -1275,6 +1276,7 @@ function fastLoop(){
     var time_multiplier = 0.25 * exSpeed();
     resetResBuffer();
     exArenaTick(time_multiplier);
+    skClamp();
 
     if (global.race.species === 'protoplasm'){
         // Early Evolution Game
@@ -8141,7 +8143,7 @@ function fastLoop(){
         if (fathom > 0){
             global.civic.garrison.rate += traits.brute.vars(1)[1] / 40 * fathom * time_multiplier;
         }
-        global.civic.garrison.progress += global.civic.garrison.rate;
+        global.civic.garrison.progress += skNoTraining() ? 0 : global.civic.garrison.rate;
         while (global.civic.garrison.progress >= 100){
             global.civic.garrison.progress -= 100;
             global.civic.garrison.workers++;

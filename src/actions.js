@@ -1,5 +1,6 @@
 import { global, save, seededRandom, webWorker, keyMultiplier, keyMap, srSpeak, sizeApproximation, p_on, support_on, int_on, gal_on, spire_on, tmp_vars, setupStats, callback_queue } from './vars.js';
 import { loc } from './locale.js';
+import { skStart, skCanBuild, skPaid } from './exskilled.js';
 import { expPrestigeReq, expPrestige, landInfo, landWarMax, landRegionUnlocked, infLevel, isLandBuilding, landWeight, landSpaceRegion } from './functions.js';
 import { timeCheck, timeFormat, vBind, popover, clearPopper, flib, tagEvent, clearElement, costMultiplier, darkEffect, genCivName, powerModifier, powerCostMod, calcPrestige, adjustCosts, modRes, messageQueue, buildQueue, format_emblem, shrineBonusActive, calc_mastery, calcPillar, calcGenomeScore, getShrineBonus, eventActive, easterEgg, getHalloween, trickOrTreat, deepClone, hoovedRename, get_qlevel } from './functions.js';
 import { unlockAchieve, challengeIcon, alevel, universeAffix, checkAdept } from './achieve.js';
@@ -5475,7 +5476,7 @@ Object.keys(challengeList).forEach(challenge => actions.evolution[challenge] = {
                     delete global.race['nerfed'];
                     delete global.race['badgenes'];
                 }
-                ['junker','cataclysm','banana','truepath','lone_survivor','fasting','warlord','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov'].forEach(function(s){
+                ['junker','cataclysm','banana','truepath','lone_survivor','fasting','warlord','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov','sk_storage','sk_architect','sk_campaign'].forEach(function(s){
                     delete global.race[s];
                     $(`#evolution-${s}`).removeClass('hl');
                 });
@@ -5540,6 +5541,9 @@ const advancedChallengeList = {
     'pilgrim_path': {t: 's', e: 'pilgrim_path' },
     'rationed': {t: 's', e: 'rationed' },
     'one_gov': {t: 's', e: 'one_gov' },
+    'sk_storage': {t: 's', e: 'sk_storage' },
+    'sk_architect': {t: 's', e: 'sk_architect' },
+    'sk_campaign': {t: 's', e: 'sk_campaign' },
 };
 Object.keys(advancedChallengeList).forEach(challenge => actions.evolution[challenge] = {
     id: `evolution-${challenge}`,
@@ -5989,12 +5993,23 @@ function setScenario(scenario){
         });
     }
     else {
-        ['junker','cataclysm','banana','truepath','lone_survivor','fasting','warlord','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov'].forEach(function(s){
+        ['junker','cataclysm','banana','truepath','lone_survivor','fasting','warlord','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov','sk_storage','sk_architect','sk_campaign'].forEach(function(s){
             delete global.race[s];
             $(`#evolution-${s}`).removeClass('hl');
         });
         global.race[scenario] = 1;
         $(`#evolution-${scenario}`).addClass('hl');
+        if (scenario === 'sk_storage' || scenario === 'sk_architect' || scenario === 'sk_campaign'){
+            // Skilled Runs: Human only, no Trial of the Gods
+            skStart(scenario);
+            delete global.race['divine_trial'];
+            $(`#evolution-divine_trial`).removeClass('hl');
+            Object.keys(races).forEach(function(r){
+                if (r !== 'human' && r !== 'protoplasm'){
+                    $(`#evolution-${r}`).addClass('is-hidden');
+                }
+            });
+        }
         if (scenario === 'rationed'){
             // Land Limit rules, and no Trial of the Gods
             global.race['land_limit'] = 1;
@@ -7829,7 +7844,12 @@ export function updateDesc(c_action,category,action){
 
 export function payCosts(c_action, costs){
     costs = costs || adjustCosts(c_action);
+    if (!skCanBuild(c_action)){
+        messageQueue(loc('ex4_sk_limit'),'warning',false,['progress']);
+        return false;
+    }
     if (checkCosts(costs)){
+        skPaid(c_action);
         Object.keys(costs).forEach(function (res){
             if (global.prestige.hasOwnProperty(res)){
                 let cost = costs[res]();

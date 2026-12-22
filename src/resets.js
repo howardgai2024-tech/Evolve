@@ -4,6 +4,7 @@ import { races, planetTraits } from './races.js';
 import { unlockAchieve, unlockFeat, checkAchievements, universeAffix, alevel } from './achieve.js';
 import { trialUnseal } from './functions.js';
 import { perkRank } from './functions.js';
+import { skRecord } from './exskilled.js';
 import { exStarGain, exHooks, towerHooks } from './expansion2.js';
 
 // Mutual Assured Destruction
@@ -1552,7 +1553,10 @@ function expansionChallengeCheck(type){
         last_light: type === 'extinction',
         abyssal_path: type === 'abyssal',
         pilgrim_path: type === 'transcend',
-        one_gov: tier >= 2
+        one_gov: tier >= 2,
+        sk_storage: type !== 'mad' && tier >= 2 && skRecord(type),
+        sk_architect: tier >= 1 && skRecord(type),
+        sk_campaign: tier >= 2 && skRecord(type)
     };
     // One Government: a reward the first time you finish it with each government
     if (global.race['one_gov'] && tier >= 2 && global.civic.govern && global.civic.govern.type !== 'anarchy'){

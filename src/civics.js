@@ -1,4 +1,5 @@
 import { global, seededRandom, keyMultiplier, sizeApproximation, p_on } from './vars.js';
+import { skCampaign } from './exskilled.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
 import { landWarGain, expMod } from './functions.js';
@@ -1715,6 +1716,9 @@ function battleAssessment(gov){
 }
 
 function war_campaign(gov){
+    return skCampaign(war_campaign0, gov);
+}
+function war_campaign0(gov){
     if (global.civic.foreign[`gov${gov}`].occ){
         global.civic.foreign[`gov${gov}`].occ = false;
         global.civic.garrison.max += jobScale(global.civic.govern.type === 'federation' ? 15 : 20);

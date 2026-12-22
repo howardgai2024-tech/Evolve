@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 3;
+export const EX_SAVE_VERSION = 4;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -31,6 +31,9 @@ const steps = [
         if (!s.keyMap){ return; }
         if (!s.keyMap.xall){ s.keyMap.xall = 'a'; }
         if (!s.keyMap.showMap){ s.keyMap.showMap = '8'; s.keyMap.showEvents = '9'; }
+    }},
+    { v: 4, note: 'Skilled Runs tier setting', run(){
+        if (global.settings && !(global.settings['exSkillTier'] >= 1)){ global.settings['exSkillTier'] = 1; }
     }}
 ];
 

@@ -1567,6 +1567,11 @@ export function index(){
             </b-dropdown>
         </div>
 
+        <div style="margin:.5rem 0">
+            <span>{{ 'ex4_sk_tier' | label }}</span>
+            <select class="input is-small" style="width:5rem" v-model.number="s.exSkillTier"><option :value="1">1</option><option :value="2">2</option><option :value="3">3</option><option :value="4">4</option><option :value="5">5</option></select>
+            <span class="has-text-advanced">{{ 'ex4_sk_tier_note' | label }}</span>
+        </div>
         <div v-if="spireBest() > 0" style="margin:.5rem 0">
             <span>{{ 'ex4_spire_floor' | label }}</span>
             <input class="input is-small" type="number" min="1" :max="spireBest()" style="width:6rem" v-model.number="spireFloor">

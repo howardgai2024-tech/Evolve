@@ -5,6 +5,7 @@ import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
 import { messageQueue, vBind, drawPet } from './functions.js';
 import { arenaOpts } from './exarena.js';
+import { skStatusText } from './exskilled.js';
 
 // ------------------------------------------------------------------ save hook (called right before every save)
 export function exSaveHook(){
@@ -368,7 +369,21 @@ export function exCoreInit(){
     setTimeout(superCheck, 5000);
 }
 let dayCount = 0;
+// small status line for Skilled Runs (buildings used, victories)
+function skStatus(){
+    let el = document.getElementById('exSkStatus');
+    let t = skStatusText();
+    if (!t){ if (el){ el.remove(); } return; }
+    if (!el){
+        el = document.createElement('div');
+        el.id = 'exSkStatus';
+        el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:50;background:rgba(0,0,0,.75);color:#ffd66b;padding:.25rem .6rem;border-radius:6px;font-size:.85rem;pointer-events:none';
+        document.body.appendChild(el);
+    }
+    el.textContent = t;
+}
 export function exCoreDaily(){
+    skStatus();
     eventTick();
     dayCount++;
     pets().forEach(function(p){ if (p.cool > 0){ p.cool--; } });

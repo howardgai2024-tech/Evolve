@@ -183,7 +183,7 @@ function trial(){ return global.race && global.race['divine_trial'] ? true : fal
 
 // Sum of a bonus kind (percent) from every shop, plus the Hellfire Embers you carry and the Tower's level perks
 export function exPermBonus(kind){
-    if (trial() || (global.race && global.race['rationed'])){ return 0; }
+    if (trial() || (global.race && (global.race['rationed'] || global.race['sk_storage'] || global.race['sk_architect'] || global.race['sk_campaign']))){ return 0; }
     let total = 0;
     Object.keys(exShops).forEach(function(shop){
         let items = exShops[shop].items;
@@ -213,7 +213,7 @@ export function towerPerk(d){
 
 // Permanent Upgrades with -X% costs stack exponentially: each level takes X% off what is left, so they never hit a cap
 export function exPermKnowMult(){
-    if (trial() || (global.race && global.race['rationed'])){ return 1; }
+    if (trial() || (global.race && (global.race['rationed'] || global.race['sk_storage'] || global.race['sk_architect'] || global.race['sk_campaign']))){ return 1; }
     let m = 1;
     let items = exShops.perm.items;
     Object.keys(items).forEach(function(k){
