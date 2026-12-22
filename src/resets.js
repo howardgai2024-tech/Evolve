@@ -876,7 +876,7 @@ export function exResetGains(type){
             let relicMult = 1 + exHooks.permBonus('relics') / 100;
             return {
                 plasmid: Math.round(base.plasmid * 1.4), phage: Math.round(base.phage * 1.4),
-                supercoiled: Math.round(sc * 1.25), harmony: +(stars * (micro ? 0.3 : 1.2)).toFixed(2),
+                supercoiled: 0, harmony: +(stars * (micro ? 0.3 : 1.2)).toFixed(2),
                 artifact: micro ? 1 : Math.max(1, Math.floor(stars)), pdebt: base.pdebt || 0,
                 relics: Math.round((10 + stars * 6) * relicMult * (micro ? 0.25 : 1))
             };
