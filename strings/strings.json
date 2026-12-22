@@ -13147,5 +13147,6 @@
   "ex4_slot_saved": "Saved to slot \"%0\".",
   "ex4_key_all": "Multiplier: All",
   "ex4_key_map": "Map",
-  "ex4_key_events": "Events"
+  "ex4_key_events": "Events",
+  "ex4_wboss_loot": "Tier %0 of the world boss fell! Your share: %1."
 }
