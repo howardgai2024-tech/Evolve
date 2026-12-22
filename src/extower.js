@@ -9,6 +9,7 @@ import { loc } from './locale.js';
 import { vBind, messageQueue } from './functions.js';
 import { armyRating } from './civics.js';
 import { exFreeSoldiers } from './exbattle.js';
+import { exOblivionDaily } from './exoblivion.js';
 import { exHooks, exStarGain, towerHooks } from './expansion2.js';
 import { ex3, exLevel, exPermBonus } from './experm.js';
 import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaAlive, arenaHp, arenaWounded,
@@ -403,6 +404,31 @@ export function golemBuy(n){
     }
     return made;
 }
+// Temple research: a chain of studies. The Pyramid stays sealed until the Seal is broken, and the Pharaoh reset needs the final one.
+export const eclipseRes = {
+    er_survey: { cost: 10,  req: [] },
+    er_stairs: { cost: 25,  req: ['er_survey'] },
+    er_glyphs: { cost: 60,  req: ['er_stairs'] },
+    er_seal:   { cost: 150, req: ['er_glyphs'] },
+    er_sun:    { cost: 400, req: ['er_seal'], bld: 6 }
+};
+export function eclipseResDone(k){ let st = eclipseState(); return !!(st && st.res && st.res[k]); }
+export function eclipseResCan(k){
+    let st = eclipseState(), r = eclipseRes[k];
+    if (!st || eclipseResDone(k) || st.stones < r.cost || !r.req.every(eclipseResDone)){ return false; }
+    if (r.bld){ let n = 0; Object.keys(st.bld || {}).forEach(b => n += st.bld[b]); if (n < r.bld){ return false; } }
+    return true;
+}
+export function eclipseResBuy(k){
+    if (!eclipseResCan(k)){ return false; }
+    let st = eclipseState();
+    st.stones -= eclipseRes[k].cost;
+    if (!st.res){ st.res = {}; }
+    st.res[k] = 1;
+    eclLog(loc(`ex4_${k}_done`));
+    messageQueue(loc(`ex4_${k}_done`),'info',false,['progress']);
+    return true;
+}
 // Eclipse Stone upgrades (this run only)
 export const eclipseUps = {
     ec_might:  { kind: 'golem_run', val: 25, base: 5 },
@@ -595,7 +621,7 @@ function genMaze(seed, level){
 export function pyramidState(){
     let st = eclipseState();
     if (!st){ return null; }
-    if (st.floor < 50 && !st.pyr){ return null; }
+    if ((st.floor < 50 || !eclipseResDone('er_seal')) && !st.pyr){ return null; }
     // new Pyramids, and old-style ones (before the grid maze) are rebuilt as a grid; a beaten Pharaoh stays beaten
     if (!st.pyr || !st.pyr.grid){
         let old = st.pyr;
@@ -938,6 +964,16 @@ export function drawEclipseTab(){
                 <button class="button is-small" :disabled="!u.can" @click="up(u.k)">{{ u.cost }}</button>
             </div>
         </div>
+        <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex4_ecl_res_head')}</h3>
+        <div class="has-text-advanced">${loc('ex4_ecl_res_desc')}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
+            <div v-for="u in reslist()" :key="u.k" :class="['ex-card', u.done ? 'ex-maxed' : (u.can ? 'ex-can' : 'ex-cant')]" style="border:1px solid rgba(200,170,90,.5);border-radius:6px;padding:.3rem .5rem">
+                <div class="has-text-warning">{{ u.name }}</div>
+                <div>{{ u.desc }}</div>
+                <div v-if="u.need" class="ex-need">{{ u.need }}</div>
+                <button class="button is-small" :disabled="!u.can" @click="res(u.k)">{{ u.cost }}</button>
+            </div>
+        </div>
         <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex4_ecl_perm_head')}</h3>
         <div class="has-text-advanced">${loc('ex4_ecl_perm_desc')}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
@@ -974,6 +1010,18 @@ export function drawEclipseTab(){
             },
             up(k){ eclipseUpBuy(k); this.t.n++; },
             perm(k){ eclipsePermBuy(k); this.t.n++; },
+            res(k){ eclipseResBuy(k); this.t.n++; },
+            reslist(){
+                this.t.n;
+                return Object.keys(eclipseRes).map(function(k){
+                    let r = eclipseRes[k], done = eclipseResDone(k);
+                    let missing = r.req.filter(x => !eclipseResDone(x)).map(x => loc(`ex4_${x}`));
+                    let n = 0; Object.keys(st.bld || {}).forEach(b => n += st.bld[b]);
+                    let need = done ? '' : (missing.length ? loc('ex4_ecl_res_need',[missing.join(', ')]) : (r.bld && n < r.bld ? loc('ex4_ecl_res_bld',[r.bld]) : ''));
+                    return { k: k, name: loc(`ex4_${k}`), desc: loc(`ex4_${k}_desc`), done: done, can: eclipseResCan(k), need: need,
+                        cost: done ? loc('ex3_maxed') : loc('ex3_buy',[`${r.cost} ${loc('ex3_cur_stones')}`]) };
+                });
+            },
             perms(){
                 this.t.n;
                 return Object.keys(eclipsePerm).map(function(k){
@@ -1063,14 +1111,14 @@ function drawPyramid(el){
             },
             goal(){ this.t.n; let q = pyramidState(); return q.pharaoh && q.nodes.some(n => n.kind === 'center' && n.cleared) ? loc('ex3_pyr_goal_done',[q.level || 1]) : loc('ex3_pyr_goal2',[q.level || 1, q.nodes.filter(n => n.cleared).length, q.nodes.length]); },
             deeper(){ pyramidDeeper(); this.t.n++; },
-            resetOk(){ this.t.n; let q = pyramidState(); return !!(q.pharaoh && (q.level || 1) >= 2); },
+            resetOk(){ this.t.n; let q = pyramidState(); return !!(q.pharaoh && (q.level || 1) >= 2 && eclipseResDone('er_sun')); },
             beaten(){ this.t.n; let q = pyramidState(); return q.nodes.some(n => n.kind === 'center' && n.cleared); },
             deeperLabel(){ this.t.n; return loc('ex3_pyr_deeper',[(pyramidState().level || 1) + 1]); },
             go(k){ pyramidMove(k); this.t.n++; },
             retreat(){ pyramidRetreat(); this.t.n++; },
             pharaoh(){ this.t.n; return pyramidState().pharaoh ? true : false; },
             proj(){ return exHooks.projection ? exHooks.projection('pharaoh') : ''; },
-            curse(){ if (pyramidState().pharaoh && (pyramidState().level || 1) >= 2){ towerHooks.pharaohReset(); } },
+            curse(){ if (pyramidState().pharaoh && (pyramidState().level || 1) >= 2 && eclipseResDone('er_sun')){ towerHooks.pharaohReset(); } },
             map(){ this.t.n; return mazeSvg(pyramidState()); }
         }
     });
@@ -1219,6 +1267,7 @@ export function spireMap(){
 // ------------------------------------------------------------------ per game tick (from main.js long loop)
 let lastTowerDaily = 0;
 export function exTowerDaily(){
+    exOblivionDaily();
     let nowT = Date.now();
     if (nowT - lastTowerDaily < 400){ return; }
     lastTowerDaily = nowT;

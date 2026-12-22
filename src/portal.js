@@ -43,6 +43,10 @@ function exP(key, reqs, costs){
         action(args){
             if (payCosts($(this)[0])){
                 incrementStruct($(this)[0]);
+                let n = global.portal[key] ? global.portal[key].count : 0;
+                if ([1, 5, 10].includes(n) && loc(`ex4_story_${key}_${n}`) !== `ex4_story_${key}_${n}`){
+                    messageQueue(loc(`ex4_story_${key}_${n}`),'info',false,['progress']);
+                }
                 return true;
             }
             return false;
@@ -3668,6 +3672,8 @@ const fortressModules = {
             desc(){ return loc('ex_abyss_desc'); },
             prop(){ return exBanner('abyss'); }
         },
+        abyss_forge: Object.assign(exP('abyss_forge', { abyss: 1 }, { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
+        maw_cistern: Object.assign(exP('maw_cistern', { abyss: 1 }, { Money: 1800000000, Infernite: 120000, Stanene: 6000000 }), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
         abyssal_throne: {
             id: 'portal-abyssal_throne',
             title(){ return loc('ex_abyssal_throne_title'); },

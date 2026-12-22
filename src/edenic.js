@@ -7,6 +7,7 @@ import { mechRating, checkWarlordAchieve } from './portal.js';
 import { jobScale, workerScale } from './jobs.js';
 import { production, highPopAdjust } from './prod.js';
 import { loc } from './locale.js';
+import { oblivionPanel } from './exoblivion.js';
 import { armyRating, armorCalc, garrisonSize, mercCost, soldierDeath } from './civics.js';
 import { govActive } from './governor.js';
 import { races, traits, traitCostMod, racialTrait } from './races.js';
@@ -2417,6 +2418,11 @@ const edenicModules = {
         seraph_choir: exB('seraph_choir', { gardens: 1 }, { Money: 3000000000, Asphodel_Powder: 3000, Stanene: 20000000 }),
         garden_plenty: exB('garden_plenty', { gardens: 1 }, { Money: 2500000000, Asphodel_Powder: 2000, Adamantite: 15000000 }),
         halo_library: exB('halo_library', { gardens: 1 }, { Money: 4000000000, Bolognium: 6000000, Stanene: 25000000 }),
+        dew_orchard: exB('dew_orchard', { gardens: 1 }, { Money: 2800000000, Asphodel_Powder: 2500, Nano_Tube: 12000000 }, 1.22),
+        wind_chime: exB('wind_chime', { gardens: 1 }, { Money: 2200000000, Asphodel_Powder: 1800, Stanene: 15000000 }, 1.22),
+        blossom_archive: exB('blossom_archive', { gardens: 1 }, { Money: 6000000000, Bolognium: 9000000, Soul_Gem: 8 }, 1.28),
+        pilgrim_inn: Object.assign(exB('pilgrim_inn', { gardens: 1 }, { Money: 2600000000, Asphodel_Powder: 2200, Adamantite: 12000000 }, 1.22), { condition(){ return global.race['pilgrim_path'] ? true : false; } }),
+        hymn_stone: Object.assign(exB('hymn_stone', { gardens: 1 }, { Money: 3200000000, Asphodel_Powder: 2800, Bolognium: 7000000 }, 1.22), { condition(){ return global.race['pilgrim_path'] ? true : false; } }),
         radiant_hall: exB('radiant_hall', { gardens: 1 }, { Money: 1500000000, Asphodel_Powder: 1500, Soul_Gem: 2 }, 1.2),
         cradle_souls: exB('cradle_souls', { gardens: 1 }, { Money: 3500000000, Asphodel_Powder: 4000, Soul_Gem: 5 }, 1.22),
         sky_treasury: exB('sky_treasury', { gardens: 1 }, { Money: 5000000000, Bolognium: 8000000, Adamantite: 20000000 }),
@@ -2510,7 +2516,7 @@ const edenicModules = {
         info: {
             name(){ return loc('ex_threshold_name'); },
             desc(){ return loc('ex_threshold_desc'); },
-            prop(){ return exBanner('oblivion'); }
+            prop(){ return `${exBanner('oblivion')}${oblivionPanel()}`; }
         },
         void_anchor: exB('void_anchor', { oblivion: 1 }, { Money: 5000000000, Neutronium: 5000000, Orichalcum: 6000000 }),
         void_lantern: exB('void_lantern', { oblivion: 1 }, { Money: 6000000000, Neutronium: 6000000, Soul_Gem: 10 }, 1.24),

@@ -153,6 +153,13 @@ export const exBuildings = {
     cradle_souls:     { s: 'eden',   kind: 'growth',  per: 3,   cap: 25, zone: 'gardens' },
     sky_treasury:     { s: 'eden',   kind: 'tax',     per: 2,   cap: 25, zone: 'gardens' },
     // Expansion 3.0: the 5 Hell Abyss buildings were removed (the Abyss is now a raid in Oblivion)
+    abyss_forge:      { s: 'portal', kind: 'army',    per: 4,   cap: 20 },
+    maw_cistern:      { s: 'portal', kind: 'storage', per: 3,   cap: 20 },
+    dew_orchard:      { s: 'eden',   kind: 'storage', per: 2.5, cap: 25, zone: 'gardens' },
+    wind_chime:       { s: 'eden',   kind: 'morale',  per: 1,   cap: 15, zone: 'gardens' },
+    blossom_archive:  { s: 'eden',   kind: 'reward',  per: 0.5, cap: 10, zone: 'gardens' },
+    pilgrim_inn:      { s: 'eden',   kind: 'growth',  per: 3,   cap: 20, zone: 'gardens', morale: 1 },
+    hymn_stone:       { s: 'eden',   kind: 'know',    per: 1.5, cap: 20, zone: 'gardens' },
     radiant_hall:     { s: 'eden',   kind: 'house_champ', per: 20, cap: 100, zone: 'gardens' },
     void_anchor:      { s: 'eden',   kind: 'storage', per: 2,   cap: 25, zone: 'oblivion' },
     void_lantern:     { s: 'eden',   kind: 'know',    per: 1.2, cap: 20, zone: 'oblivion' },
