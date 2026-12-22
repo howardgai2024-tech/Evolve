@@ -296,7 +296,14 @@ function spawnAbyssFloor(a, st){
     let hp = abyssHp(f), dmg = abyssDmg(f);
     let count = Math.min(16, 4 + Math.floor(f / 4));
     let boss = f % 10 === 0;
-    spawnFoes(a, ['shade','stalker','wraith','shade','brute'], boss ? count - 4 : count, hp, dmg);
+    let mini = f % 10 === 5;
+    spawnFoes(a, ['shade','stalker','wraith','shade','brute'], boss ? count - 4 : (mini ? count - 3 : count), hp, dmg);
+    if (mini){
+        // two mini bosses on every floor ending in 5
+        for (let k = 0; k < 2; k++){
+            spawnBoss(a, { kind: 'demon', look: 'tentacle', label: loc('ex4_abyss_mini'), ai: k ? 'melee' : 'ranged', range: 45, rate: 0.9, speed: 11, hp: hp * 7, power: dmg * 1.6, special: k ? ['dash','slam'] : ['volley','snipe'], color: '#5b1a74', r: 5 });
+        }
+    }
     if (boss){
         spawnBoss(a, { kind: 'demon', look: 'tentacle', label: loc('ex3_abyss_boss'), ai: 'ranged', range: 55, rate: 0.9, speed: 10, hp: hp * 18, power: dmg * 3, special: ['volley','snipe','summon'], color: '#3b0a52' });
     }
@@ -310,7 +317,7 @@ function abyssStep(a, dt){
     if (a.pause > 0){ return; }
     if (arenaAlive(a, 'enemy') === 0){
         st.floor++;
-        let gain = Math.max(1, Math.round((1 + Math.floor(st.floor / 8)) * (1 + exPermBonus('shards') / 100) * (1 + 0.1 * (stars() - 1))));
+        let gain = Math.max(1, Math.round((1 + Math.floor(st.floor / 8)) * (st.floor % 10 === 0 ? 5 : (st.floor % 10 === 5 ? 2 : 1)) * (1 + exPermBonus('shards') / 100) * (1 + 0.1 * (stars() - 1))));
         grant('shards', gain);
         let s = ex3();
         s.abyss_best = Math.max(s.abyss_best, st.floor);

@@ -33,6 +33,8 @@ import { exArenaTick } from './exarena.js';
 import { exTowerDaily, exBattleLoad } from './extower.js';
 import { exExpedTick } from './exexped.js';
 import { ex3 } from './experm.js';
+import { exMigrate, exSanitize } from './exmigrate.js';
+import { edenicTech } from './edenic.js';
 import { exCoreInit, exCoreDaily, exSaveHook } from './ex3.js';
 import { exGovMorale } from './civics.js';
 godMigrate();
@@ -920,6 +922,8 @@ if (window.Worker){
 gameLoop('start');
 ex3();
 exBattleLoad();
+exMigrate();
+exSanitize(actions, edenicTech());
 exCoreInit();
 
 resourceAlt();

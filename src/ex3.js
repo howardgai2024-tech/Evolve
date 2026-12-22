@@ -355,23 +355,7 @@ function eventTick(){
 }
 
 // ------------------------------------------------------------------ init / daily
-// Old saves: the Grand Hotel and Grand Shipyard projects became a normal building and the Depot project
-function exMigrateOld(){
-    let t = global.tech;
-    if (!t){ return; }
-    if (t['ex_hotel']){
-        if (!global.city['hotel']){ global.city['hotel'] = { count: 0 }; }
-        global.city.hotel.count += t['ex_hotel'];
-        if (global.resource[global.race.species]){ global.resource[global.race.species].max += t['ex_hotel'] * 20; }
-        delete t['ex_hotel'];
-    }
-    if (t['ex_shipyard']){
-        t['tp_depot'] = (t['tp_depot'] || 0) + t['ex_shipyard'];
-        delete t['ex_shipyard'];
-    }
-}
 export function exCoreInit(){
-    exMigrateOld();
     injectCss();
     registerOffline();
     if (!global.settings['exLite']){ global.settings['exLite'] = 'auto'; }

@@ -455,8 +455,14 @@ export function drawAchieve(args){
             if (global.stats.achieve[achievement]){ return; }
             let pr = exAchieveProgress(achievement);
             let pct = pr ? Math.min(100, Math.floor(pr[0] / pr[1] * 100)) : 0;
-            let label = pr ? `${pr[0]} / ${pr[1]} (${pct}%)` : `0%`;
-            achieve.append($(`<b-tooltip :label="flair('${achievement}')" position="is-bottom" size="is-small" animated><div class="achievement ex-ach-locked"><span class="has-text-grey">${achievements[achievement].name}</span><span>${achievements[achievement].desc}</span><span class="ex-ach-bar" title="${label}"><span style="width:${pct}%"></span></span><span class="ex-ach-pct">${label}</span></div></b-tooltip>`));
+            // best run so far (kept forever): shown as best percentage in brackets, current/(best)
+            if (!global.stats['ex_ach_best'] || typeof global.stats.ex_ach_best !== 'object'){ global.stats['ex_ach_best'] = {}; }
+            let best = Math.max(global.stats.ex_ach_best[achievement] || 0, pct);
+            global.stats.ex_ach_best[achievement] = best;
+            let label = pr ? `${pr[0]} / ${pr[1]} - ${pct}%/(${best}%)` : `0%/(${best}%)`;
+            let fill = pct > 0 ? '#c9a43b' : '#555';
+            let shown = pct > 0 ? pct : best;
+            achieve.append($(`<b-tooltip :label="flair('${achievement}')" position="is-bottom" size="is-small" animated><div class="achievement ex-ach-locked"><span class="has-text-grey">${achievements[achievement].name}</span><span>${achievements[achievement].desc}</span><span class="ex-ach-bar" title="${label}"><span style="width:${shown}%;background:${fill}"></span></span><span class="ex-ach-pct">${label}</span></div></b-tooltip>`));
         });
     }
     set_alevel(level);
