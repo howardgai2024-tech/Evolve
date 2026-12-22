@@ -29,12 +29,13 @@ const achieve_list = {
         'extinct_imp','extinct_seraph','extinct_unicorn','extinct_synth','extinct_nano','extinct_ghast','extinct_shoggoth','extinct_dwarf',
         'extinct_raccoon','extinct_lichen','extinct_wyvern','extinct_beholder','extinct_djinn','extinct_narwhal','extinct_bombardier','extinct_nephilim','extinct_golemite','extinct_strix','extinct_musteli','extinct_ovine','extinct_froglin','extinct_beetleborn','extinct_mycelid','extinct_thornkin','extinct_krakenite','extinct_emberling','extinct_frostkin','extinct_sprite',
         'extinct_lumenar','extinct_vesperi','extinct_stoatling','extinct_lynxar','extinct_pixelkin','extinct_colossan','extinct_skinkal','extinct_basilar','extinct_kestrian','extinct_mosskin','extinct_truffler','extinct_cicadan','extinct_mudskipper','extinct_anglerfin','extinct_pixiwing','extinct_willowisp','extinct_cinderkin','extinct_magmara','extinct_glaciar','extinct_snowhare','extinct_dunemole','extinct_mirageling','extinct_scarabin','extinct_cindrake','extinct_hexling','extinct_halcyon','extinct_cherubi','extinct_lumina','extinct_mechanoid','extinct_cybershade','extinct_nanoswarm','extinct_gazer','extinct_tentaclid','extinct_voidling',
+        'extinct_squeakling','extinct_burrowmaw','extinct_chitterkin','extinct_hamsterkin','extinct_volari','extinct_newtkin','extinct_froggan','extinct_axolotan','extinct_toadwart','extinct_caecilian',
         'extinct_junker','extinct_sludge','extinct_ultra_sludge','extinct_custom','extinct_hybrid'
     ],
     genus: [
         'creator','genus_humanoid','genus_carnivore','genus_herbivore','genus_small','genus_giant','genus_reptilian','genus_avian',
         //'creator','genus_humanoid','genus_carnivore','genus_omnivore','genus_herbivore','genus_small','genus_giant','genus_reptilian','genus_avian',
-        'genus_insectoid','genus_plant','genus_fungi','genus_aquatic','genus_fey','genus_heat','genus_polar','genus_sand','genus_demonic','genus_angelic',
+        'genus_insectoid','genus_plant','genus_fungi','genus_aquatic','genus_fey','genus_heat','genus_polar','genus_rodent','genus_amphibian','genus_sand','genus_demonic','genus_angelic',
         'genus_synthetic','genus_eldritch'
     ],
     planet: [
@@ -428,7 +429,7 @@ function exAchieveImpossible(a){
     let m = /^extinct_(.+)$/.exec(a);
     if (m && races[m[1]] && !['custom','hybrid','junker','sludge','ultra_sludge'].includes(m[1])){ return m[1] !== sp; }
     m = /^genus_(.+)$/.exec(a);
-    if (m && races[sp] && ['humanoid','carnivore','herbivore','small','giant','reptilian','avian','insectoid','plant','fungi','aquatic','fey','heat','polar','sand','demonic','angelic','synthetic','eldritch'].includes(m[1])){ return races[sp].type !== m[1]; }
+    if (m && races[sp] && ['humanoid','carnivore','herbivore','small','giant','reptilian','avian','insectoid','plant','fungi','aquatic','fey','heat','polar','sand','rodent','amphibian','demonic','angelic','synthetic','eldritch'].includes(m[1])){ return races[sp].type !== m[1]; }
     return false;
 }
 export function drawAchieve(args){

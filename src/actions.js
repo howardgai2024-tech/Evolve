@@ -366,6 +366,8 @@ export const actions = {
                     global.tech['evo_sand'] = 1;
                     global.tech['evo_heat'] = 1;
                     global.tech['evo_polar'] = 1;
+                    global.tech['evo_rodent'] = 1;
+                    global.tech['evo_amphibian'] = 1;
                     return true;
                 }
                 return false;
@@ -779,6 +781,54 @@ export const actions = {
             },
             queue_complete(){ return global.tech['evo'] && global.tech.evo === 5 ? 1 : 0; },
             emblem(){ return format_emblem('genus_polar'); }
+        },
+        rodent: {
+            id: 'evolution-rodent',
+            title: loc('evo_rodent_title'),
+            desc: loc('evo_rodent_desc'),
+            reqs: { evo: 5, evo_rodent: 1 },
+            grant: ['evo',7],
+            condition(){
+                return genus_condition(5);
+            },
+            cost: {
+                DNA(){ return 260; }
+            },
+            effect: loc('evo_rodent_effect'),
+            action(args){
+                if (payCosts($(this)[0])){
+                    global.tech.evo_rodent = 2;
+                    global.evolution['final'] = 100;
+                    return true;
+                }
+                return false;
+            },
+            queue_complete(){ return global.tech['evo'] && global.tech.evo === 5 ? 1 : 0; },
+            emblem(){ return format_emblem('genus_rodent'); }
+        },
+        amphibian: {
+            id: 'evolution-amphibian',
+            title: loc('evo_amphibian_title'),
+            desc: loc('evo_amphibian_desc'),
+            reqs: { evo: 5, evo_amphibian: 1 },
+            grant: ['evo',7],
+            condition(){
+                return genus_condition(5);
+            },
+            cost: {
+                DNA(){ return 260; }
+            },
+            effect: loc('evo_amphibian_effect'),
+            action(args){
+                if (payCosts($(this)[0])){
+                    global.tech.evo_amphibian = 2;
+                    global.evolution['final'] = 100;
+                    return true;
+                }
+                return false;
+            },
+            queue_complete(){ return global.tech['evo'] && global.tech.evo === 5 ? 1 : 0; },
+            emblem(){ return format_emblem('genus_amphibian'); }
         },
         sand: {
             id: 'evolution-sand',
@@ -5449,6 +5499,7 @@ const raceList = [
     'dwarf','raccoon','lichen','wyvern','beholder','djinn','narwhal','bombardier','nephilim',
     'golemite','strix','musteli','ovine','froglin','beetleborn','mycelid','thornkin','krakenite','emberling','frostkin','sprite',
     'lumenar','vesperi','stoatling','lynxar','pixelkin','colossan','skinkal','basilar','kestrian','mosskin','truffler','cicadan','mudskipper','anglerfin','pixiwing','willowisp','cinderkin','magmara','glaciar','snowhare','dunemole','mirageling','scarabin','cindrake','hexling','halcyon','cherubi','lumina','mechanoid','cybershade','nanoswarm','gazer','tentaclid','voidling',
+    'squeakling','burrowmaw','chitterkin','hamsterkin','volari','newtkin','froggan','axolotan','toadwart','caecilian',
     'custom','hybrid'
 ];
 raceList.forEach(function(race){

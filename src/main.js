@@ -850,6 +850,8 @@ if (global.race.species === 'protoplasm'){
         global.tech['evo_eldritch'] = 1;
         global.tech['evo_sand'] = 1;
         global.tech['evo_polar'] = 1;
+        global.tech['evo_rodent'] = 1;
+        global.tech['evo_amphibian'] = 1;
         global.tech['evo_heat'] = 1;
         global.tech['evo_fey'] = 1;
         global.tech['evo_aquatic'] = 1;

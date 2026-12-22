@@ -1856,6 +1856,13 @@ export function calcPrestige(type,inputs){
             else {
                 gains.supercoiled = pr_gain ** 3;
             }
+            // Expansion 4: Abyss Shards and Hell Sigils you hold (and how deep you went) make Apotheosis pay more
+            let ex3s = global.stats && global.stats.ex3 ? global.stats.ex3 : {};
+            let deep = Math.min(1.6, 1 + 0.04 * Math.log2(1 + Math.max(0, ex3s.shards || 0)) + 0.04 * Math.log2(1 + Math.max(0, ex3s.sigils || 0)));
+            gains.plasmid = Math.round(gains.plasmid * deep);
+            gains.phage = Math.round(gains.phage * deep);
+            gains.harmony = parseFloat((gains.harmony * deep).toFixed(2));
+            gains.supercoiled = Math.round(gains.supercoiled * deep);
             if (global.race['warlord']){
                 gains.artifact = 5;
                 gains.supercoiled = 64;

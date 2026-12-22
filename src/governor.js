@@ -322,6 +322,8 @@ const names = {
     fey: ['Whisper','Prank','Mischief','Flutter','Nature','Dirt','Story','Booker','Tales','Spirit'],
     heat: ['Ash','Magnus','Pumice','Vulcano','Sweat','Flame','Lava','Ember','Smoke','Tinder','Spark'],
     polar: ['Frosty','Snowball','Flake','Chiller','Frost','Cooler','Icecube','Arctic','Tundra','Avalanche'],
+    rodent: ['Nibbles', 'Whisker', 'Gnaw', 'Burrow', 'Squeak', 'Cheddar', 'Hoard', 'Scamper', 'Tunnel', 'Pip'],
+    amphibian: ['Ribbit', 'Lily', 'Spawn', 'Croak', 'Hop', 'Puddle', 'Reed', 'Tadpole', 'Bog', 'Splash'],
     sand: ['Dune','Oasis','Sarlac','Spice','Quick','Grain','Spike','Storm','Glass','Castle'],
     demonic: ['Yekun','Kesabel','Gadreel','Penemue','Abaddon','Azazyel','Leviathan','Samyaza','Kasyade','Typhon'],
     angelic: ['Lightbringer','Illuminous','Sparks','Chrub','Halo','Star','Pompous','Radiant','Fluffy','Fabio'],

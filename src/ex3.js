@@ -75,6 +75,8 @@ function fpsWatch(now){
 
 // ------------------------------------------------------------------ styles
 const css = `
+#space, #portal, #eden { padding-bottom: 6rem; }
+
 #mainTabs > nav li.ex-hidden-tab { display: none !important; }
 #mainTabs .tabs ul { display: flex; flex-wrap: wrap; flex-shrink: 1; min-width: 0; }
 #mainTabs > nav.tabs li > a { padding-left: .75em; padding-right: .75em; }
@@ -382,6 +384,34 @@ function skStatus(){
     }
     el.textContent = t;
 }
+// Hell, Interstellar and Eden tabs: a bar of buttons that jump to each region, and room at the bottom so the last one can be reached
+function regionNav(){
+    ['space','portal','eden'].forEach(function(tab){
+        let host = document.getElementById(tab);
+        if (!host || host.offsetParent === null){ return; }
+        let regs = Array.from(host.querySelectorAll(':scope > .space')).filter(r => r.id && r.offsetParent !== null);
+        let navId = `exNav-${tab}`, nav = document.getElementById(navId);
+        if (regs.length < 3){ if (nav){ nav.remove(); } return; }
+        let sig = regs.map(r => r.id).join(',');
+        if (nav && nav.dataset.sig === sig){ return; }
+        if (!nav){
+            nav = document.createElement('div');
+            nav.id = navId;
+            nav.style.cssText = 'display:flex;flex-wrap:wrap;gap:.25rem;margin:.3rem 0';
+            host.insertBefore(nav, host.firstChild);
+        }
+        nav.dataset.sig = sig;
+        nav.innerHTML = '';
+        regs.forEach(function(r){
+            let h = r.querySelector('h3.name');
+            let b = document.createElement('button');
+            b.className = 'button is-small';
+            b.textContent = h ? h.textContent : r.id;
+            b.onclick = function(){ r.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+            nav.appendChild(b);
+        });
+    });
+}
 // sidebar: the permanent currencies you hold (only those you have earned)
 function sideCurrencies(){
     let e = global.stats && global.stats.ex3 ? global.stats.ex3 : null;
@@ -401,6 +431,7 @@ function sideCurrencies(){
 }
 export function exCoreDaily(){
     skStatus();
+    regionNav();
     sideCurrencies();
     eventTick();
     dayCount++;

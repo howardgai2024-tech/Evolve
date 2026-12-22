@@ -49,6 +49,8 @@ const evolutionPath = {
     insectoid: ['phagocytosis', 'athropods'],
     plant: ['chloroplasts'],
     polar: ['phagocytosis', 'polar'],
+    rodent: ['phagocytosis', 'rodent'],
+    amphibian: ['phagocytosis', 'amphibian'],
     reptilian: ['phagocytosis', 'eggshell', 'ectothermic'],
     sand: ['phagocytosis', 'sand'],
     small: ['phagocytosis', 'mammals', 'dwarfism'],

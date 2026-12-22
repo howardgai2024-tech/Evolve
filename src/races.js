@@ -192,6 +192,20 @@ export const genus_def = {
         },
         oppose: ['heat']
     },
+    rodent: {
+        traits: {
+            forager: 1,
+            weak: 1
+        },
+        oppose: ['avian']
+    },
+    amphibian: {
+        traits: {
+            detritivore: 1,
+            cold_blooded: 1
+        },
+        oppose: ['sand']
+    },
     sand: {
         traits: {
             scavenger: 1,
@@ -7362,6 +7376,206 @@ export const races = {
         fanaticism: 'dark_dweller',
         basic(){ return true; }
     },
+    squeakling: {
+        name: loc('race_squeakling'),
+        desc: loc('race_squeakling_desc'),
+        type: 'rodent',
+        home: loc('race_squeakling_home'),
+        entity: loc('race_squeakling_entity'),
+        traits: {
+            hyper: 1,
+            paranoid: 1
+        },
+        solar: {
+            red: loc('race_squeakling_solar_red'),
+            hell: loc('race_squeakling_solar_hell'),
+            gas: loc('race_squeakling_solar_gas'),
+            gas_moon: loc('race_squeakling_solar_gas_moon'),
+            dwarf: loc('race_squeakling_solar_dwarf'),
+        },
+        fanaticism: 'hyper',
+        basic(){ return true; }
+    },
+    burrowmaw: {
+        name: loc('race_burrowmaw'),
+        desc: loc('race_burrowmaw_desc'),
+        type: 'rodent',
+        home: loc('race_burrowmaw_home'),
+        entity: loc('race_burrowmaw_entity'),
+        traits: {
+            resourceful: 1,
+            nearsighted: 1
+        },
+        solar: {
+            red: loc('race_burrowmaw_solar_red'),
+            hell: loc('race_burrowmaw_solar_hell'),
+            gas: loc('race_burrowmaw_solar_gas'),
+            gas_moon: loc('race_burrowmaw_solar_gas_moon'),
+            dwarf: loc('race_burrowmaw_solar_dwarf'),
+        },
+        fanaticism: 'resourceful',
+        basic(){ return true; }
+    },
+    chitterkin: {
+        name: loc('race_chitterkin'),
+        desc: loc('race_chitterkin_desc'),
+        type: 'rodent',
+        home: loc('race_chitterkin_home'),
+        entity: loc('race_chitterkin_entity'),
+        traits: {
+            musical: 1,
+            unorganized: 1
+        },
+        solar: {
+            red: loc('race_chitterkin_solar_red'),
+            hell: loc('race_chitterkin_solar_hell'),
+            gas: loc('race_chitterkin_solar_gas'),
+            gas_moon: loc('race_chitterkin_solar_gas_moon'),
+            dwarf: loc('race_chitterkin_solar_dwarf'),
+        },
+        fanaticism: 'musical',
+        basic(){ return true; }
+    },
+    hamsterkin: {
+        name: loc('race_hamsterkin'),
+        desc: loc('race_hamsterkin_desc'),
+        type: 'rodent',
+        home: loc('race_hamsterkin_home'),
+        entity: loc('race_hamsterkin_entity'),
+        traits: {
+            greedy: 1,
+            lazy: 1
+        },
+        solar: {
+            red: loc('race_hamsterkin_solar_red'),
+            hell: loc('race_hamsterkin_solar_hell'),
+            gas: loc('race_hamsterkin_solar_gas'),
+            gas_moon: loc('race_hamsterkin_solar_gas_moon'),
+            dwarf: loc('race_hamsterkin_solar_dwarf'),
+        },
+        fanaticism: 'greedy',
+        basic(){ return true; }
+    },
+    volari: {
+        name: loc('race_volari'),
+        desc: loc('race_volari_desc'),
+        type: 'rodent',
+        home: loc('race_volari_home'),
+        entity: loc('race_volari_entity'),
+        traits: {
+            cautious: 1,
+            skittish: 1
+        },
+        solar: {
+            red: loc('race_volari_solar_red'),
+            hell: loc('race_volari_solar_hell'),
+            gas: loc('race_volari_solar_gas'),
+            gas_moon: loc('race_volari_solar_gas_moon'),
+            dwarf: loc('race_volari_solar_dwarf'),
+        },
+        fanaticism: 'cautious',
+        basic(){ return true; }
+    },
+    newtkin: {
+        name: loc('race_newtkin'),
+        desc: loc('race_newtkin_desc'),
+        type: 'amphibian',
+        home: loc('race_newtkin_home'),
+        entity: loc('race_newtkin_entity'),
+        traits: {
+            regenerative: 1,
+            lazy: 1
+        },
+        solar: {
+            red: loc('race_newtkin_solar_red'),
+            hell: loc('race_newtkin_solar_hell'),
+            gas: loc('race_newtkin_solar_gas'),
+            gas_moon: loc('race_newtkin_solar_gas_moon'),
+            dwarf: loc('race_newtkin_solar_dwarf'),
+        },
+        fanaticism: 'regenerative',
+        basic(){ return true; }
+    },
+    froggan: {
+        name: loc('race_froggan'),
+        desc: loc('race_froggan_desc'),
+        type: 'amphibian',
+        home: loc('race_froggan_home'),
+        entity: loc('race_froggan_entity'),
+        traits: {
+            musical: 1,
+            arrogant: 1
+        },
+        solar: {
+            red: loc('race_froggan_solar_red'),
+            hell: loc('race_froggan_solar_hell'),
+            gas: loc('race_froggan_solar_gas'),
+            gas_moon: loc('race_froggan_solar_gas_moon'),
+            dwarf: loc('race_froggan_solar_dwarf'),
+        },
+        fanaticism: 'musical',
+        basic(){ return true; }
+    },
+    axolotan: {
+        name: loc('race_axolotan'),
+        desc: loc('race_axolotan_desc'),
+        type: 'amphibian',
+        home: loc('race_axolotan_home'),
+        entity: loc('race_axolotan_entity'),
+        traits: {
+            playful: 1,
+            puny: 1
+        },
+        solar: {
+            red: loc('race_axolotan_solar_red'),
+            hell: loc('race_axolotan_solar_hell'),
+            gas: loc('race_axolotan_solar_gas'),
+            gas_moon: loc('race_axolotan_solar_gas_moon'),
+            dwarf: loc('race_axolotan_solar_dwarf'),
+        },
+        fanaticism: 'playful',
+        basic(){ return true; }
+    },
+    toadwart: {
+        name: loc('race_toadwart'),
+        desc: loc('race_toadwart_desc'),
+        type: 'amphibian',
+        home: loc('race_toadwart_home'),
+        entity: loc('race_toadwart_entity'),
+        traits: {
+            toxic: 1,
+            paranoid: 1
+        },
+        solar: {
+            red: loc('race_toadwart_solar_red'),
+            hell: loc('race_toadwart_solar_hell'),
+            gas: loc('race_toadwart_solar_gas'),
+            gas_moon: loc('race_toadwart_solar_gas_moon'),
+            dwarf: loc('race_toadwart_solar_dwarf'),
+        },
+        fanaticism: 'toxic',
+        basic(){ return true; }
+    },
+    caecilian: {
+        name: loc('race_caecilian'),
+        desc: loc('race_caecilian_desc'),
+        type: 'amphibian',
+        home: loc('race_caecilian_home'),
+        entity: loc('race_caecilian_entity'),
+        traits: {
+            instinct: 1,
+            nearsighted: 1
+        },
+        solar: {
+            red: loc('race_caecilian_solar_red'),
+            hell: loc('race_caecilian_solar_hell'),
+            gas: loc('race_caecilian_solar_gas'),
+            gas_moon: loc('race_caecilian_solar_gas_moon'),
+            dwarf: loc('race_caecilian_solar_dwarf'),
+        },
+        fanaticism: 'instinct',
+        basic(){ return true; }
+    },
     custom: customRace(),
     hybrid: customRace(true)
 
@@ -7385,6 +7599,8 @@ export const genusVars = {
     heat: {},
     polar: {},
     sand: {},
+    rodent: {},
+    amphibian: {},
     demonic: {},
     angelic: {},
     synthetic: {},

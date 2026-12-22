@@ -900,12 +900,17 @@ function exResetGainsBase(type){
                 supercoiled: Math.round(sc * 1.25), harmony: +(stars * (micro ? 0.4 : 1.5)).toFixed(2),
                 artifact: 0, pdebt: base.pdebt || 0
             };
-        default:
+        default: {
+            // Final Silence: the deeper you went into Oblivion (Rites bought, Abyss floors, endless Void), the more it pays
+            let ob = global.eden && global.eden['ex_rites'] ? (global.eden.ex_rites.total || 0) : 0;
+            let ab = global.eden && global.eden['ex_abyss'] ? (global.eden.ex_abyss.floor || 0) : 0;
+            let deepM = 1 + Math.min(0.5, ob * 0.01) + Math.min(0.5, ab * 0.002);
             return {
-                plasmid: Math.round(base.plasmid * 1.25), phage: Math.round(base.phage * 1.25),
-                supercoiled: Math.round(sc * 1.5), harmony: +(stars * (micro ? 0.25 : 1)).toFixed(2),
+                plasmid: Math.round(base.plasmid * 1.25 * deepM), phage: Math.round(base.phage * 1.25 * deepM),
+                supercoiled: Math.round(sc * 1.5 * deepM), harmony: +(stars * (micro ? 0.25 : 1) * deepM).toFixed(2),
                 artifact: micro ? 1 : Math.max(1, Math.floor(stars)), pdebt: base.pdebt || 0
             };
+        }
     }
 }
 export function extinctionGains(){
