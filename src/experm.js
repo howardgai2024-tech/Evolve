@@ -14,8 +14,8 @@ import { vBind, messageQueue } from './functions.js';
 export function ex3(){
     if (!global.stats['ex3'] || typeof global.stats.ex3 !== 'object'){ global.stats['ex3'] = {}; }
     let s = global.stats.ex3;
-    ['perm','hg','up_tower','up_void','up_altar'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
-    ['sigils','embers','shards','relics','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord'].forEach(function(k){
+    ['perm','hg','up_tower','up_void','up_altar','up_conq'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
+    ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord'].forEach(function(k){
         if (typeof s[k] !== 'number' || !isFinite(s[k])){ s[k] = 0; }
     });
     if (!s.toh_perk || typeof s.toh_perk !== 'object'){ s.toh_perk = {}; }
@@ -89,6 +89,19 @@ export const exShops = {
             vp_rift:     { kind: 'reward',     val: 2,  base: 30 }
         }
     },
+    conquest: {
+        store: 'up_conq', cur: 'marks',
+        items: {
+            cq_banner:  { kind: 'army',      val: 2, base: 12 },
+            cq_tithe:   { kind: 'tax',       val: 2, base: 12 },
+            cq_fields:  { kind: 'food',      val: 3, base: 12 },
+            cq_depots:  { kind: 'storage',   val: 2, base: 14 },
+            cq_cradles: { kind: 'growth',    val: 3, base: 14 },
+            cq_study:   { kind: 'know',      val: 1, base: 20, max: 20 },
+            cq_glory:   { kind: 'minmorale', val: 1, base: 30, max: 15 },
+            cq_spoils:  { kind: 'reward',    val: 2, base: 25 }
+        }
+    },
     altar: {
         store: 'up_altar', cur: 'relics',
         items: {
@@ -129,18 +142,18 @@ export function exShopCost(shop, key){
 function have(cur){
     let s = ex3();
     if (cur === 'Harmony'){ return global.prestige.Harmony ? global.prestige.Harmony.count : 0; }
-    if (['sigils','shards','relics'].includes(cur)){ return s[cur]; }
+    if (['sigils','shards','relics','marks'].includes(cur)){ return s[cur]; }
     return global.resource[cur] ? global.resource[cur].amount : 0;
 }
 function spend(cur, n){
     let s = ex3();
     if (cur === 'Harmony'){ global.prestige.Harmony.count -= n; }
-    else if (['sigils','shards','relics'].includes(cur)){ s[cur] -= n; }
+    else if (['sigils','shards','relics','marks'].includes(cur)){ s[cur] -= n; }
     else { global.resource[cur].amount -= n; }
 }
 export function exCurName(cur){
     if (cur === 'Harmony'){ return loc('resource_Harmony_name'); }
-    if (['sigils','shards','relics','embers'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
+    if (['sigils','shards','relics','embers','marks'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
     return global.resource[cur] ? global.resource[cur].name : cur;
 }
 
@@ -432,6 +445,9 @@ exHooks.crispr = function(parent){
     let s = ex3();
     if (global.tech['hell_tower'] || s.toh_best > 0 || s.sigils > 0){
         exShopPanel('tower', parent);
+    }
+    if (s.marks > 0 || Object.keys(s.up_conq).length > 0){
+        exShopPanel('conquest', parent);
     }
 };
 export function drawVoidTab(){

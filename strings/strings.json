@@ -13159,5 +13159,20 @@
   "ex3_ep_growth": "Eternal Cradle",
   "ex3_ep_golem": "Eternal Stone",
   "ex3_kind_golem_perm": "+%0% Golem power (permanent)",
-  "ex4_pharaoh_need": "The Pharaoh reset needs you to beat the Pharaoh of Pyramid level 2 or deeper. It no longer gives Supercoiled Plasmids."
+  "ex4_pharaoh_need": "The Pharaoh reset needs you to beat the Pharaoh of Pyramid level 2 or deeper. It no longer gives Supercoiled Plasmids.",
+  "ex_bonus_house_champ": "Houses %0 more Radiant Champions.",
+  "ex_radiant_hall_title": "Radiant Hall",
+  "ex_radiant_hall_desc": "A shining barracks where Radiant Champions rest between climbs.",
+  "ex_radiant_hall_flair": "Even angels need somewhere to sleep",
+  "ex3_cur_marks": "Conquest Marks",
+  "ex3_shop_conquest": "Conquest Trophies",
+  "ex3_shop_conquest_desc": "Spend Conquest Marks, earned for every level of Fortress Conquest you clear. These upgrades are permanent.",
+  "ex3_cq_banner": "War Banners",
+  "ex3_cq_tithe": "Conquered Tithes",
+  "ex3_cq_fields": "Captured Fields",
+  "ex3_cq_depots": "Captured Depots",
+  "ex3_cq_cradles": "Settled Cradles",
+  "ex3_cq_study": "Captured Libraries",
+  "ex3_cq_glory": "Triumph Parades",
+  "ex3_cq_spoils": "Spoils of War"
 }

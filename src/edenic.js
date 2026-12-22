@@ -2413,6 +2413,7 @@ const edenicModules = {
         seraph_choir: exB('seraph_choir', { gardens: 1 }, { Money: 3000000000, Asphodel_Powder: 3000, Stanene: 20000000 }),
         garden_plenty: exB('garden_plenty', { gardens: 1 }, { Money: 2500000000, Asphodel_Powder: 2000, Adamantite: 15000000 }),
         halo_library: exB('halo_library', { gardens: 1 }, { Money: 4000000000, Bolognium: 6000000, Stanene: 25000000 }),
+        radiant_hall: exB('radiant_hall', { gardens: 1 }, { Money: 1500000000, Asphodel_Powder: 1500, Soul_Gem: 2 }, 1.2),
         cradle_souls: exB('cradle_souls', { gardens: 1 }, { Money: 3500000000, Asphodel_Powder: 4000, Soul_Gem: 5 }, 1.22),
         sky_treasury: exB('sky_treasury', { gardens: 1 }, { Money: 5000000000, Bolognium: 8000000, Adamantite: 20000000 }),
         stairway: {

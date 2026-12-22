@@ -144,6 +144,7 @@ export const exBuildings = {
     cradle_souls:     { s: 'eden',   kind: 'growth',  per: 3,   cap: 25, zone: 'gardens' },
     sky_treasury:     { s: 'eden',   kind: 'tax',     per: 2,   cap: 25, zone: 'gardens' },
     // Expansion 3.0: the 5 Hell Abyss buildings were removed (the Abyss is now a raid in Oblivion)
+    radiant_hall:     { s: 'eden',   kind: 'house_champ', per: 20, cap: 100, zone: 'gardens' },
     void_anchor:      { s: 'eden',   kind: 'storage', per: 2,   cap: 25, zone: 'oblivion' },
     entropy_siphon:   { s: 'eden',   kind: 'tax',     per: 3,   cap: 25, zone: 'oblivion' },
     bone_cathedral:   { s: 'eden',   kind: 'growth',  per: 2,   cap: 25, morale: 1, zone: 'oblivion' },

@@ -9,6 +9,7 @@ import { loc } from './locale.js';
 import { vBind, messageQueue } from './functions.js';
 import { armyRating, soldierDeath, garrisonSize } from './civics.js';
 import { exHooks } from './expansion2.js';
+import { ex3 } from './experm.js';
 
 export const exModes = {
     conquest: { store: 'eden', unit: 'soldier', max: 0, hpBase: 150000, growth: 1.07, lethal: 0.35, bonus: { tax: 1, army: 0.5 }, record: 'ex_best_conquest',
@@ -85,20 +86,33 @@ function strength(m, n){
     return n * exUnitPower(unit);
 }
 
-// Summon champions / build constructs
+// Radiant Champions need housing: 20 to begin with and 20 more in every Radiant Hall. Each champion costs more than the last.
+export function exUnitCap(type){
+    if (type !== 'champion'){ return Infinity; }
+    let halls = global.eden['radiant_hall'] && global.eden.radiant_hall.count ? global.eden.radiant_hall.count : 0;
+    return 20 + 20 * halls;
+}
+export function exUnitCost(type, owned){
+    let cost = exUnits[type].cost, out = {};
+    let creep = type === 'champion' ? 1.04 ** owned : 1;
+    Object.keys(cost).forEach(function(r){ out[r] = Math.round(cost[r] * creep); });
+    return out;
+}
 export function exSummon(m, n){
     let unit = exModes[m].unit;
     if (unit === 'soldier'){ return 0; }
-    let cost = exUnits[unit].cost;
+    let s = exModeState(m);
     n = Math.floor(Number(n) || 0);
-    Object.keys(cost).forEach(function(r){
-        let have = global.resource[r] ? global.resource[r].amount : 0;
-        n = Math.min(n, Math.floor(have / cost[r]));
-    });
-    if (n <= 0){ return 0; }
-    Object.keys(cost).forEach(function(r){ global.resource[r].amount -= cost[r] * n; });
-    exModeState(m).units += n;
-    return n;
+    let made = 0;
+    while (made < n && s.units < exUnitCap(unit)){
+        let cost = exUnitCost(unit, Math.floor(s.units));
+        let ok = Object.keys(cost).every(r => global.resource[r] && global.resource[r].amount >= cost[r]);
+        if (!ok){ break; }
+        Object.keys(cost).forEach(function(r){ global.resource[r].amount -= cost[r]; });
+        s.units += 1;
+        made++;
+    }
+    return made;
 }
 
 // One battle: n units attack. Damage carries over from level to level until it runs out.
@@ -129,6 +143,14 @@ export function exBattle(m, n){
             s.hp = Math.round(s.hp - damage);
             damage = 0;
         }
+    }
+
+    // Fortress Conquest: every level cleared pays permanent Conquest Marks (spent in ARPA -> CRISPR)
+    if (m === 'conquest' && cleared > 0){
+        let gain = 0;
+        for (let k = 1; k <= cleared; k++){ gain += 1 + Math.floor((s.level - cleared + k) / 10); }
+        ex3().marks += gain;
+        s.marks_gain = gain;
     }
 
     // Losses: the tougher the fight compared to your strength, the more units die (at least one)
@@ -181,7 +203,7 @@ export function exBattleTick(){
         if (d.unit !== 'soldier'){
             let daily = exUnits[d.unit].daily;
             let made = global.eden[daily] && global.eden[daily].count ? global.eden[daily].count : 0;
-            if (made > 0){ exModeState(m).units += made; }
+            if (made > 0){ let st0 = exModeState(m); st0.units = Math.min(st0.units + made, Math.max(st0.units, exUnitCap(d.unit))); }
         }
         let s = store[`ex_mode_${m}`];
         if (s && s.auto && freeUnits(m) >= Math.max(1, s.send)){
@@ -213,9 +235,6 @@ function bindPanel(m){
     let d = exModes[m];
     let s = exModeState(m);
     let unit = d.unit;
-    let summonCost = unit === 'soldier' ? '' : Object.keys(exUnits[unit].cost).map(function(r){
-        return `${exUnits[unit].cost[r].toLocaleString()} ${global.resource[r] ? global.resource[r].name : r}`;
-    }).join(', ');
     el.html(`
         <div class="ex-scene" v-pre style="margin-bottom:.4rem"></div>
         <div v-if="!done()">
@@ -226,10 +245,10 @@ function bindPanel(m){
         <div v-else class="has-text-success">${loc('ex_battle_tower_done')}</div>
         ${unit === 'soldier' ? '' : `
         <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.3rem">
-            <span>${loc(`ex_unit_${unit}_have`)} {{ fmt(s.units) }}</span>
+            <span>${loc(`ex_unit_${unit}_have`)} {{ fmt(s.units) }}{{ capText() }}</span>
             <input class="input is-small" type="number" min="1" style="width:6rem" v-model.number="s.summon">
             <button class="button is-small" @click="summon(s.summon)">${loc(`ex_unit_${unit}_summon`)}</button>
-            <span class="has-text-advanced">${loc('ex_unit_each',[summonCost])}</span>
+            <span class="has-text-advanced">{{ costText() }}</span>
         </div>
         <div class="has-text-advanced">${loc(`ex_unit_${unit}_info`)} {{ fmt(unitPower()) }}</div>`}
         <div v-if="!done()" style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.3rem">
@@ -257,6 +276,11 @@ function bindPanel(m){
             free(){ return this.g.workers >= 0 && s.units >= 0 ? freeUnits(m) : 0; },
             unitPower(){ return unit === 'soldier' ? 0 : exUnitPower(unit); },
             summon(n){ exSummon(m, n); },
+            capText(){ let c = exUnitCap(unit); return c === Infinity ? '' : ` / ${c}`; },
+            costText(){
+                let c = exUnitCost(unit, Math.floor(s.units));
+                return loc('ex_unit_each',[Object.keys(c).map(r => `${c[r].toLocaleString()} ${global.resource[r] ? global.resource[r].name : r}`).join(', ')]);
+            },
             send(n){ exBattle(m, n); },
             bonus(){
                 return loc('ex_battle_bonus') + ' ' + Object.keys(d.bonus).map(function(k){
