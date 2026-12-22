@@ -1561,6 +1561,11 @@ if (typeof global.settings.keyMap.showCiv === 'undefined'){
     global.settings.keyMap['showAchieve'] = '6'; // 54
     global.settings.keyMap['settings'] = '7'; // 55
 }
+if (typeof global.settings.keyMap.xall === 'undefined'){ global.settings.keyMap['xall'] = 'a'; }
+if (typeof global.settings.keyMap.showMap === 'undefined'){
+    global.settings.keyMap['showMap'] = '8';
+    global.settings.keyMap['showEvents'] = '9';
+}
 delete global.settings.keyMap['d'];
 if (typeof global.settings.qAny === 'undefined'){
     global.settings['qAny'] = false;
@@ -2079,12 +2084,16 @@ export var keyMap = {
     x10: false,
     x25: false,
     x100: false,
+    xall: false,
     q: false
 };
 
 export function keyMultiplier(){
     let number = 1;
     if (global.settings['mKeys']){
+        if (keyMap.xall){
+            return 25000;
+        }
         if (keyMap.x10){
             number *= 10;
         }

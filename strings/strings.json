@@ -13144,5 +13144,8 @@
   "ex4_slot_load_ask": "Load slot \"%0\"? Your current game is kept as a backup first.",
   "ex4_slot_delete_ask": "Delete slot \"%0\"?",
   "ex4_slot_fail": "The browser could not store this slot (storage full?).",
-  "ex4_slot_saved": "Saved to slot \"%0\"."
+  "ex4_slot_saved": "Saved to slot \"%0\".",
+  "ex4_key_all": "Multiplier: All",
+  "ex4_key_map": "Map",
+  "ex4_key_events": "Events"
 }

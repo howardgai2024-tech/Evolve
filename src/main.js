@@ -78,7 +78,9 @@ var quickMap = {
     showResources: 4,
     showGenetics: 5,
     showAchieve: 6,
-    settings: 7
+    settings: 7,
+    showMap: 10,
+    showEvents: 11
 };
 
 $(document).keydown(function(e){
@@ -91,7 +93,7 @@ $(document).keydown(function(e){
     });
     if (!$(`input`).is(':focus') && !$(`textarea`).is(':focus')){
         Object.keys(quickMap).forEach(function(k){
-            if (key === global.settings.keyMap[k] && global.settings.civTabs !== 0 && (k === 'settings' || global.settings[k])){
+            if (key === global.settings.keyMap[k] && global.settings.civTabs !== 0 && (k === 'settings' || k === 'showMap' || k === 'showEvents' || global.settings[k])){
                 if (global.settings.civTabs !== quickMap[k]) {
                     global.settings.civTabs = quickMap[k];
                 }
@@ -128,6 +130,8 @@ $(document).keydown(function(e){
                             tabName = 'statsTabs';
                             tabList = ["Stats", "Achievements", "Perks"]; // always visible
                             break;
+                        case quickMap.showMap:
+                        case quickMap.showEvents:
                         case quickMap.settings:
                         default:
                             // no sub tabs

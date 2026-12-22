@@ -79,15 +79,17 @@ const css = `
 #mainTabs > nav.tabs li > a { padding-left: .75em; padding-right: .75em; }
 #mTabTrial, #mTabMap, #mTabEvent { height: calc(100vh - 7.5rem); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding-bottom: 3rem; }
 #exEclipse, #arpaExVoid, #arpaExAltar { padding-bottom: 3rem; }
-.ex-card.ex-can { border-color: #2fbf71 !important; box-shadow: inset 0 0 0 1px rgba(47,191,113,.45); }
-.ex-card.ex-can .button { background: #2e7d32 !important; border-color: #2e7d32 !important; color: #fff !important; }
-.ex-card.ex-cant { opacity: .6; border-style: dashed !important; }
-.ex-card.ex-cant .button { color: #e05555 !important; border-color: rgba(224,85,85,.6) !important; }
+.ex-card { background: rgba(0,0,0,.18); }
+.ex-card.ex-can { border-color: rgba(255,255,255,.55) !important; }
+.ex-card.ex-can .button { background: #3a3a3a !important; border-color: #888 !important; color: #fff !important; font-weight: bold; }
+.ex-card.ex-can .button:hover { background: #4d4d4d !important; }
+.ex-card.ex-cant { border-color: rgba(120,120,120,.4) !important; }
+.ex-card.ex-cant .button, .ex-card.ex-cant .button[disabled] { background: #141414 !important; border-color: #333 !important; color: #d05555 !important; opacity: .85; }
 .ex-card.ex-maxed { border-color: #d4af37 !important; }
-.ex-card.ex-maxed .button { color: #d4af37 !important; }
+.ex-card.ex-maxed .button { color: #d4af37 !important; background: #141414 !important; }
 .ex-card .ex-need { color: #e05555; font-size: .8rem; }
-.arpaProject .buy .button.ex-arpa-can { border-color: #2fbf71 !important; color: #2fbf71 !important; }
-.arpaProject .buy .button.ex-arpa-cant { opacity: .5 !important; color: #e05555 !important; border-style: dashed !important; }
+.arpaProject .buy .button.ex-arpa-can { background: #3a3a3a !important; color: #fff !important; }
+.arpaProject .buy .button.ex-arpa-cant { background: #141414 !important; color: #d05555 !important; }
 .main .resTabs > section { padding-bottom: 6rem; }
 #popper.ex-sticky { pointer-events: auto; max-height: 70vh; overflow-y: auto; }
 body.ex-lite .ex-art, body.ex-lite .ex-banner, body.ex-lite svg.ex-icon, body.ex-lite .ex-pic, body.ex-lite img:not(.ex-keep), body.ex-lite canvas.ex-arena, body.ex-noanim canvas.ex-arena { display: none !important; }

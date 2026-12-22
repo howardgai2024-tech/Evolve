@@ -1583,6 +1583,7 @@ export function index(){
             <div class="keyMap"><span>${loc('multiplier',[10])}</span> <b-input v-model="s.keyMap.x10" id="x10Key"></b-input></div>
             <div class="keyMap"><span>${loc('multiplier',[25])}</span> <b-input class="keyMap" v-model="s.keyMap.x25" id="x25Key"></b-input></div>
             <div class="keyMap"><span>${loc('multiplier',[100])}</span> <b-input class="keyMap" v-model="s.keyMap.x100" id="x100Key"></b-input></div>
+            <div class="keyMap"><span>${loc('ex4_key_all')}</span> <b-input class="keyMap" v-model="s.keyMap.xall" id="xallKey"></b-input></div>
             <div class="keyMap"><span>${loc('q_key')}</span> <b-input class="keyMap" v-model="s.keyMap.q" id="queueKey"></b-input></div>
         </div>
         <div class="importExport">
@@ -1594,6 +1595,8 @@ export function index(){
             <div class="keyMap"><span>${loc('tech_arpa')}</span> <b-input v-model="s.keyMap.showGenetics" id="showGeneticsKey"></b-input></div>
             <div class="keyMap"><span>${loc('tab_stats')}</span> <b-input v-model="s.keyMap.showAchieve" id="showAchieveKey"></b-input></div>
             <div class="keyMap"><span>${loc('tab_settings')}</span> <b-input v-model="s.keyMap.settings" id="settingshKey"></b-input></div>
+            <div class="keyMap"><span>${loc('ex4_key_map')}</span> <b-input v-model="s.keyMap.showMap" id="showMapKey"></b-input></div>
+            <div class="keyMap"><span>${loc('ex4_key_events')}</span> <b-input v-model="s.keyMap.showEvents" id="showEventsKey"></b-input></div>
         </div>
         <div class="stringPack setting">
             <button id="stringPack" class="button" @click="importStringFile">{{ 'load_string_pack' | label }}</button>
