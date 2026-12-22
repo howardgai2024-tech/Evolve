@@ -48,6 +48,7 @@ select { background: var(--input); color: var(--text); border: 1px solid var(--l
 .warn { color: var(--accent); }
 details summary { cursor: pointer; color: var(--accent); }
 a { color: var(--accent); }
+@media (max-width: 700px) { #cmpOrig { display:none } }
 @media (max-width: 560px) { .row { grid-template-columns: 1fr 1fr; } .row .max { grid-column: 1 / -1; } }
 </style>
 </head>
@@ -72,6 +73,15 @@ a { color: var(--accent); }
       <h2>Summary</h2>
       <div id="summary" class="note"></div>
       <div id="suNote" class="note su hidden">Superuser token found. Trial of the Gods saves can be edited, and the new code is sealed again so the Trial still counts.</div>
+    </section>
+
+    <section>
+      <h2>Compare view</h2>
+      <p class="note">Left: the save exactly as it was decoded. Right: pick any part of the save from the list to read or edit it, so you never have to scroll the whole file. Changes apply when you click outside the box.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><div class="note">Original (read only)</div><textarea id="cmpOrig" rows="16" readonly spellcheck="false"></textarea></div>
+        <div><div class="tools"><select id="cmpKey"></select></div><textarea id="cmpNew" rows="16" spellcheck="false"></textarea><div class="status" id="stCmp"></div></div>
+      </div>
     </section>
 
     <section id="trialLock" class="lock hidden">
@@ -253,12 +263,26 @@ function exRepairJson(text){
   function load(obj, where){
     if (!obj || typeof obj !== 'object' || !obj.race) throw new Error('That decoded, but it does not look like an Evolve save.');
     save = obj;
+    cmpInit();
     render();
     $('editor').classList.remove('hidden');
     $('outCode').value = ''; $('btnCopy').disabled = true; $('btnWriteLocal').disabled = true; $('stOut').textContent = '';
     status($('stLoad'), 'Loaded ' + where + '.', true);
   }
 
+  // Compare view: left shows the decoded save as it was; right shows one chosen part
+  function cmpInit(){
+    $('cmpOrig').value = JSON.stringify(save, null, 1);
+    const sel = $('cmpKey'); sel.innerHTML = '';
+    Object.keys(save).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = k; sel.appendChild(o); });
+    cmpShow();
+  }
+  function cmpShow(){ const k = $('cmpKey').value; $('cmpNew').value = k in save ? JSON.stringify(save[k], null, 1) : ''; $('stCmp').textContent = ''; }
+  function cmpApply(){
+    const k = $('cmpKey').value;
+    try { save[k] = exRepairJson($('cmpNew').value); syncJson(); status($('stCmp'), 'Applied to ' + k + '.', true); }
+    catch(e){ status($('stCmp'), 'Could not read that: ' + e.message, false); }
+  }
   function render(){
     const r = save.race || {}, st = save.stats || {};
     const parts = [];
@@ -556,6 +580,8 @@ function exRepairJson(text){
       load(obj, "from this browser's game");
     } catch(e){ status($('stLoad'), e.message, false); }
   };
+  $('cmpKey').onchange = cmpShow;
+  $('cmpNew').onchange = () => { if (locked()) return; cmpApply(); };
   $('btnClear').onclick = () => { $('inCode').value = ''; save = null; $('editor').classList.add('hidden'); $('stLoad').textContent = ''; };
   $('resFilter').oninput = drawResources;
   $('bldFilter').oninput = drawBuildings;
