@@ -655,8 +655,15 @@ function pyramidStep(a, dt){
     if (!p){ return; }
     let n = p.nodes[a.node];
     a.sub = loc('ex3_arena_sub',[fmt(arenaAlive(a, 'ally')), fmt(arenaAlive(a, 'enemy'))]);
+    if (a.state === 'won'){
+        // short pause (game time, so Time Speed counts), then back to the maze
+        a.winT = (a.winT || 0) - dt;
+        if (a.winT <= 0){ pyramidBackToMaze(); }
+        return;
+    }
     if (arenaAlive(a, 'enemy') === 0 && a.state === 'fight'){
         a.state = 'won';
+        a.winT = 1.5;
         n.cleared = true;
         let st = eclipseState();
         let lvl = p.level || 1;
@@ -692,8 +699,13 @@ function pyramidStep(a, dt){
             let cache = roomCache(n.depth * lvl);
             eclLog(loc('ex3_pyr_room_loot',[gain, cache]));
         }
-        setTimeout(function(){ arenaRemove('pyramid'); if (towerHooks.renderEclipse){ towerHooks.renderEclipse(); } }, 1500);
     }
+}
+// the fight is over: remove the arena and make the maze screen redraw
+let pyrBump = null;
+function pyramidBackToMaze(){
+    arenaRemove('pyramid');
+    if (pyrBump){ pyrBump(); }
 }
 export function pyramidRetreat(){
     let p = pyramidState();
@@ -966,7 +978,7 @@ function drawPyramid(el){
                 <div v-if="!fighting()" style="display:flex;flex-direction:column;gap:.3rem;margin-top:.3rem">
                     <div class="has-text-advanced">${loc('ex3_pyr_click')}</div>
                     <button v-for="c in exits()" :key="c.id" class="button is-small" @click="go(c.id)">{{ c.label }}</button>
-                    <button v-if="pharaoh()" class="button is-warning" style="margin-top:.4rem" @click="deeper()">{{ deeperLabel() }}</button>
+                    <button v-if="beaten()" class="button is-warning" style="margin-top:.4rem" @click="deeper()">{{ deeperLabel() }}</button>
                     <button v-if="pharaoh()" class="button is-danger" style="margin-top:.4rem" @click="curse()">${loc('ex3_pharaoh_reset')}</button>
                     <div v-if="pharaoh()" class="has-text-advanced" v-html="proj()"></div>
                 </div>
@@ -978,6 +990,7 @@ function drawPyramid(el){
         <div class="ex-arena-wrap" v-pre style="margin-top:.4rem"></div>
     </div>`);
     let tick = { n: 0 };
+    pyrBump = function(){ tick.n++; };
     let roomName = function(n){
         if (n.kind === 'entrance'){ return loc('ex3_pyr_entrance'); }
         if (n.kind === 'center'){ return loc(n.cleared ? 'ex3_pyr_center_done' : 'ex3_pyr_center'); }
@@ -1000,8 +1013,9 @@ function drawPyramid(el){
                     return { id: k, label: loc('ex3_pyr_dir',[loc(`ex3_pyr_dir_${dir}`), c.cleared ? roomName(c) : loc('ex3_pyr_unexplored_d',[c.depth])]) };
                 });
             },
-            goal(){ this.t.n; let q = pyramidState(); return q.pharaoh ? loc('ex3_pyr_goal_done',[q.level || 1]) : loc('ex3_pyr_goal2',[q.level || 1, q.nodes.filter(n => n.cleared).length, q.nodes.length]); },
+            goal(){ this.t.n; let q = pyramidState(); return q.pharaoh && q.nodes.some(n => n.kind === 'center' && n.cleared) ? loc('ex3_pyr_goal_done',[q.level || 1]) : loc('ex3_pyr_goal2',[q.level || 1, q.nodes.filter(n => n.cleared).length, q.nodes.length]); },
             deeper(){ pyramidDeeper(); this.t.n++; },
+            beaten(){ this.t.n; let q = pyramidState(); return q.nodes.some(n => n.kind === 'center' && n.cleared); },
             deeperLabel(){ this.t.n; return loc('ex3_pyr_deeper',[(pyramidState().level || 1) + 1]); },
             go(k){ pyramidMove(k); this.t.n++; },
             retreat(){ pyramidRetreat(); this.t.n++; },
@@ -1041,7 +1055,7 @@ function mazeSvg(p){
     });
     let me = p.nodes[p.at];
     out += `<rect x="${cx(me) + 1}" y="${cy(me) + 1}" width="${cs - 2}" height="${cs - 2}" fill="none" stroke="#fff" stroke-width="2" rx="2"/>`;
-    return `<svg class="ex-art" viewBox="0 0 ${w} ${w}" width="${w}" height="${w}" role="img" aria-label="${loc('ex3_pyramid')}" style="background:#120c02;border-radius:6px">${out}</svg>`;
+    return `<svg class="ex-maze" viewBox="0 0 ${w} ${w}" width="${w}" height="${w}" role="img" aria-label="${loc('ex3_pyramid')}" style="background:#120c02;border-radius:6px">${out}</svg>`;
 }
 
 function eclipseBanner(){

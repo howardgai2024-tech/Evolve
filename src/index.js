@@ -179,6 +179,9 @@ export function mainVue(){
                 let m = this.s.exLite || 'auto';
                 return loc(m === 'on' ? 'ex3_lite_onopt' : (m === 'off' ? 'ex3_lite_off' : 'ex3_lite_auto'));
             },
+            animSet(){
+                exHooks.liteApply && exHooks.liteApply();
+            },
             liteSet(m){
                 global.settings.exLite = m;
                 exHooks.liteApply && exHooks.liteApply();
@@ -1522,6 +1525,8 @@ export function index(){
                 <b-dropdown-item v-on:click="liteSet('off')">{{ 'ex3_lite_off' | label }}</b-dropdown-item>
             </b-dropdown>
         </div>
+
+        <b-switch class="setting" v-model="s.exAnimOff" @input="animSet"><span>{{ 'ex4_anim_off' | label }}</span></b-switch>
 
         <b-switch class="setting" v-model="s.pause" @input="unpause"><span class="settings12" aria-label="${loc('settings12')}">{{ 'pause' | label }}</span></b-switch>
         <b-switch class="setting" v-model="s.mKeys"><span class="settings1" aria-label="${loc('settings1')}">{{ 'm_keys' | label }}</span></b-switch>

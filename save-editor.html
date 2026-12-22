@@ -568,13 +568,18 @@ a { color: var(--accent); }
   };
   $('btnWriteLocal').onclick = () => {
     if (locked()) return;
+    if (!readJson()) { status($('stOut'), 'Fix the JSON error first.', false); return; }
     if (!confirm("Replace this browser's game save with the edited one? Close all game tabs first.")) return;
     if (save.race && save.race.divine_trial && isSuper()) seal(save);
     try {
       const old = localStorage.getItem('evolved');
       if (old) localStorage.setItem('evolved-editor-backup', old);
-      localStorage.setItem('evolved', LZString.compressToUTF16(JSON.stringify(save)));
-      status($('stOut'), 'Written. Your old save was kept as a backup (evolved-editor-backup). Open the game to see it.', true);
+      const packed = LZString.compressToUTF16(JSON.stringify(save));
+      localStorage.setItem('evolved', packed);
+      // read it back to be sure it really changed
+      if (localStorage.getItem('evolved') !== packed) throw new Error('the browser did not keep the change');
+      $('outCode').value = LZString.compressToBase64(JSON.stringify(save)); $('btnCopy').disabled = false;
+      status($('stOut'), 'Written and checked. Your old save was kept as a backup (evolved-editor-backup). Close every game tab, then open the game. If the game was open it may overwrite this on its next autosave; the new code is also in the box above so you can import it with Settings → Import.', true);
     } catch(e){ status($('stOut'), 'Could not write: ' + e.message, false); }
   };
 })();

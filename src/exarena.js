@@ -528,6 +528,16 @@ export function arenaMount(id, container, opts){
     canvas.style.display = 'block';
     canvas.style.borderRadius = '6px';
     container.appendChild(canvas);
+    // Lite Mode / animations off: the canvas is hidden by CSS and this one text line shows the fight instead
+    let liteLine = document.createElement('div');
+    liteLine.className = 'ex-lite-line';
+    container.appendChild(liteLine);
+    let liteTimer = setInterval(function(){
+        if (!document.body.contains(liteLine)){ clearInterval(liteTimer); return; }
+        if (liteLine.offsetParent === null){ return; }
+        let a = arenas[id];
+        liteLine.textContent = a ? [a.title, a.sub, a.state !== 'fight' ? a.state : ''].filter(x => x).join(' \u00b7 ') : (opts.idle || loc('ex_arena_idle'));
+    }, 500);
     let ctx = canvas.getContext('2d');
     let lastDraw = 0;
     function frame(now){

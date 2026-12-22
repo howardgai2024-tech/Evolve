@@ -47,6 +47,7 @@ let fps = { frames: 0, start: 0, slow: 0 };
 function applyLite(on){
     arenaOpts.lite = on;
     $('body').toggleClass('ex-lite', on);
+    $('body').toggleClass('ex-noanim', !!global.settings['exAnimOff']);
 }
 export function exLiteSet(mode){
     global.settings['exLite'] = mode;
@@ -62,8 +63,8 @@ function fpsWatch(now){
         let rate = fps.frames * 1000 / (now - fps.start);
         fps.start = now; fps.frames = 0;
         if (global.settings['exLite'] !== 'auto' || fps.auto){ return; }
-        fps.slow = rate < 22 ? fps.slow + 1 : 0;
-        if (fps.slow >= 3){
+        fps.slow = rate < 40 ? fps.slow + 1 : 0;
+        if (fps.slow >= 2){
             fps.auto = true;
             applyLite(true);
             messageQueue(loc('ex3_lite_on'),'warning',false,['events']);
@@ -89,7 +90,9 @@ const css = `
 .arpaProject .buy .button.ex-arpa-cant { opacity: .5 !important; color: #e05555 !important; border-style: dashed !important; }
 .main .resTabs > section { padding-bottom: 6rem; }
 #popper.ex-sticky { pointer-events: auto; max-height: 70vh; overflow-y: auto; }
-body.ex-lite .ex-art, body.ex-lite .ex-banner, body.ex-lite svg.ex-icon, body.ex-lite .ex-pic { display: none !important; }
+body.ex-lite .ex-art, body.ex-lite .ex-banner, body.ex-lite svg.ex-icon, body.ex-lite .ex-pic, body.ex-lite img:not(.ex-keep), body.ex-lite canvas.ex-arena, body.ex-noanim canvas.ex-arena { display: none !important; }
+.ex-lite-line { display: none; padding: .3rem .5rem; border: 1px solid rgba(160,160,160,.4); border-radius: 6px; margin: .2rem 0; }
+body.ex-lite .ex-lite-line, body.ex-noanim .ex-lite-line { display: block; }
 .ex-ach-locked { opacity: .45; filter: grayscale(1); }
 .achievement .ex-ach-pct { display: block; width: auto; font-size: .75rem; }
 .achievement .ex-ach-bar { display: block; width: 100%; max-width: 20rem; }
