@@ -10,7 +10,7 @@ import { defineGovernment, defineGarrison, buildGarrison, commisionGarrison, for
 import { races, shapeShift, renderPsychicPowers, renderSupernatural } from './races.js';
 import { drawEvolution, drawCity, drawTech, resQueue, clearResDrag } from './actions.js';
 import { renderSpace, ascendLab, terraformLab } from './space.js';
-import { renderFortress, buildFortress, drawMechLab, clearMechDrag, drawHellObservations } from './portal.js';
+import { renderFortress, buildFortress, drawMechLab, clearMechDrag, drawHellObservations, exSpireSetFloor, exSpireBest } from './portal.js';
 import { renderEdenic } from './edenic.js';
 import { drawShipYard, clearShipDrag, renderTauCeti } from './truepath.js';
 import { arpa, clearGeneticsDrag } from './arpa.js';
@@ -37,6 +37,7 @@ export function mainVue(){
             st: global.stats,
             pr: global.prestige,
             slots: [slotRead(0), slotRead(1), slotRead(2)],
+            spireFloor: 1,
             slotNames: [slotRead(0).name, slotRead(1).name, slotRead(2).name]
         },
         methods: {
@@ -217,6 +218,8 @@ export function mainVue(){
                 let m = this.s.exLite || 'auto';
                 return loc(m === 'on' ? 'ex3_lite_onopt' : (m === 'off' ? 'ex3_lite_off' : 'ex3_lite_auto'));
             },
+            spireBest(){ return exSpireBest(); },
+            spireGo(){ if (!exSpireSetFloor(this.spireFloor)){ messageQueue(loc('ex4_spire_floor_bad',[exSpireBest()]),'warning',false,['progress']); } },
             animSet(){
                 exHooks.liteApply && exHooks.liteApply();
             },
@@ -1564,6 +1567,12 @@ export function index(){
             </b-dropdown>
         </div>
 
+        <div v-if="spireBest() > 0" style="margin:.5rem 0">
+            <span>{{ 'ex4_spire_floor' | label }}</span>
+            <input class="input is-small" type="number" min="1" :max="spireBest()" style="width:6rem" v-model.number="spireFloor">
+            <button class="button is-small" @click="spireGo()">{{ 'ex4_spire_floor_go' | label }}</button>
+            <span class="has-text-advanced">{{ 'ex4_spire_floor_note' | label }} ({{ spireBest() }})</span>
+        </div>
         <b-switch class="setting" v-model="s.exAnimOff" @input="animSet"><span>{{ 'ex4_anim_off' | label }}</span></b-switch>
 
         <b-switch class="setting" v-model="s.pause" @input="unpause"><span class="settings12" aria-label="${loc('settings12')}">{{ 'pause' | label }}</span></b-switch>

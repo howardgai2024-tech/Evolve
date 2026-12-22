@@ -7268,6 +7268,29 @@ export function updateMechbay(){
     global.portal.mechbay.scouts = scouts;
 }
 
+// Expansion: Settings -> go to any Spire floor you have already reached. No Blood Stones, but everything else about
+// clearing floors (cost creep, hazards, Spire progress stats) follows the floor you pick.
+export function exSpireBest(){
+    if (!global.portal['spire']){ return 0; }
+    let best = global.portal.spire.count;
+    let affix = universeAffix();
+    let st = global.stats.spire && global.stats.spire[affix];
+    if (st){ ['s0','s1','s2','s3','s4'].forEach(function(k){ if (st[k] > best){ best = st[k]; } }); }
+    return best;
+}
+export function exSpireSetFloor(n){
+    if (!global.portal['spire']){ return false; }
+    n = Math.floor(Number(n));
+    if (!(n >= 1) || n > exSpireBest()){ return false; }
+    let sp = global.portal.spire;
+    sp.count = n;
+    sp.progress = 0;
+    if (n > 10 && global.tech['hell_spire'] && global.tech.hell_spire < 10){ global.tech['hell_spire'] = 10; drawTech(); }
+    genSpireFloor();
+    renderFortress();
+    messageQueue(loc('ex4_spire_floor_set',[n]),'info',false,['progress','hell']);
+    return true;
+}
 export function genSpireFloor(){
     let types = ['sand','swamp','forest','jungle','rocky','gravel','muddy','grass','brush','concrete'];
     global.portal.spire.type = types[Math.floor(seededRandom(0,types.length))];

@@ -14,7 +14,7 @@ export function exSaveHook(){
 // ------------------------------------------------------------------ superusers
 // The first two players to reach Apotheosis (checked online with a shared counter) become superusers. Their token is
 // kept in this browser and added to the end of exported save codes, never inside the save data.
-const counterUrl = 'https://abacus.jasoncameron.dev/hit/evolve-fanfork-v3/first-apotheosis';
+const counterUrl = 'https://abacus.jasoncameron.dev/hit/evolve-fanfork-v3/first-extinction-v31';
 exHooks.exportSuffix = function(){
     if (!exIsSuper()){ return ''; }
     try { return '!EVSU.' + localStorage.getItem('evolve-su'); } catch (e){ return ''; }

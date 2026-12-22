@@ -916,6 +916,8 @@ function exReset(type){
     clearSavedMessages();
 
     expansionChallengeCheck(type);
+    // the first two players ever to reach Extinction (after this update) become admins: see ex3.js
+    if (type === 'extinction' && exHooks.onApotheosis){ exHooks.onApotheosis(); }
     tagEvent('reset',{
         'end': type
     });

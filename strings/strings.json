@@ -13144,5 +13144,10 @@
   "ex4_key_events": "Events",
   "ex4_wboss_loot": "Tier %0 of the world boss fell! Your share: %1.",
   "city_hotel": "Hotel",
-  "city_hotel_desc": "A grand hotel that houses %0 citizens. Very expensive, and every one you build costs far more."
+  "city_hotel_desc": "A grand hotel that houses %0 citizens. Very expensive, and every one you build costs far more.",
+  "ex4_spire_floor": "Spire floor",
+  "ex4_spire_floor_go": "Go to floor",
+  "ex4_spire_floor_note": "Pick any floor you have reached. You get no Blood Stones, but cost creep and everything else follows the floor. Highest reached",
+  "ex4_spire_floor_bad": "Pick a floor from 1 to %0.",
+  "ex4_spire_floor_set": "The Spire is now on floor %0."
 }
