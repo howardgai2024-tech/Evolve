@@ -1,4 +1,3 @@
-import { skilledActive, skilledCombatOnly, skilledStorage, skilledEnforceIncome } from './skilled.js';
 import { global, save, seededRandom, webWorker, intervals, keyMap, atrack, resizeGame, breakdown, sizeApproximation, keyMultiplier, power_generated, p_on, support_on, int_on, gal_on, spire_on, set_qlevel, quantum_level, callback_queue, active_rituals } from './vars.js';
 import { loc } from './locale.js';
 import { unlockAchieve, checkAchievements, drawAchieve, alevel, universeAffix, challengeIcon, unlockFeat, checkAdept } from './achieve.js';
@@ -34,6 +33,9 @@ import { exArenaTick } from './exarena.js';
 import { exTowerDaily, exBattleLoad } from './extower.js';
 import { exExpedTick } from './exexped.js';
 import { ex3 } from './experm.js';
+import { exMigrate, exSanitize } from './exmigrate.js';
+import { skClamp, skNoTraining } from './exskilled.js';
+import { edenicTech } from './edenic.js';
 import { exCoreInit, exCoreDaily, exSaveHook } from './ex3.js';
 import { exGovMorale } from './civics.js';
 godMigrate();
@@ -81,7 +83,7 @@ var quickMap = {
     showAchieve: 6,
     settings: 7,
     showMap: 10,
-    showEvent: 11
+    showEvents: 11
 };
 
 $(document).keydown(function(e){
@@ -94,7 +96,7 @@ $(document).keydown(function(e){
     });
     if (!$(`input`).is(':focus') && !$(`textarea`).is(':focus')){
         Object.keys(quickMap).forEach(function(k){
-            if (key === global.settings.keyMap[k] && global.settings.civTabs !== 0 && (k === 'settings' || global.settings[k])){
+            if (key === global.settings.keyMap[k] && global.settings.civTabs !== 0 && (k === 'settings' || k === 'showMap' || k === 'showEvents' || global.settings[k])){
                 if (global.settings.civTabs !== quickMap[k]) {
                     global.settings.civTabs = quickMap[k];
                 }
@@ -131,6 +133,8 @@ $(document).keydown(function(e){
                             tabName = 'statsTabs';
                             tabList = ["Stats", "Achievements", "Perks"]; // always visible
                             break;
+                        case quickMap.showMap:
+                        case quickMap.showEvents:
                         case quickMap.settings:
                         default:
                             // no sub tabs
@@ -720,7 +724,7 @@ popover('topBarPlanet',
             if (global.race['gravity_well']){
                 challenges = challenges + `<div>${loc('evo_challenge_gravity_well_desc')}</div>`;
             }
-            ['barren_soil','red_tape','gloom_age','cramped','land_limit','dark_ages','doomsday','total_collapse','hell_siege','eden_gate','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov'].forEach(function(c){
+            ['barren_soil','red_tape','gloom_age','cramped','land_limit','dark_ages','doomsday','total_collapse','hell_siege','eden_gate','plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov','sk_storage','sk_architect','sk_campaign'].forEach(function(c){
                 if (global.race[c]){
                     let extra = c === 'doomsday' ? ` ${loc('evo_challenge_doomsday_left',[Math.max(0, 2000 - global.stats.days)])}` : '';
                     challenges = challenges + `<div>${loc(`evo_challenge_${c}_desc`)} ${loc(`evo_challenge_${c}_conditions`)}${extra}</div>`;
@@ -846,6 +850,8 @@ if (global.race.species === 'protoplasm'){
         global.tech['evo_eldritch'] = 1;
         global.tech['evo_sand'] = 1;
         global.tech['evo_polar'] = 1;
+        global.tech['evo_rodent'] = 1;
+        global.tech['evo_amphibian'] = 1;
         global.tech['evo_heat'] = 1;
         global.tech['evo_fey'] = 1;
         global.tech['evo_aquatic'] = 1;
@@ -919,6 +925,8 @@ if (window.Worker){
 gameLoop('start');
 ex3();
 exBattleLoad();
+exMigrate();
+exSanitize(actions, edenicTech());
 exCoreInit();
 
 resourceAlt();
@@ -926,7 +934,6 @@ resourceAlt();
 var firstRun = true;
 var gene_sequence = global.arpa['sequence'] && global.arpa['sequence']['on'] ? global.arpa.sequence.on : 0;
 function fastLoop(){
-    skilledEnforceIncome();
     if (!global.race['no_craft']){
         $('.craft').each(function(e){
             if (typeof $(this).data('val') === 'number'){
@@ -1271,6 +1278,7 @@ function fastLoop(){
     var time_multiplier = 0.25 * exSpeed();
     resetResBuffer();
     exArenaTick(time_multiplier);
+    skClamp();
 
     if (global.race.species === 'protoplasm'){
         // Early Evolution Game
@@ -1916,9 +1924,7 @@ function fastLoop(){
 
         [
             {r:'city',s:'coal_power'},{r:'city',s:'oil_power'},{r:'city',s:'fission_power'},{r:'spc_hell',s:'geothermal'},{r:'spc_dwarf',s:'e_reactor'},
-            {r:'int_alpha',s:'fusion'},{r:'tau_home',s:'fusion_generator'},{r:'tau_gas2',s:'alien_space_station'},
-            {r:'city',s:'ex_wind_farm'},{r:'spc_home',s:'ex_orbital_solar'},
-            {r:'int_alpha',s:'ex_stellar_collector'},{r:'prtl_fortress',s:'ex_hell_turbine'}
+            {r:'int_alpha',s:'fusion'},{r:'tau_home',s:'fusion_generator'},{r:'tau_gas2',s:'alien_space_station'}
         ].forEach(function(generator){
             let space = convertSpaceSector(generator.r);
             let region = generator.r === 'city' ? generator.r : space;
@@ -2078,6 +2084,15 @@ function fastLoop(){
             power_grid -= power;
             power_generated[loc('city_mill_title2')] = -(power);
         }
+
+        ['wind_farm','geo_tap','solar_roof'].forEach(function(k){
+            if (global.city[k] && global.city[k].count > 0){
+                let power = powerModifier(global.city[k].count * actions.city[k].powered());
+                max_power += power;
+                power_grid -= power;
+                power_generated[loc(`city_${k}`)] = -(power);
+            }
+        });
 
         if (global.race['elemental'] && traits.elemental.vars()[0] === 'electric'){
             let power = powerModifier(highPopAdjust((global.resource[global.race.species].amount * traits.elemental.vars()[1]) ** 1.28));
@@ -8098,7 +8113,7 @@ function fastLoop(){
         }
     }
 
-    if (!skilledCombatOnly() && global.civic['garrison'] && global.civic.garrison.workers < global.civic.garrison.max){
+    if (global.civic['garrison'] && global.civic.garrison.workers < global.civic.garrison.max){
         let rate = 2.5;
         if (global.race['high_pop']){
             rate *= traits.high_pop.vars()[2];
@@ -8139,7 +8154,7 @@ function fastLoop(){
         if (fathom > 0){
             global.civic.garrison.rate += traits.brute.vars(1)[1] / 40 * fathom * time_multiplier;
         }
-        global.civic.garrison.progress += global.civic.garrison.rate;
+        global.civic.garrison.progress += skNoTraining() ? 0 : global.civic.garrison.rate;
         while (global.civic.garrison.progress >= 100){
             global.civic.garrison.progress -= 100;
             global.civic.garrison.workers++;
@@ -8220,59 +8235,6 @@ function fastLoop(){
     firstRun = false;
 }
 
-
-function completeSpireFloor(rewards){
-    global.portal.spire.progress = 0;
-    let rank = Math.max(1, Math.min(Number(alevel()), 5));
-    let stones = rewards ? rank : 0;
-    if (global.genes['blood'] && global.genes['blood'] >= 2){
-        stones *= 2;
-    }
-    if (rewards){ global.prestige.Blood_Stone.count += stones; }
-    if (rewards){ global.stats.blood += stones; }
-    arpa('Blood');
-    if (!global.tech.hasOwnProperty('b_stone')){
-        global.tech['b_stone'] = 1;
-        drawTech();
-    }
-
-    messageQueue(
-        `${loc('portal_spire_conquest',[loc(`portal_mech_boss_${global.portal.spire.boss}`),global.portal.spire.count])} ${loc(stones === 1 ? 'portal_spire_conquest_stone' : 'portal_spire_conquest_stones',[stones])}`
-    ,'info',false,['progress','hell']);
-
-    global.portal.spire.count++;
-    if (rewards){ global.portal.spire.cleared = Math.max(global.portal.spire.cleared || 0, global.portal.spire.count - 1); }
-    if (global.portal.spire.count > 10 && global.tech['hell_spire'] && global.tech.hell_spire < 10){
-        global.tech['hell_spire'] = 10;
-        drawTech();
-    }
-
-    let affix = universeAffix();
-    if (!global.stats.spire.hasOwnProperty(affix)){
-        global.stats.spire[affix] = { s0: 0, s1: 0, s2: 0, s3: 0, s4: 0 };
-    }
-    if (global.portal.spire.count > global.stats.spire[affix][`s${rank-1}`]){
-        global.stats.spire[affix][`s${rank-1}`] = global.portal.spire.count;
-    }
-    if (!global.stats.spire[affix].hasOwnProperty(global.portal.spire.boss) || rank > global.stats.spire[affix][global.portal.spire.boss]){
-        global.stats.spire[affix][global.portal.spire.boss] = rank;
-    }
-
-    if ((global.portal.spire.boss === 'djinni' && global.race.species === 'djinn') || global.portal.spire.boss === global.race.species){
-        unlockAchieve('doppelganger');
-    }
-
-    genSpireFloor();
-    renderFortress();
-}
-exHooks.setSpireFloor = function(floor){
-    floor = Math.floor(Number(floor));
-    if (!global.portal.spire || !Number.isFinite(floor) || floor < 1 || floor > 10000){ return false; }
-    if (global.portal.spire.cleared === undefined){ global.portal.spire.cleared = Math.max(0, global.portal.spire.count - 1); }
-    global.portal.spire.count = floor - 1;
-    completeSpireFloor(false);
-    return true;
-};
 function midLoop(){
     const astroSign = astrologySign();
     if (global.race.species === 'protoplasm'){
@@ -8939,13 +8901,10 @@ function midLoop(){
             let zen = global.resource.Zen.amount / (global.resource.Zen.amount + 5000);
             breakdown.c.Zen[loc('trait_calm_desc')] = `+${(zen * 100).toFixed(2)}%`;
         }
-        if (global.city['ex_hotel']){
-            let pop = global.city.ex_hotel.count * 20;
-            caps[global.race.species] += pop;
-            breakdown.c[global.race.species][loc('ex_city_hotel')] = pop + 'v';
+        if (global.tech['ex_observatory']){
+            caps['Knowledge'] += Math.min(global.tech['ex_observatory'], 20) * 5000;
+            breakdown.c.Knowledge[loc('arpa_projects_ex_observatory_title')] = (Math.min(global.tech['ex_observatory'], 20) * 5000) + 'v';
         }
-        caps[global.race.species] += (global.tech.ex_hotel || 0) * 100 + (global.tech.ex_skyscraper || 0) * 50;
-        caps.Knowledge += (global.tech.ex_observatory || 0) * 10000 + (global.city.ex_field_archive ? global.city.ex_field_archive.count * 5000 : 0);
         if (global.city['basic_housing']){
             let pop = global.city.basic_housing.count * actions.city.basic_housing.citizens();
             caps[global.race.species] += pop;
@@ -8955,6 +8914,11 @@ function midLoop(){
             let pop = global.tauceti.tau_housing.count * actions.tauceti.tau_home.tau_housing.citizens();
             caps[global.race.species] += pop;
             breakdown.c[global.race.species][housingLabel('small')] = pop + 'v';
+        }
+        if (global.city['hotel']){
+            let pop = global.city.hotel.count * actions.city.hotel.citizens();
+            caps[global.race.species] += pop;
+            breakdown.c[global.race.species][loc('city_hotel')] = pop + 'v';
         }
         if (global.city['cottage']){
             let pop = global.city.cottage.count * actions.city.cottage.citizens();
@@ -10020,7 +9984,6 @@ function midLoop(){
         }
         if (global.city['trade']){
             let routes = global.race['nomadic'] || global.race['xenophobic'] ? global.tech.trade : global.tech.trade + 1;
-            routes += (global.tech.ex_shipyard || 0) * 2;
             if (global.tech['trade'] && global.tech['trade'] >= 3){
                 routes--;
             }
@@ -10541,7 +10504,6 @@ function midLoop(){
             limitCraftsmen(res);
         });
 
-        if (skilledCombatOnly()){ lCaps.garrison = (global.city.garrison ? global.city.garrison.count : 0) * 5; }
         Object.keys(lCaps).forEach(function (job){
             global.civic[job].max = lCaps[job];
             if (global.civic[job].workers > global.civic[job].max && global.civic[job].max !== -1){
@@ -11090,7 +11052,6 @@ function midLoop(){
                 }
             }
 
-            progress *= exSpeed();
             if (global.portal.hasOwnProperty('waygate') && global.tech.hasOwnProperty('waygate') && global.portal.waygate.on === 1 && global.tech.waygate >= 2 && global.portal.waygate.progress < 100){
                 global.portal.waygate.progress += progress;
                 global.portal.waygate.time = progress === 0 ? timeFormat(-1) : timeFormat((100 - global.portal.waygate.progress) / progress);
@@ -11112,7 +11073,47 @@ function midLoop(){
                 drawTech();
             }
             if (global.portal.spire.progress >= 100){
-                completeSpireFloor(true);
+                global.portal.spire.progress = 0;
+                let rank = Math.min(Number(alevel()), 5);
+                let stones = rank;
+                if (global.genes['blood'] && global.genes['blood'] >= 2){
+                    stones *= 2;
+                }
+                global.prestige.Blood_Stone.count += stones;
+                global.stats.blood += stones;
+                arpa('Blood');
+                if (!global.tech.hasOwnProperty('b_stone')){
+                    global.tech['b_stone'] = 1;
+                    drawTech();
+                }
+
+                messageQueue(
+                    `${loc('portal_spire_conquest',[loc(`portal_mech_boss_${global.portal.spire.boss}`),global.portal.spire.count])} ${loc(stones === 1 ? 'portal_spire_conquest_stone' : 'portal_spire_conquest_stones',[stones])}`
+                ,'info',false,['progress','hell']);
+
+                global.portal.spire.count++;
+                if (global.portal.spire.count > 10 && global.tech['hell_spire'] && global.tech.hell_spire < 10){
+                    global.tech['hell_spire'] = 10;
+                    drawTech();
+                }
+
+                let affix = universeAffix();
+                if (!global.stats.spire.hasOwnProperty(affix)){
+                    global.stats.spire[affix] = { s0: 0, s1: 0, s2: 0, s3: 0, s4: 0 };
+                }
+                if (global.portal.spire.count > global.stats.spire[affix][`s${rank-1}`]){
+                    global.stats.spire[affix][`s${rank-1}`] = global.portal.spire.count;
+                }
+                if (!global.stats.spire[affix].hasOwnProperty(global.portal.spire.boss) || rank > global.stats.spire[affix][global.portal.spire.boss]){
+                    global.stats.spire[affix][global.portal.spire.boss] = rank;
+                }
+
+                if ((global.portal.spire.boss === 'djinni' && global.race.species === 'djinn') || global.portal.spire.boss === global.race.species){
+                    unlockAchieve('doppelganger');
+                }
+
+                genSpireFloor();
+                renderFortress();
             }
         }
         

@@ -1,4 +1,3 @@
-import { skilledActive, skilledCombatOnly, skilledCanGain, skilledStorage } from './skilled.js';
 import { global, save, message_logs, message_filters, webWorker, keyMultiplier, intervals, resizeGame, atrack, p_on, quantum_level, tmp_vars, exTrialSeal, exTrialVerify, exSuperValid, exIsSuper } from './vars.js';
 import { loc } from './locale.js';
 import { races, traits, genus_def, traitSkin, fathomCheck } from './races.js';
@@ -15,6 +14,7 @@ import { astrologySign, astroVal } from './seasons.js';
 import { shipCosts, TPShipDesc } from './truepath.js';
 import { mechCost, mechDesc } from './portal.js';
 import { godPenalty } from './godstones.js';
+import { skActive } from './exskilled.js';
 import { exHooks, exBonus, exPenalty, exRewardMult, exStarGain, exCapStars, exBuildCostMult, exScenarios, exPathCostMult } from './expansion2.js';
 
 var popperRef = false;
@@ -236,6 +236,10 @@ export function tspeedBuy(){
 export function tspeedSet(n){
     n = Math.floor(Number(n)) || 1;
     global.settings['tspeed'] = n < 2 ? 1 : Math.min(n, tspeedMax());
+    if (webWorker.s){
+        gameLoop('stop');
+        gameLoop('start');
+    }
 }
 
 // Adds accelerated time if enough time has passed since `global.stats.current`. Returns true if there was accelerated
@@ -262,6 +266,35 @@ window.exportGame = function exportGame(){
     return LZString.compressToBase64(JSON.stringify(global)) + (exHooks.exportSuffix ? exHooks.exportSuffix() : '');
 }
 
+function exRepairJson(text){
+    try { return JSON.parse(text); } catch (e){}
+    let t = String(text).replace(/^\uFEFF/, '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+    // a missing comma between two lines/values
+    t = t.replace(/(["\d\]}el])(\s*\n\s*)(")/g, function(m, a, b, c){ return a + ',' + b + c; });
+    // trailing commas
+    t = t.replace(/,(\s*[}\]])/g, '$1');
+    // close anything left open (a deleted closing line), skipping strings
+    let stack = [], inStr = false, esc = false, out = '';
+    for (let i = 0; i < t.length; i++){
+        let c = t[i];
+        if (inStr){ if (esc){ esc = false; } else if (c === '\\'){ esc = true; } else if (c === '"'){ inStr = false; } out += c; continue; }
+        if (c === '"'){ inStr = true; out += c; continue; }
+        if (c === '{' || c === '['){ stack.push(c === '{' ? '}' : ']'); out += c; continue; }
+        if (c === '}' || c === ']'){
+            // closer that does not match the newest opener: insert the missing closers first
+            while (stack.length && stack[stack.length - 1] !== c){ out = out.replace(/,\s*$/, '') + stack.pop(); }
+            if (stack.length){ stack.pop(); out += c; }
+            continue;
+        }
+        out += c;
+    }
+    if (inStr){ out += '"'; }
+    out = out.replace(/[,:]\s*$/, '');
+    while (stack.length){ out = out.replace(/,\s*$/, '') + stack.pop(); }
+    out = out.replace(/,(\s*[}\]])/g, '$1');
+    return JSON.parse(out);
+}
+
 window.importGame = function importGame(data,utf16){
     // Expansion 3.0: a superuser token at the end of the code ("!EVSU." + token) is kept on this computer only
     if (!utf16 && typeof data === 'string' && data.indexOf('!EVSU.') !== -1){
@@ -270,7 +303,8 @@ window.importGame = function importGame(data,utf16){
         if (exSuperValid(parts[1])){ try { localStorage.setItem('evolve-su', parts[1]); } catch (e){} }
     }
     if (!utf16 && typeof data === 'string'){ data = data.trim(); }
-    let saveState = JSON.parse(utf16 ? LZString.decompressFromUTF16(data) : LZString.decompressFromBase64(data));
+    if (!utf16 && typeof data === 'string'){ data = data.replace(/\s+/g, ''); }
+    let saveState = exRepairJson(utf16 ? LZString.decompressFromUTF16(data) : LZString.decompressFromBase64(data));
     if (saveState){ exTrialVerify(saveState); }
     if (saveState && 'evolution' in saveState && 'settings' in saveState && 'stats' in saveState && 'plasmid' in saveState.stats){
         if (webWorker.w){
@@ -435,7 +469,6 @@ export function messageQueue(msg,color,dnr,tags,reload){
         }
     }
     tags.forEach(function (tag){
-        if (!Array.isArray(message_logs[tag])){ message_logs[tag] = []; }
         message_logs[tag].unshift({ msg: msg, color: color });
         if (message_logs[tag].length > global.settings.msgFilters[tag].max){
             message_logs[tag].pop();
@@ -737,7 +770,6 @@ export function resetResBuffer(){
 }
 
 export function modRes(res,val,notrack){
-    if (!skilledCanGain(val) && res !== global.race.species){ return false; }
     if(res === 'Food' && global.race['fasting']){
         global.resource[res].amount = 0;
         return false;
@@ -1421,7 +1453,6 @@ export function darkEffect(universe, flag, info, inputs){
 export const calc_mastery = (function(){
     var mastery;
     return function(recalc){
-        if (skilledActive()){ return 0; }
         if (mastery && !recalc){
             return mastery;
         }
@@ -1629,7 +1660,6 @@ export function getResetConstants(type, inputs){
             break;
         case 'ascend':
         case 'terraform':
-        case 'apotheosis':
             rc.pop_divisor = 1.15;
             rc.k_inc = 30000;
             rc.k_mult = 1.008;
@@ -1714,7 +1744,7 @@ export function calcPrestige(type,inputs){
     let plasmid_cap = rc.plasmid_cap;
 
     if (challenge !== undefined){
-        plasmid_cap = Math.floor(plasmid_cap * (1 + (exCapStars(challenge + 1) - (inputs.tp ? 0 : 1)) / 8));
+        plasmid_cap = Math.floor(plasmid_cap * (1 + (challenge + (inputs.tp ? 1 : 0)) / 8));
     }
     else {
         plasmid_cap = Math.floor(plasmid_cap * (1 + (exCapStars(alevel()) - (global.race['truepath'] ? 0 : 1)) / 8));
@@ -1778,7 +1808,7 @@ export function calcPrestige(type,inputs){
             pr_gain = exStarGain(alevel());
         }
         else {
-            pr_gain = exStarGain(challenge + 1);
+            pr_gain = challenge + 1;
         }
 
         if (type === 'ascend' || type === 'terraform'){
@@ -1826,6 +1856,13 @@ export function calcPrestige(type,inputs){
             else {
                 gains.supercoiled = pr_gain ** 3;
             }
+            // Expansion 4: Abyss Shards and Hell Sigils you hold (and how deep you went) make Apotheosis pay more
+            let ex3s = global.stats && global.stats.ex3 ? global.stats.ex3 : {};
+            let deep = Math.min(1.6, 1 + 0.04 * Math.log2(1 + Math.max(0, ex3s.shards || 0)) + 0.04 * Math.log2(1 + Math.max(0, ex3s.sigils || 0)));
+            gains.plasmid = Math.round(gains.plasmid * deep);
+            gains.phage = Math.round(gains.phage * deep);
+            gains.harmony = parseFloat((gains.harmony * deep).toFixed(2));
+            gains.supercoiled = Math.round(gains.supercoiled * deep);
             if (global.race['warlord']){
                 gains.artifact = 5;
                 gains.supercoiled = 64;
@@ -2042,12 +2079,12 @@ function redTapeAdjust(costs, offset, wiki){
     if (expMod('know') !== 1 && (costs['Knowledge'] || costs['Omniscience'])){
         var newCosts = {};
         Object.keys(costs).forEach(function (res){
-            if (res === 'Knowledge' || res === 'Omniscience'){
-                newCosts[res] = function(){
-                    let multiplier = expMod('know');
-                    if (res === 'Omniscience'){ multiplier = 1 + (multiplier - 1) / 3; }
-                    return Math.round(costs[res](offset, wiki) * multiplier);
-                }
+            if (res === 'Knowledge'){
+                newCosts[res] = function(){ return Math.round(costs[res](offset, wiki) * expMod('know')); }
+            }
+            else if (res === 'Omniscience'){
+                // Knowledge discounts only work at a third of their strength on Omniscience
+                newCosts[res] = function(){ return Math.round(costs[res](offset, wiki) * (1 - (1 - expMod('know')) / 3)); }
             }
             else {
                 newCosts[res] = function(){ return costs[res](offset, wiki); }
@@ -2869,7 +2906,7 @@ export function calcGenomeScore(genome,wiki,tRanks){
     
     if (!wiki){
         // Expansion: +1 gene for every Ascension and Apotheosis you have done, with no cap
-        genes += skilledActive() ? 0 : (global.stats['ex_genes'] || 0);
+        genes += global.stats['ex_genes'] || 0;
     }
     if (wiki){
         genes += wiki.technophobe * 4;
@@ -2955,7 +2992,7 @@ export function calcGenomeScore(genome,wiki,tRanks){
     }
 
     // Expansion 3.0: superusers get unlimited race points
-    if (!wiki && exIsSuper() && !skilledActive()){ return Infinity; }
+    if (!wiki && exIsSuper()){ genes += 1000000; }
     return genes;
 }
 
@@ -3657,7 +3694,7 @@ export function getTraitDesc(info, trait, opts){
                             data.rank =  4;
                             break;
                         case 4:
-                            data.rank = exIsSuper() ? 5 : 4;
+                            data.rank =  4;
                             break;
                     }
                 },
@@ -3682,10 +3719,7 @@ export function getTraitDesc(info, trait, opts){
                             data.rank =  2;
                             break;
                         case 4:
-                            data.rank = 3;
-                            break;
-                        case 5:
-                            data.rank = 4;
+                            data.rank =  3;
                             break;
                     }
                 },
@@ -3696,6 +3730,7 @@ export function getTraitDesc(info, trait, opts){
 
 // ---- Infinite end-game upgrades ----
 export function perkLvl(a){
+    if (skActive()){ return 0; }
     // Expansion perks: ranks 1-5 scale normally; 10 stars (Divine, earned in Trial of the Gods) doubles the perk
     let l = global.stats.achieve[a] && global.stats.achieve[a].l ? global.stats.achieve[a].l : 0;
     return Math.min(l, 5) + (l >= 10 ? 5 : 0);
@@ -3706,6 +3741,7 @@ export function perkLvl(a){
 export const divinePerks = ['blackhole','trade','creator','mass_extinction','explorer','miners_dream','whitehole','heavyweight','anarchist','ascended','soul_sponge','nightmare','gladiator'];
 export const divinePerkRank = 7;
 export function perkRank(a){
+    if (skActive()){ return 0; }
     let l = global.stats.achieve[a] && global.stats.achieve[a].l ? global.stats.achieve[a].l : 0;
     return l >= 10 ? divinePerkRank : Math.min(l, 5);
 }
@@ -3721,7 +3757,6 @@ export function infLevel(key){
 
 // ---- Expansion challenge modifiers ----
 export function expMod(kind){
-    let skillStorage = kind === 'storage' ? skilledStorage() : 1;
     let m = 1;
     switch (kind){
         case 'food': m *= 1 + infLevel('inf_granary') * 0.02 + (perkLvl('barren_soil') + perkLvl('gauntlet')) * 0.01; break;
@@ -3731,7 +3766,7 @@ export function expMod(kind){
         case 'tax': m *= 1 + infLevel('inf_treasury') * 0.02 + (perkLvl('land_limit') + perkLvl('gauntlet')) * 0.01; break;
         case 'growth': m *= 1 + infLevel('inf_fertility') * 0.03 + perkLvl('doomsday') * 0.02 + perkLvl('eden_gate') * 0.03; break;
     }
-    m *= exBonus(kind) * skillStorage;
+    m *= exBonus(kind);
     let p = exPenalty(kind);
     switch (kind){
         case 'food':
@@ -3770,7 +3805,7 @@ export function expMod(kind){
     }
     // Floors keep stacked challenges possible (Trial of the Gods alone never reaches them)
     let floor = { food: 0.35, storage: 0.3, army: 0.4, tax: 0.3, growth: 0.3 };
-    if (!expSafety()){
+    if (!expSafety() || skActive()){
         // not enough prestige: penalties stack in full
     }
     else if (kind === 'know'){
@@ -4110,7 +4145,7 @@ export const expPrestigeReq = {
     plague: exScenarios.plague.req, endless_night: exScenarios.endless_night.req,
     iron_rule: exScenarios.iron_rule.req, last_light: exScenarios.last_light.req,
     abyssal_path: exScenarios.abyssal_path.req, pilgrim_path: exScenarios.pilgrim_path.req,
-    rationed: exScenarios.rationed.req, one_gov: exScenarios.one_gov.req
+    rationed: exScenarios.rationed.req, one_gov: exScenarios.one_gov.req, sk_storage: 0, sk_architect: 0, sk_campaign: 0
 };
 export function expPrestige(){
     return Math.floor((global.prestige.Plasmid ? global.prestige.Plasmid.count : 0) + (global.prestige.AntiPlasmid ? global.prestige.AntiPlasmid.count : 0));
@@ -4125,7 +4160,7 @@ export function expPrestigeNeed(){
     return need;
 }
 export function expSafety(){
-    if (skilledActive()){ return false; }
+    if (skActive()){ return false; }
     return expPrestige() >= expPrestigeNeed();
 }
 

@@ -1,4 +1,3 @@
-import { apotheosisReferenceCalculator } from './expansion.js';
 import { loc } from './../locale.js';
 import { universe_types } from './../space.js';
 import { infoBoxBuilder, sideMenu, createCalcSection } from './functions.js';
@@ -8,7 +7,7 @@ import { massCalc } from './mechanics.js';
 export function resetsPage(content){
     let mainContent = sideMenu('create',content);
 
-    let resets = ['mad','bioseed','blackhole','vacuum','ascension','cataclysm','terraform','infusion','apotheosis','ai','matrix','retired','eden','extinction','abyssal','transcend','pharaoh'];
+    let resets = ['mad','bioseed','blackhole','vacuum','ascension','cataclysm','terraform','infusion','apotheosis','ai','matrix','retired','eden'];
     let reset_labels = resets.map(x => `<span class="has-text-caution">${loc(`wiki_resets_${x}`)}</span>`);
 
     infoBoxBuilder(mainContent,{ name: 'intro', template: 'resets', paragraphs: 3, h_level: 2,
@@ -212,7 +211,7 @@ export function resetsPage(content){
         }
     });
     section = createCalcSection(section,'apotheosis','gain');
-    apotheosisReferenceCalculator(section);
+    prestigeCalc(section,'supercoiled',false,'apotheosis');
     sideMenu('add',`resets-prestige`,'apotheosis',loc('wiki_resets_apotheosis'));
 
     // AI Appoc
@@ -306,9 +305,10 @@ export function resetsPage(content){
     prestigeCalc(section,'plasmid',false,'eden');
     prestigeCalc(section,'phage',false,'eden');
     sideMenu('add',`resets-prestige`,'eden',loc('wiki_resets_eden'));
-    ['extinction','abyssal','transcend','pharaoh'].forEach(key => {
-        infoBoxBuilder(mainContent, { name: key, template: 'resets', paragraphs: 1, h_level: 2 });
-        sideMenu('add', 'resets-prestige', key, loc(`wiki_resets_${key}`));
-    });
 
+    // Fan fork resets
+    [['extinction','ex4_wiki_reset_extinction'],['abyssal','ex4_wiki_reset_abyssal'],['transcend','ex4_wiki_reset_transcend'],['pharaoh','ex4_wiki_reset_pharaoh']].forEach(function(r){
+        mainContent.append(`<div id="resets-${r[0]}" class="infoBox"><h2 class="has-text-caution">${loc(`${r[1]}_t`)}</h2><div>${loc(r[1])}</div></div>`);
+        sideMenu('add',`resets-prestige`,r[0],loc(`${r[1]}_t`));
+    });
 }

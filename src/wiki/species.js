@@ -49,6 +49,8 @@ const evolutionPath = {
     insectoid: ['phagocytosis', 'athropods'],
     plant: ['chloroplasts'],
     polar: ['phagocytosis', 'polar'],
+    rodent: ['phagocytosis', 'rodent'],
+    amphibian: ['phagocytosis', 'amphibian'],
     reptilian: ['phagocytosis', 'eggshell', 'ectothermic'],
     sand: ['phagocytosis', 'sand'],
     small: ['phagocytosis', 'mammals', 'dwarfism'],
@@ -58,8 +60,6 @@ const evolutionPath = {
 Object.keys(evolutionPath).forEach(function (key) {
     evolutionPath[key] = evolutionPath[key].map(function (s) { return typeof actions.evolution[s].title === 'function' ? actions.evolution[s].title() : actions.evolution[s].title; }).join(' -> ');
 });
-
-['omnivore','crystalline','aetheric'].forEach(genus => { evolutionPath[genus] = loc('wiki_exp_genus_path',[loc(`genelab_genus_${genus}`)]); });
 
 export function racesPage(content){
     content = sideMenu('create',content);

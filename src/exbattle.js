@@ -8,8 +8,8 @@ import { global } from './vars.js';
 import { loc } from './locale.js';
 import { vBind, messageQueue } from './functions.js';
 import { armyRating, soldierDeath, garrisonSize } from './civics.js';
-import { ex3 } from './experm.js';
 import { exHooks } from './expansion2.js';
+import { ex3 } from './experm.js';
 
 export const exModes = {
     conquest: { store: 'eden', unit: 'soldier', max: 0, hpBase: 150000, growth: 1.07, lethal: 0.35, bonus: { tax: 1, army: 0.5 }, record: 'ex_best_conquest',
@@ -86,26 +86,33 @@ function strength(m, n){
     return n * exUnitPower(unit);
 }
 
-// Summon champions / build constructs
-export function exChampionCap(){
-    return 10 + ['seraph_choir','cradle_souls'].reduce((sum, k) => sum + (global.eden[k] ? global.eden[k].count : 0) * 25, 0);
+// Radiant Champions need housing: 20 to begin with and 20 more in every Radiant Hall. Each champion costs more than the last.
+export function exUnitCap(type){
+    if (type !== 'champion'){ return Infinity; }
+    let halls = global.eden['radiant_hall'] && global.eden.radiant_hall.count ? global.eden.radiant_hall.count : 0;
+    return 20 + 20 * halls;
+}
+export function exUnitCost(type, owned){
+    let cost = exUnits[type].cost, out = {};
+    let creep = type === 'champion' ? 1.04 ** owned : 1;
+    Object.keys(cost).forEach(function(r){ out[r] = Math.round(cost[r] * creep); });
+    return out;
 }
 export function exSummon(m, n){
     let unit = exModes[m].unit;
     if (unit === 'soldier'){ return 0; }
-    let cost = exUnits[unit].cost;
-    let state = exModeState(m);
-    n = Math.max(0, Math.floor(Number(n) || 0));
-    n = Math.min(n, Math.max(0, exChampionCap() - state.units));
-    let bought = 0;
-    while (bought < n){
-        let scale = 1.02 ** state.units;
-        if (!Object.keys(cost).every(r => global.resource[r] && global.resource[r].amount >= Math.ceil(cost[r] * scale))){ break; }
-        Object.keys(cost).forEach(r => { global.resource[r].amount -= Math.ceil(cost[r] * scale); });
-        state.units++;
-        bought++;
+    let s = exModeState(m);
+    n = Math.floor(Number(n) || 0);
+    let made = 0;
+    while (made < n && s.units < exUnitCap(unit)){
+        let cost = exUnitCost(unit, Math.floor(s.units));
+        let ok = Object.keys(cost).every(r => global.resource[r] && global.resource[r].amount >= cost[r]);
+        if (!ok){ break; }
+        Object.keys(cost).forEach(function(r){ global.resource[r].amount -= cost[r]; });
+        s.units += 1;
+        made++;
     }
-    return bought;
+    return made;
 }
 
 // One battle: n units attack. Damage carries over from level to level until it runs out.
@@ -138,6 +145,14 @@ export function exBattle(m, n){
         }
     }
 
+    // Fortress Conquest: every level cleared pays permanent Conquest Marks (spent in ARPA -> CRISPR)
+    if (m === 'conquest' && cleared > 0){
+        let gain = 0;
+        for (let k = 1; k <= cleared; k++){ gain += 1 + Math.floor((s.level - cleared + k) / 10); }
+        ex3().marks += gain;
+        s.marks_gain = gain;
+    }
+
     // Losses: the tougher the fight compared to your strength, the more units die (at least one)
     let ratio = Math.min(1, Math.max(0.05, firstHp / Math.max(power, 1)));
     let dead = Math.round(n * d.lethal * ratio * (0.75 + Math.random() * 0.5));
@@ -159,7 +174,6 @@ export function exBattle(m, n){
 }
 
 function levelCleared(m, lvl){
-    if (m === 'conquest'){ ex3().seals += 1 + Math.floor(lvl / 25); }
     if (m === 'tower'){
         if (lvl % 25 === 0 && lvl < 100){
             messageQueue(loc('ex_tower_boss_result',[lvl]),'warning',false,['progress','hell']);
@@ -189,7 +203,7 @@ export function exBattleTick(){
         if (d.unit !== 'soldier'){
             let daily = exUnits[d.unit].daily;
             let made = global.eden[daily] && global.eden[daily].count ? global.eden[daily].count : 0;
-            if (made > 0){ exModeState(m).units = Math.min(exChampionCap(), exModeState(m).units + made); }
+            if (made > 0){ let st0 = exModeState(m); st0.units = Math.min(st0.units + made, Math.max(st0.units, exUnitCap(d.unit))); }
         }
         let s = store[`ex_mode_${m}`];
         if (s && s.auto && freeUnits(m) >= Math.max(1, s.send)){
@@ -231,10 +245,10 @@ function bindPanel(m){
         <div v-else class="has-text-success">${loc('ex_battle_tower_done')}</div>
         ${unit === 'soldier' ? '' : `
         <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.3rem">
-            <span>${loc(`ex_unit_${unit}_have`)} {{ fmt(s.units) }} / {{ fmt(cap()) }}</span>
+            <span>${loc(`ex_unit_${unit}_have`)} {{ fmt(s.units) }}{{ capText() }}</span>
             <input class="input is-small" type="number" min="1" style="width:6rem" v-model.number="s.summon">
             <button class="button is-small" @click="summon(s.summon)">${loc(`ex_unit_${unit}_summon`)}</button>
-            <span class="has-text-advanced">{{ nextCost() }}</span>
+            <span class="has-text-advanced">{{ costText() }}</span>
         </div>
         <div class="has-text-advanced">${loc(`ex_unit_${unit}_info`)} {{ fmt(unitPower()) }}</div>`}
         <div v-if="!done()" style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.3rem">
@@ -260,10 +274,13 @@ function bindPanel(m){
             hpMax(){ return exEnemyHP(m, s.level + 1); },
             hpLeft(){ return s.hp && s.hp <= exEnemyHP(m, s.level + 1) ? s.hp : exEnemyHP(m, s.level + 1); },
             free(){ return this.g.workers >= 0 && s.units >= 0 ? freeUnits(m) : 0; },
-            cap(){ return exChampionCap(); },
-            nextCost(){ return Object.keys(exUnits[unit].cost).map(r => `${Math.ceil(exUnits[unit].cost[r] * 1.02 ** s.units).toLocaleString()} ${global.resource[r] ? global.resource[r].name : r}`).join(', '); },
             unitPower(){ return unit === 'soldier' ? 0 : exUnitPower(unit); },
             summon(n){ exSummon(m, n); },
+            capText(){ let c = exUnitCap(unit); return c === Infinity ? '' : ` / ${c}`; },
+            costText(){
+                let c = exUnitCost(unit, Math.floor(s.units));
+                return loc('ex_unit_each',[Object.keys(c).map(r => `${c[r].toLocaleString()} ${global.resource[r] ? global.resource[r].name : r}`).join(', ')]);
+            },
             send(n){ exBattle(m, n); },
             bonus(){
                 return loc('ex_battle_bonus') + ' ' + Object.keys(d.bonus).map(function(k){
@@ -335,9 +352,6 @@ function startScene(container, getState){
 
     function frame(t){
         if (!document.body.contains(canvas)){ return; }
-        let hide = global.settings.exAnimations === false || document.body.classList.contains('ex-lite');
-        canvas.style.display = hide ? 'none' : 'block';
-        if (hide || document.hidden || canvas.offsetParent === null){ requestAnimationFrame(frame); return; }
         let w = canvas.clientWidth || 600, h = 150;
         let dpr = window.devicePixelRatio || 1;
         if (canvas.width !== Math.round(w * dpr)){ canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }

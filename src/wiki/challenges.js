@@ -1,5 +1,3 @@
-import { appendExpansionReference, skilledReferenceTable } from './expansion.js';
-import { skilledRuns, campaignRoute } from './../skilled.js';
 import { global } from './../vars.js';
 import { loc } from './../locale.js';
 import { actions, wardenLabel } from './../actions.js';
@@ -25,12 +23,6 @@ export function challengesPage(content){
         sideMenu('add',`challenges-gameplay`,'intro',loc('wiki_menu_intro'));
     }
     
-    {
-        let skill=infoBoxBuilder(mainContent,{ name: 'skilled', template: 'challenges', paragraphs: 4, h_level: 2, para_data:{3:[skilledRuns.architect.builds.join(', ')],4:[campaignRoute.map(n=>n+1).join(', ')]} });
-        skill.append(skilledReferenceTable());
-        sideMenu('add','challenges-gameplay','skilled',loc('skill_title'));
-    }
-
     // Challenge Genes
     {   // Intro
         let genes = infoBoxBuilder(mainContent,{ name: 'genes_intro', template: 'challenges', paragraphs: 5, break: [4], h_level: 2,
@@ -483,6 +475,8 @@ export function challengesPage(content){
     {
         let exp = infoBoxBuilder(mainContent,{ name: 'exp_intro', template: 'challenges', paragraphs: 6, break: [4,5,6], h_level: 2 });
         sideMenu('add',`challenges-gameplay`,'exp_intro',loc('wiki_challenges_exp_intro'));
+        mainContent.append(`<div id="challenges-skilled" class="infoBox"><h2 class="has-text-caution">${loc('ex4_wiki_skilled_t')}</h2><div>${loc('ex4_wiki_skilled')}</div></div>`);
+        sideMenu('add',`challenges-gameplay`,'skilled',loc('ex4_wiki_skilled_t'));
         {
             let box = infoBoxBuilder(exp,{ name: 'exp_genes', template: 'challenges', paragraphs: 7, h_level: 2 });
             subSideMenu('add',`challenges-gameplay`,'exp_genes',loc('wiki_challenges_exp_genes'));
@@ -602,8 +596,6 @@ export function challengesPage(content){
             subSideMenu('add',`challenges-gameplay`,'exp_oblivion',loc('wiki_challenges_exp_oblivion'));
         }
     }
-
-    appendExpansionReference(mainContent);
 
     // Scenarios
     {   // Intro

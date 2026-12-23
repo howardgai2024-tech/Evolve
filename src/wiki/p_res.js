@@ -1,4 +1,3 @@
-import { exStarGain, exCapStars } from './../expansion2.js';
 import { global } from './../vars.js';
 import { universeAffix, alevel } from './../achieve.js';
 import { loc } from './../locale.js';
@@ -349,12 +348,12 @@ export function prestigeCalc(info,resource,extraType,resetType){
             equation += `<span>(log2({{ i.mana.val, 'mana' | generic }}) / 5) * {{ i.genes.val | challenge }}</span>`;
             break;
         case 'harmony':
-            inputs.reset.val = resetType || 'ascend';
-            equation += `<span>({{ i.genes.val | rewardStars }}) * {{ i.uni.val | universe }}</span>`;
+            inputs.reset.val = 'ascend';
+            equation += `<span>(1 + {{ i.genes.val, 'genes' | generic }}) * {{ i.uni.val | universe }}</span>`;
             break;
         case 'artifact':
             inputs.reset.val = 'descend';
-            equation += `<span v-show="i.micro.val">1</span><span v-show="!i.micro.val">{{ i.genes.val | rewardStars }}</span><span> + {{ i.floor.val | floor }}</span>`;
+            equation += `<span>1 + </span><span v-show="!i.micro.val">{{ i.genes.val, 'genes' | generic }} + </span><span>{{ i.floor.val | floor }}</span>`;
             break;
         case 'cores':
             inputs.reset.val = 'ai';
@@ -362,7 +361,7 @@ export function prestigeCalc(info,resource,extraType,resetType){
             break;
         case 'supercoiled':
             inputs.reset.val = 'apotheosis';
-            equation += `({{ i.genes.val | rewardStars }}) ** <span v-show="!i.micro.val">3</span><span v-show="i.micro.val">2</span>`;
+            equation += `({{ i.genes.val, 'genes' | generic }} + 1) ** <span v-show="!i.micro.val">3</span><span v-show="i.micro.val">2</span>`;
             break;
     }
     if (resource === 'plasmid'){
@@ -371,7 +370,7 @@ export function prestigeCalc(info,resource,extraType,resetType){
                 <h3 class="has-text-caution">${loc('wiki_calc_plasmid_cap_total',[prestigeType === 'anti' ? loc('resource_AntiPlasmid_name') : loc('resource_Plasmid_name')])}</h2>
             </div>
             <div>
-                <span>{{ i.reset.val, i.synth.val | plasmidCap }} * (1 + (({{ i.genes.val | capStars }} - 1</span><span v-show="i.tp.val"> + 1</span><span>) / 8))</span><span v-show="pe.capVis"> = {{ | plasmidCapCalc }} = {{ pe.capVal }}</span>
+                <span>{{ i.reset.val, i.synth.val | plasmidCap }} * (1 + (({{ i.genes.val, 'genes' | generic }}</span><span v-show="i.tp.val"> + 1</span><span>) / 8))</span><span v-show="pe.capVis"> = {{ | plasmidCapCalc }} = {{ pe.capVal }}</span>
             </div>
             <div>
                 <h3 class="has-text-caution">${loc('wiki_calc_plasmid_gains_raw',[prestigeType === 'anti' ? loc('resource_AntiPlasmid_name') : loc('resource_Plasmid_name')])}</h2>
@@ -628,8 +627,6 @@ export function prestigeCalc(info,resource,extraType,resetType){
             }
         },
         filters: {
-            rewardStars(value){ return exStarGain(Number(value || 0) + 1); },
-            capStars(value){ return exCapStars(Number(value || 0) + 1); },
             generic(num, type){
                 return num !== undefined ? num : (type === 'plasmid_gains_raw' || type === 'plasmid_cap_total') ? loc('wiki_calc_' + type,[prestigeType === 'anti' ? loc('resource_AntiPlasmid_name') : loc('resource_Plasmid_name')]) : loc('wiki_calc_' + type);
             },
@@ -677,7 +674,7 @@ export function prestigeCalc(info,resource,extraType,resetType){
                 plasExtra.capVis = inputs.reset.val && inputs.genes.val !== undefined;
                 if (plasExtra.capVis){
                     let cap = getResetConstants(inputs.reset.val, inputs).plasmid_cap;
-                    cap *= (1 + ((exCapStars(inputs.genes.val + 1) - (inputs.tp.val ? 0 : 1)) / 8));
+                    cap *= (1 + ((inputs.genes.val + 1 - (inputs.tp.val ? 0 : 1)) / 8));
                     plasExtra.capVal = Math.floor(cap);
                     return cap;
                 }

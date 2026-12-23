@@ -1,5 +1,5 @@
-import { skilledCombatOnly, skilledCapture } from './skilled.js';
 import { global, seededRandom, keyMultiplier, sizeApproximation, p_on } from './vars.js';
+import { skCampaign } from './exskilled.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
 import { landWarGain, expMod } from './functions.js';
@@ -1296,7 +1296,6 @@ export function govCivics(f,v){
 }
 
 export function mercCost(){
-    if (skilledCombatOnly()){ return Infinity; }
     let cost = Math.round((1.24 ** global.civic.garrison.workers) * 75) - 50;
     if (cost > 25000){
         cost = 25000;
@@ -1717,7 +1716,9 @@ function battleAssessment(gov){
 }
 
 function war_campaign(gov){
-    if (skilledCombatOnly()){ global.civic.garrison.tactic = Math.min(3,global.civic.garrison.tactic); }
+    return skCampaign(war_campaign0, gov);
+}
+function war_campaign0(gov){
     if (global.civic.foreign[`gov${gov}`].occ){
         global.civic.foreign[`gov${gov}`].occ = false;
         global.civic.garrison.max += jobScale(global.civic.govern.type === 'federation' ? 15 : 20);
@@ -1998,7 +1999,6 @@ function war_campaign(gov){
             }
         });
 
-        skilledCapture(gov);
         let loot = loc('civics_garrison_gained');
         if (global.resource.Money.display && gains.Money > 0){
             gains.Money = lootModify(gains.Money,gov);
@@ -2018,9 +2018,8 @@ function war_campaign(gov){
             }
         });
 
-        if (skilledCombatOnly()){ loot = loc('skill_loot_message'); }
-        else { loot = loot.slice(0,-2); }
-        loot = loot.replace(/\.+$/, '') + '.';
+        loot = loot.slice(0,-2);
+        loot = loot + '.';
         messageQueue(loot,'warning',false,['combat']);
         
         let revive = 0;
@@ -2308,12 +2307,12 @@ export function weaponTechModifer(){
     return weapon_tech;
 }
 
-export function soldierDeath(v, deployed = false){
+export function soldierDeath(v){
     let killed = v;
-    if (!deployed){
-        killed = Math.min(killed, global.civic.garrison.workers);
-        global.civic.garrison.workers -= killed;
+    if (killed > global.civic.garrison.workers){
+        killed = global.civic.garrison.workers;
     }
+    global.civic.garrison.workers -= killed;
     global.stats.died += killed;
     blubberFill(killed);
 }

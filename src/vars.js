@@ -1160,7 +1160,7 @@ if (convertVersion(global['version']) < 103000){
             ['multicellular', {evo: 4}],
             ['spores', {evo: 5}],
             ['poikilohydric', {evo: 5}],
-            ['bilateral_symmetry', {evo: 5, evo_insectoid: 1, evo_mammals: 1, evo_eggshell: 1, evo_aquatic: 1, evo_fey: 1, evo_sand: 1, evo_heat: 1, evo_polar: 1}],
+            ['bilateral_symmetry', {evo: 5, evo_insectoid: 1, evo_mammals: 1, evo_eggshell: 1, evo_aquatic: 1, evo_fey: 1, evo_sand: 1, evo_heat: 1, evo_polar: 1, evo_rodent: 1, evo_amphibian: 1}],
             ['bryophyte', {evo: 7}],
             ['athropods', {evo: 7, evo_insectoid: 2}],
             ['mammals', {evo: 6, evo_humanoid: 1, evo_giant: 1, evo_small: 1, evo_animalism: 1, evo_demonic: 1, evo_angelic: 1}],
@@ -1177,6 +1177,8 @@ if (convertVersion(global['version']) < 103000){
             ['fey', {evo: 7, evo_fey: 2}],
             ['heat', {evo: 7, evo_heat: 2}],
             ['polar', {evo: 7, evo_polar: 2}],
+            ['rodent', {evo: 7, evo_rodent: 2}],
+            ['amphibian', {evo: 7, evo_amphibian: 2}],
             ['sand', {evo: 7, evo_sand: 2}],
             ['eggshell', {evo: 6, evo_eggshell: 2}],
             ['endothermic', {evo: 7, evo_avian: 2}],
@@ -1317,7 +1319,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.0.23';
+global['version'] = '3.0.20';
 delete global['revision'];
 delete global['beta'];
 
@@ -1560,6 +1562,11 @@ if (typeof global.settings.keyMap.showCiv === 'undefined'){
     global.settings.keyMap['showGenetics'] = '5'; // 53
     global.settings.keyMap['showAchieve'] = '6'; // 54
     global.settings.keyMap['settings'] = '7'; // 55
+}
+if (typeof global.settings.keyMap.xall === 'undefined'){ global.settings.keyMap['xall'] = 'a'; }
+if (typeof global.settings.keyMap.showMap === 'undefined'){
+    global.settings.keyMap['showMap'] = '8';
+    global.settings.keyMap['showEvents'] = '9';
 }
 delete global.settings.keyMap['d'];
 if (typeof global.settings.qAny === 'undefined'){
@@ -1860,10 +1867,6 @@ if (!global.settings['at']){
 // Expansion: Time Speed setting (1 = off) and the highest speed bought with Plasmids (2x is free).
 // Expansion 3.0 settings (must exist before the Vue bindings are made, or they won't update)
 if (typeof global.settings['showEclipse'] === 'undefined'){ global.settings['showEclipse'] = false; }
-if (!global.settings.keyMap.xAll){ global.settings.keyMap.xAll = 'a'; }
-if (!global.settings.keyMap.showMap){ global.settings.keyMap.showMap = '8'; }
-if (!global.settings.keyMap.showEvent){ global.settings.keyMap.showEvent = '9'; }
-if (typeof global.settings.exAnimations === 'undefined'){ global.settings.exAnimations = true; }
 if (typeof global.settings['exLite'] === 'undefined'){ global.settings['exLite'] = 'auto'; }
 if (!global.settings['tspeed']){
     global.settings['tspeed'] = 1;
@@ -2083,14 +2086,16 @@ export var keyMap = {
     x10: false,
     x25: false,
     x100: false,
-    xAll: false,
+    xall: false,
     q: false
 };
 
 export function keyMultiplier(){
     let number = 1;
     if (global.settings['mKeys']){
-        if (keyMap.xAll){ return Number.MAX_SAFE_INTEGER; }
+        if (keyMap.xall){
+            return 25000;
+        }
         if (keyMap.x10){
             number *= 10;
         }

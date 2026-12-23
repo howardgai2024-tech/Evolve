@@ -1,4 +1,3 @@
-import { skilledActive } from './skilled.js';
 // Event tab: seasonal events that need a network connection. The real date comes from the Date header of
 // this game's own web server, so changing the computer clock does not start or extend an event.
 // Seasonal events: Spring Bloom (April), Summer Festival (July), Halloween (October) and Christmas (December).
@@ -8,7 +7,7 @@ import { loc } from './locale.js';
 import { vBind, messageQueue, clearElement } from './functions.js';
 import { unlockAchieve } from './achieve.js';
 import { exHooks } from './expansion2.js';
-import { armyRating, soldierDeath } from './civics.js';
+import { armyRating } from './civics.js';
 import { exFreeSoldiers } from './exbattle.js';
 import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaAlive, arenaMount, arenaTerrain, arenaBanner, W, H } from './exarena.js';
 import { exPetPanel } from './ex3.js';
@@ -19,10 +18,8 @@ const net = { offset: null, checked: 0, error: false, busy: false };
 export function eventSync(){
     if (net.busy || typeof fetch !== 'function'){ return; }
     net.busy = true;
-    let controller = typeof AbortController === 'function' ? new AbortController() : null;
-    let timeout = controller ? setTimeout(() => controller.abort(), 10000) : null;
     let url = window.location.href.split('#')[0].split('?')[0];
-    fetch(`${url}?evtime=${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: controller ? controller.signal : undefined }).then(function(r){
+    fetch(`${url}?evtime=${Date.now()}`, { method: 'HEAD', cache: 'no-store' }).then(function(r){
         let d = r.headers.get('Date');
         let ms = d ? Date.parse(d) : NaN;
         if (!r.ok && r.status !== 304 || isNaN(ms)){ throw new Error('no date'); }
@@ -32,15 +29,9 @@ export function eventSync(){
         net.offset = null;
         net.error = true;
     }).finally(function(){
-        if (timeout){ clearTimeout(timeout); }
         net.checked = Date.now();
         net.busy = false;
     });
-}
-
-if (typeof window !== 'undefined'){
-    window.addEventListener('online', eventSync);
-    setInterval(eventTick, 1000);
 }
 
 export function eventNow(){
@@ -155,7 +146,6 @@ function state(){
 }
 
 function current(){
-    if (skilledActive()){ return null; }
     let now = eventNow();
     if (!now){ return null; }
     let s = state();
@@ -165,7 +155,7 @@ function current(){
         let id = sea.id(now);
         if (s.id !== id){
             // a new Christmas: fresh canes and shop (permanent prizes you already have stay)
-            if (s.boss && s.boss.sent > 0 && global.civic && global.civic.garrison){ global.civic.garrison.workers = Math.min(global.civic.garrison.max, global.civic.garrison.workers + s.boss.sent); }
+            if (s.boss && s.boss.sent > 0 && global.civic && global.civic.garrison){ global.civic.garrison.workers += s.boss.sent; }
             s.id = id; s.canes = 50; s.earned = 50; s.spent = 0; s.perks = {}; s.bought = {}; s.gift = ''; s.frac = 0;
             s.q = { day: '', list: [] }; s.boss = { best: 0, day: '', paid: 0 }; s.snow = { day: '', won: {} };
             s.end = sea.end(now);
@@ -184,14 +174,22 @@ function perkActive(key){
     return now !== null && now.getTime() < s.end;
 }
 
+// Permanent world perks: every tier the world has beaten gives everyone one tiny bonus (+0.05%), rotating through six kinds
+const worldKinds = ['know','food','storage','tax','army','growth'];
+export function worldPerk(kind){
+    let i = worldKinds.indexOf(kind);
+    let t = global.stats && global.stats['ex_wb_tier'] ? Number(global.stats.ex_wb_tier) : 0;
+    if (i < 0 || !(t > 0)){ return 0; }
+    return t > i ? (Math.floor((t - i - 1) / 6) + 1) * 0.05 : 0;
+}
 export function eventBonus(kind){
     let total = 0;
     Object.keys(xmasPrizes).forEach(function(k){
         let p = xmasPrizes[k];
         if (p.kind === kind && p.limited && perkActive(k)){ total += p.val; }
     });
+    total += worldPerk(kind);
     let s = global.stats['ex_event'];
-    if (s && ['army','storage','food','tax','growth'].includes(kind)){ total += (s.worldPerks || 0) * 0.05; }
     if (kind === 'reward'){
         total += s && s.ornaments ? s.ornaments * xmasPrizes.ornament.val : 0;
     }
@@ -212,10 +210,13 @@ exHooks.eventBonus = function(kind){
 // Expansion 3.0: passive Candy Canes come from real time played (1 per real minute), not game days or population,
 // so Time Speed and huge populations don't make them too easy. Daily quests, the boss and snowball fights give the rest.
 let lastWorld = 0;
+let lastEventTick = 0;
 export function eventTick(){
-    if (skilledActive()){ return; }
-    if (lastWorld && Date.now() - lastWorld < 1000){ return; }
-    if (!net.checked || Date.now() - net.checked > (net.error ? 15000 : 600000)){ eventSync(); }
+    // Time Speed runs the long loop many times a second: the event only needs real-time updates
+    let nowT = Date.now();
+    if (nowT - lastEventTick < 700){ return; }
+    lastEventTick = nowT;
+    if (!net.checked || Date.now() - net.checked > 600000){ eventSync(); }
     let ev = current();
     // the event ended (or the game went offline for good): troops at the Frost Tyrant come home
     if (!ev && net.offset !== null && global.stats.ex_event && global.stats.ex_event.boss && global.stats.ex_event.boss.sent > 0){ bossRecall(); }
@@ -316,16 +317,16 @@ function worldKey(){ return exEvents[seasonKey].boss.key; }
 function worldTok(){ return exEvents[seasonKey].boss.tok; }
 const world = { total: null, err: false, busy: false, last: 0, synced: 0, key: '' };
 function soldierPower(){ return global.civic && global.civic.garrison ? Math.max(1, armyRating(100, 'army', 0) / 100) : 1; }
-export function tyrantTierHp(t){ return 1e9 * (2 ** (t - 1)); }
+export function tyrantTierHp(t){ return 1e9 * (2.6 ** (t - 1)) * (1 + (t - 1) * 0.05); }
 // which tier the world is on, and how much of it is left
 export function tyrantTier(total){
     let t = 1, left = total || 0;
-    while (left >= tyrantTierHp(t) && t < 1024){ left -= tyrantTierHp(t); t++; }
+    while (left >= tyrantTierHp(t) && t < 500){ left -= tyrantTierHp(t); t++; }
     return { tier: t, done: left, hp: tyrantTierHp(t) };
 }
 function bossState(s){
     let b = s.boss;
-    ['best','sent','pending','dealt','lastTier','share','shareTier','attrition'].forEach(function(k){ if (typeof b[k] !== 'number' || !isFinite(b[k])){ b[k] = 0; } });
+    ['best','sent','pending','dealt','lastTier','share','shareTier'].forEach(function(k){ if (typeof b[k] !== 'number' || !isFinite(b[k])){ b[k] = 0; } });
     if (typeof b.day !== 'string'){ b.day = ''; }
     return b;
 }
@@ -333,22 +334,33 @@ function worldSync(ev){
     if (world.busy || typeof fetch !== 'function'){ return; }
     let b = bossState(ev.s);
     let send = Math.floor(b.pending);
-    let key = worldKey();
     world.busy = true;
     // give up after 10 seconds, so a request that never answers can't block the boss
     let ctl = typeof AbortController === 'function' ? new AbortController() : null;
     let stop = ctl ? setTimeout(function(){ ctl.abort(); }, 10000) : null;
     let sig = ctl ? { signal: ctl.signal } : {};
     let req = send >= 1
-        ? fetch(`${worldUrl}/update/${worldNs}/${key}?value=${send}`, Object.assign({ method: 'POST', headers: { Authorization: `Bearer ${worldTok()}` }, cache: 'no-store' }, sig))
-        : fetch(`${worldUrl}/get/${worldNs}/${key}`, Object.assign({ cache: 'no-store' }, sig));
+        ? fetch(`${worldUrl}/update/${worldNs}/${worldKey()}?value=${send}`, Object.assign({ method: 'POST', headers: { Authorization: `Bearer ${worldTok()}` }, cache: 'no-store' }, sig))
+        : fetch(`${worldUrl}/get/${worldNs}/${worldKey()}`, Object.assign({ cache: 'no-store' }, sig));
     req.then(r => r.json()).then(function(j){
-        if (world.key !== key){ return; }
-        if (typeof j.value !== 'number' || !Number.isFinite(j.value) || j.value < 0){ throw new Error('bad'); }
+        if (typeof j.value !== 'number'){ throw new Error('bad'); }
         if (send >= 1){ b.pending = Math.max(0, b.pending - send); b.dealt += send; }
         world.total = j.value; world.err = false; world.synced = Date.now();
+        let beaten = tyrantTier(world.total).tier - 1;
+        if (beaten > (global.stats['ex_wb_tier'] || 0)){ global.stats['ex_wb_tier'] = beaten; }
         worldRewards(ev);
-    }).catch(function(){ if (world.key === key){ world.err = true; } }).finally(function(){ if (stop){ clearTimeout(stop); } world.busy = false; world.last = world.key === key ? Date.now() : 0; });
+    }).catch(function(){ world.err = true; }).finally(function(){ if (stop){ clearTimeout(stop); } world.busy = false; world.last = Date.now(); });
+}
+// everyone who fought the fallen tier gets plasmids, phage and a random prize
+function bossLoot(tier){
+    let pl = Math.max(1, Math.floor(Math.sqrt(tier) * 3));
+    let parts = [];
+    if (global.prestige && global.prestige.Plasmid){ global.prestige.Plasmid.count += pl; global.stats.plasmid = (global.stats.plasmid || 0) + pl; parts.push(`${pl} ${loc('resource_Plasmid_name')}`); }
+    if (global.prestige && global.prestige.Phage){ let ph = Math.max(1, Math.floor(tier / 2)); global.prestige.Phage.count += ph; global.stats.phage = (global.stats.phage || 0) + ph; parts.push(`${ph} ${loc('resource_Phage_name')}`); }
+    let pick = ['Money','Knowledge','Food','Stone','Iron','Copper'][Math.floor(Math.random() * 6)];
+    let r = global.resource[pick];
+    if (r && r.display && r.max > 0){ let add = Math.round(r.max * 0.25); r.amount = Math.min(r.max, r.amount + add); parts.push(`${fmtBig(add)} ${r.name}`); }
+    if (parts.length){ messageQueue(loc('ex4_wboss_loot',[tier, parts.join(', ')]),'success',false,['events']); }
 }
 function reward(ev, n, msg){
     ev.s.canes += n; ev.s.earned += n;
@@ -358,18 +370,12 @@ function reward(ev, n, msg){
 function worldRewards(ev){
     let b = bossState(ev.s);
     let w = tyrantTier(world.total);
-    if (!ev.s.worldPerkSeasons){ ev.s.worldPerkSeasons = { [ev.s.id]: ev.s.worldPerks || 0 }; }
-    let previous = ev.s.worldPerkSeasons[ev.s.id] || 0;
-    let cleared = Math.max(previous, w.tier - 1);
-    ev.s.worldPerks = (ev.s.worldPerks || 0) + cleared - previous;
-    ev.s.worldPerkSeasons[ev.s.id] = cleared;
     if (!b.lastTier){ b.lastTier = w.tier; }
     if (w.tier > b.lastTier){
-        if (b.share > 0){
-            let n = w.tier - b.lastTier;
+        if (b.sent > 0 || b.share > 0){
+            let n = Math.min(5, w.tier - b.lastTier);
             reward(ev, 40 * n, sl('ex3_wboss_fell',[w.tier - 1]));
-            if (global.prestige.Plasmid){ global.prestige.Plasmid.count += n * 5; global.stats.plasmid += n * 5; }
-            if (global.prestige.Phage){ global.prestige.Phage.count += n; global.stats.phage += n; }
+            bossLoot(w.tier - 1);
             b.best = Math.max(b.best, w.tier - 1);
             ev.s.boss_best = Math.max(ev.s.boss_best, w.tier - 1);
         }
@@ -382,13 +388,11 @@ function worldTick(ev, secs){
     // a new season's boss: start from its own counter, and look it up right away
     if (world.key !== worldKey()){ world.key = worldKey(); world.total = null; world.last = 0; }
     let b = bossState(ev.s);
-    if (b.sent > 0 && !world.err && world.total !== null){
+    if (b.sent > 0 && world.total !== null){
+        // the fight is hard: soldiers fall in battle however strong the army is
+        b.lossAcc = (b.lossAcc || 0) + b.sent * 0.0015 * secs;
+        if (b.lossAcc >= 1){ let dead = Math.min(b.sent, Math.floor(b.lossAcc)); b.lossAcc -= dead; b.sent -= dead; b.fallen = (b.fallen || 0) + dead; }
         let dmg = b.sent * soldierPower() * secs;
-        b.attrition += Math.max(1 / 30, b.sent / 300) * secs;
-        let lost = Math.min(b.sent, Math.floor(b.attrition));
-        b.attrition -= lost;
-        b.sent -= lost;
-        if (lost > 0){ soldierDeath(lost, true); }
         b.pending += dmg;
         // every 10% of the tier you deal yourself gives 10 Candy Canes (up to 10 times per tier)
         let w = tyrantTier(world.total);
@@ -399,7 +403,7 @@ function worldTick(ev, secs){
             if (after > before){ reward(ev, 10 * (after - before), sl('ex3_wboss_share',[after * 10])); }
         }
     }
-    let wait = b.sent > 0 || b.pending >= 1 ? 15000 : 30000;
+    let wait = world.err ? 8000 : (b.sent > 0 || b.pending >= 1 ? 15000 : 30000);
     if (Date.now() - world.last > wait){ worldSync(ev); }
 }
 export function bossDeploy(n){
@@ -418,7 +422,7 @@ export function bossDeploy(n){
 export function bossRecall(){
     let s = state();
     let b = bossState(s);
-    if (b.sent > 0 && global.civic && global.civic.garrison){ global.civic.garrison.workers = Math.min(global.civic.garrison.max, global.civic.garrison.workers + b.sent); }
+    if (b.sent > 0 && global.civic && global.civic.garrison){ global.civic.garrison.workers = Math.min(global.civic.garrison.workers + b.sent, global.civic.garrison.max || (global.civic.garrison.workers + b.sent)); }
     b.sent = 0;
     arenaRemove('xmasboss');
 }
@@ -430,7 +434,7 @@ function worldArena(ev){
     let w = tyrantTier(world.total || 0);
     if (!a || a.tier !== w.tier || a.sent !== b.sent){
         let bo = ev.sea.boss;
-        a = arenaCreate('xmasboss', { theme: ev.sea.theme, realTime: true, indestructible: true, terrain: arenaTerrain(ev.sea.theme, 777, { n: 6 }) });
+        a = arenaCreate('xmasboss', { theme: ev.sea.theme, indestructible: true, terrain: arenaTerrain(ev.sea.theme, 777, { n: 6 }) });
         a.tier = w.tier; a.sent = b.sent;
         arenaAddAllies(a, { n: b.sent, power: 1, hp: 1e9, rate: 1.3, range: 34, speed: 15, kind: 'soldier', immortal: true });
         arenaAddEnemies(a, { n: 1, boss: true, kind: bo.look === 'snowlord' ? 'snowlord' : 'demon', look: bo.look, label: sl('ex3_boss_name',[w.tier]), ai: 'ranged', range: 60, rate: 1.1, speed: 10,
@@ -439,7 +443,7 @@ function worldArena(ev){
         a.bossBar = true;
     }
     let boss = a.units.find(u => u.boss);
-    if (boss){ boss.max = w.hp; boss.hp = Math.max(0, w.hp - w.done - b.pending); }
+    if (boss){ boss.hp = boss.max * Math.max(0.01, 1 - (w.done + b.pending) / w.hp); }
     a.title = sl('ex3_boss_title',[w.tier]);
     a.sub = loc('ex3_wboss_sub',[b.sent.toLocaleString()]);
 }
@@ -494,7 +498,7 @@ export function snowStart(diff){
 function snowEnd(a, won){
     if (a._ended){ return; }
     a._ended = true;
-    if (global.civic && global.civic.garrison){ global.civic.garrison.workers = Math.min(global.civic.garrison.max, global.civic.garrison.workers + snowFight.sent); }
+    if (global.civic && global.civic.garrison){ global.civic.garrison.workers += snowFight.sent; }
     snowFight.sent = 0;
     let ev = current();
     let msg = loc(won ? 'ex3_snow_won' : 'ex3_snow_lost');
@@ -534,7 +538,6 @@ function buy(key){
         if (p.phage){ global.prestige.Phage.count += p.phage; }
     }
     messageQueue(loc('ex_xmas_bought',[sl(`ex_xmas_${key}`)]),'success',false,['events']);
-    if (ev.key === 'xmas'){ s.xmas_spent_best = Math.max(s.xmas_spent_best || 0,s.spent); }
     if (s.spent >= 1000 && ev.key === 'xmas'){ unlockAchieve('xmas_spirit'); }
     return true;
 }

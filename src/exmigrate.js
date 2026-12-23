@@ -1,0 +1,93 @@
+// Expansion: save migration. Every change that renames, removes or converts something in the save is a numbered step
+// here. A save remembers the last step it ran (global.stats.ex_sv), so old saves are brought up to date once, in order.
+// It also makes the game tolerate buildings that no longer exist: they are parked in global.stats.ex_lost and handed
+// back untouched if the building ever returns (so loading a code from another version never breaks the game).
+import { global } from './vars.js';
+
+export const EX_SAVE_VERSION = 4;
+
+// each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
+const steps = [
+    { v: 1, note: 'Grand Hotel project became the Hotel building; Grand Shipyard became the Depot', run(){
+        let t = global.tech;
+        if (!t){ return; }
+        if (t['ex_hotel']){
+            if (!global.city['hotel']){ global.city['hotel'] = { count: 0 }; }
+            global.city.hotel.count += t['ex_hotel'];
+            delete t['ex_hotel'];
+        }
+        if (t['ex_shipyard']){ t['tp_depot'] = (t['tp_depot'] || 0) + t['ex_shipyard']; delete t['ex_shipyard']; }
+    }},
+    { v: 2, note: 'Pyramid mazes built before the Pharaoh fix: forget a Pharaoh flag with no cleared tomb', run(){
+        let st = global.portal && global.portal['ex_eclipse'];
+        if (!st || !st.pyr || !st.pyr.nodes){ return; }
+        let beaten = st.pyr.nodes.some(n => n.kind === 'center' && n.cleared);
+        if (st.pyr.pharaoh && !beaten && !st.pyr.paid && (st.pyr.level || 1) <= 1){ st.pyr.pharaoh = false; }
+    }},
+    { v: 3, note: 'Settings added by later versions get defaults', run(){
+        let s = global.settings;
+        if (!s){ return; }
+        if (typeof s['exAnimOff'] !== 'boolean'){ s['exAnimOff'] = false; }
+        if (!s.keyMap){ return; }
+        if (!s.keyMap.xall){ s.keyMap.xall = 'a'; }
+        if (!s.keyMap.showMap){ s.keyMap.showMap = '8'; s.keyMap.showEvents = '9'; }
+    }},
+    { v: 4, note: 'Skilled Runs tier setting', run(){
+        if (global.settings && !(global.settings['exSkillTier'] >= 1)){ global.settings['exSkillTier'] = 1; }
+    }}
+];
+
+export function exMigrate(){
+    if (!global.stats){ return; }
+    let at = Number(global.stats['ex_sv']) || 0;
+    // a save from a NEWER version of this fork keeps its number, so older code never re-runs steps on it
+    steps.forEach(function(s){
+        if (s.v > at){
+            try { s.run(); }
+            catch (e){ console.warn(`save migration ${s.v} failed`, e); }
+        }
+    });
+    global.stats['ex_sv'] = Math.max(at, EX_SAVE_VERSION);
+}
+
+// Buildings in the save that the game doesn't know are parked, and given back when the game knows them again.
+const sections = ['city','space','interstellar','galaxy','portal','tauceti','eden'];
+function validKeys(actions, section, extra){
+    let keys = new Set();
+    let src = section === 'eden' ? extra : actions[section];
+    if (!src){ return null; }
+    Object.keys(src).forEach(function(k){
+        keys.add(k);
+        let v = src[k];
+        if (v && typeof v === 'object' && !v.id){
+            Object.keys(v).forEach(function(k2){ keys.add(k2); });
+        }
+    });
+    return keys;
+}
+export function exSanitize(actions, edenic){
+    if (!global.stats){ return; }
+    if (!global.stats['ex_lost'] || typeof global.stats.ex_lost !== 'object'){ global.stats['ex_lost'] = {}; }
+    let lost = global.stats.ex_lost;
+    sections.forEach(function(sec){
+        let sect = global[sec];
+        if (!sect || typeof sect !== 'object'){ return; }
+        let keys = validKeys(actions, sec, edenic);
+        if (!keys || keys.size < 5){ return; }
+        // give back anything that is known again
+        if (lost[sec]){
+            Object.keys(lost[sec]).forEach(function(k){
+                if (keys.has(k) && !sect[k]){ sect[k] = lost[sec][k]; delete lost[sec][k]; }
+            });
+        }
+        Object.keys(sect).forEach(function(k){
+            let v = sect[k];
+            if (keys.has(k) || k.startsWith('ex_') || !v || typeof v !== 'object' || Array.isArray(v)){ return; }
+            if (typeof v.count === 'number' && Object.keys(v).every(p => ['count','on','cap','owned'].includes(p) || typeof v[p] === 'number')){
+                if (!lost[sec]){ lost[sec] = {}; }
+                lost[sec][k] = v;
+                delete sect[k];
+            }
+        });
+    });
+}

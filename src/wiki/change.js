@@ -1,45 +1,22 @@
 import {} from './../vars.js';
-import { loc } from './../locale.js';
 import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
-        version: `3.0.23`,
-        date: `Unreleased`,
-        changes: [
-            `Corrected the current wiki and tooltips: entering Oblivion does not lock Apotheosis; the Tower has 15 difficulty choices with 10–38 floors; permanent upgrades survive resets; and Apotheosis grants Plasmids, Phage, Supercoiled Plasmids and Harmony.`,
-            `Added current reference sections for Eclipse research and Pyramid requirements, permanent shops, ARPA housing and routes, power buildings, species, save tools and achievement progress. Upgrade prices, caps, power output and Skilled Run tier tables are generated from the game definitions.`,
-            `Added the missing expansion and verification changelog entries. Historical entries are marked as descriptions of their own versions. Fixed the reset count and supplied new-genus names and evolution help in the species wiki. Added a combined Apotheosis projection, aligned wiki star/cap scaling with the game, corrected the fallback reward constants that had left Apotheosis Phage at zero, and fixed achievement-message initialization when loading the wiki.`
-        ]
-    },
-    {
-        version: `3.0.22`,
-        date: `Unreleased`,
-        changes: [
-            `Matched healthy reinforcements now share existing squads at the arena figure limit, preserving soldier counts and health while reducing simulation work.`,
-            `Fixed troop return caps and expedition casualty accounting; legacy Void migration now recalls deployed Abyss troops, removes the old arena and preserves new progress on later loads.`,
-            `Applied Skilled Run construction and combat-income rules to ARPA purchases, and suspended inherited expansion gene points in Skilled Runs.`,
-            `Fixed stale seasonal boss responses and duplicate tier reward checks. Expanded original-save cleaning for unsupported ancestors, genera and queued ARPA projects.`,
-            `Repaired named save slots, added inline slot-name editing and storage-error handling, and added automated regression coverage for these flows.`
-        ]
-    },
-    {
-        version: `3.0.21`,
-        date: `Unreleased`,
-        changes: [
-            `Added three Human-only Skilled Runs with five difficulty tiers: storage-limited Bioseed, construction-limited MAD, and ten campaign stages followed by Bioseed. Inherited prestige and permanent perks are suspended during these runs.`,
-            `Expanded native playable genera to five species each, added Crystalline and Aetheric genera, and added species traits and achievements. Existing administrator laboratory access supports rank-five traits outside Skilled Runs.`,
-            `Extended Oblivion beyond the Doom Engine with containment buildings, singularity research and Abyss floor 100. Apotheosis remains available after breaching the Veil; Oblivion pays twice its corresponding major reward projection. Pharaoh’s Curse now requires every room cleared at Pyramid depth 3 or deeper and awards no Supercoiled Plasmids.`,
-            `Added Eclipse and Conquest Legacy shops, alternative-path research and buildings, champion housing, new power sources, normal Hotels, and ARPA housing, capacity and trade-route improvements.`,
-            `Dungeon simulation follows accelerated time independently of rendering. Added Chromebook auto Lite defaults, picture-free combat with the Pyramid maze preserved, animation controls, save slots, editor improvements, map regions, progress displays and keyboard shortcuts.`,
-            `Seasonal bosses use real elapsed time, deployed attrition, periodic synchronization, shared-health displays, contributor rewards and small permanent tier bonuses. Removed the old tier-60 progression limit.`
-        ]
-    },
-    {
         version: `3.0.20`,
         date: `12/17/2026`,
         changes: [
-            `Season events beyond Christmas: Spring Bloom (April), Summer Festival (July) and Halloween (October). Each has its own currency (Blossoms, Sunstones, Candy Corn), its own worldwide boss (the Thorn Wyrm, the Sun Leviathan, the Pumpkin King) with a shared online health bar, its own fort game (Egg Hunt, Sandcastle Siege, Pumpkin Patch Raid), a daily gift, and its own limited perks and permanent prizes. Daily quests work in every season. Permanent prizes from every season stay forever.`
+            `Season events beyond Christmas: Spring Bloom (April), Summer Festival (July) and Halloween (October). Each has its own currency (Blossoms, Sunstones, Candy Corn), its own worldwide boss (the Thorn Wyrm, the Sun Leviathan, the Pumpkin King) with a shared online health bar, its own fort game (Egg Hunt, Sandcastle Siege, Pumpkin Patch Raid), a daily gift, and its own limited perks and permanent prizes. Daily quests work in every season. Permanent prizes from every season stay forever.`,
+            `Bug fixes: the Pyramid goes back to the maze after every room and no longer says the Pharaoh is defeated early; Lite Mode hides every picture and battle drawing (the maze and all controls still work) and turns on sooner on slow computers; new Settings option to turn battle animations off.`,
+            `Bug fixes: Hell Observations are no longer blank, Void Anchors reveal the next Oblivion step at once, renaming a pet keeps it, the Event tab no longer lags at high Time Speed, and the Save Editor "Write to this browser" now checks that it worked.`,
+            `Bug fixes: Fortress/world boss: troops die in battle, recalling never goes over your garrison cap, the fight keeps retrying after a lost connection. The world boss now gives everyone tiny permanent perks for each tier beaten (endless tiers, much harder each time) and loot to everyone who fought.`,
+            `Changes: Grand Hotel is now a normal Hotel building (20 citizens, very expensive); the Grand Shipyard is replaced by the Depot in every path; Grand Observatory adds base Knowledge and disappears when fully built; Colosseum gives +2 minimum morale per level; Skyscrapers give storage after 10 floors.`,
+            `Changes: permanent Eclipse perks bought with Eclipse Stones; Conquest Marks (Fortress Conquest) buy permanent trophies; Radiant Champions cost more each and need housing (Radiant Hall); harder Pyramid and Pharaoh reset (no Supercoiled Plasmids); 5 new Oblivion buildings with story messages; Settings: 3 named save slots, Spire floor selector, "All" multiplier key, keys 8 and 9 for Map and Events.`,
+            `Save codes: a damaged or hand-edited save code with a missing line or bracket is repaired automatically on import; the Save Editor has a two-column compare view. The first two players to reach Extinction after this update become admins.`,
+            `Save migration: saves now carry a schema number and are upgraded step by step; buildings the game does not know are parked in the save and handed back if they return, so codes from other versions load. Abyss: a mini boss pair on floors ending in 5. Locked achievements show current%/(best%) with a grey or yellow bar.`,
+            `New: Skilled Runs (Tight Storage, Architect, Campaign; tiers 1-5 in Settings; Human only, no perks). 34 new species so every genus has five. The wiki lists the fan fork resets and Skilled Runs.`,
+            `New: Rites of the Void (Oblivion, with restart and essence refund); Eclipse Temple research tree; Celestial Gardens, Abyssal and Pilgrim buildings with story messages; Wind Farm, Geothermal Tap and Solar Roof power buildings; sidebar list of Sigils, Embers, Shards, Relics and Marks; held Sigils and Shards raise reset rewards; red 'not possible in this run' achievement bars; milestones and infinite upgrades shown as perk cards; Auto for the Eclipse arena; current save slot shown in Settings. Changes: the Oblivion reset is now called Final Silence, the Divine Infuser must be complete before the Veil can be breached, breaching no longer locks Apotheosis, Void Hunger removed, Knowledge discounts work at one third strength on Omniscience costs.`,
+            `New: two new genera, Rodent and Amphibian, with five species each (10 new species, each with an extinction achievement and a genus achievement); region jump buttons and extra bottom room on the Interstellar, Hell and Eden tabs; admins pass every trait unlock level; Apotheosis pays more for held Shards and Sigils; Final Silence pays more for Rites bought and Abyss floors reached.`
         ]
     },
     {
@@ -3867,7 +3844,6 @@ export const changeList = [
 export function changeLog(){
     let content = $(`#content`);
     clearElement(content);
-    content.append(`<p>${loc('wiki_changelog_history_note')}</p>`);
 
     for (let i=0; i<changeList.length; i++){
         let change = $(`<div class="infoBox"></div>`);
@@ -3901,7 +3877,6 @@ export function getTopChange(elm){
             box.append(`<div class="desc condense">${changeList[idx].changes[i]}</div>`);
         }
     }
-    box.prepend(`<p>${loc('wiki_changelog_history_note')}</p>`);
     elm.append(box);
     return elm;
 }

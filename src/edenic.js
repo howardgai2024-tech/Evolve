@@ -7,6 +7,7 @@ import { mechRating, checkWarlordAchieve } from './portal.js';
 import { jobScale, workerScale } from './jobs.js';
 import { production, highPopAdjust } from './prod.js';
 import { loc } from './locale.js';
+import { oblivionPanel } from './exoblivion.js';
 import { armyRating, armorCalc, garrisonSize, mercCost, soldierDeath } from './civics.js';
 import { govActive } from './governor.js';
 import { races, traits, traitCostMod, racialTrait } from './races.js';
@@ -31,9 +32,12 @@ function exB(key, reqs, costs, mult){
         action(args){
             if (payCosts($(this)[0])){
                 incrementStruct($(this)[0]);
-                if ((key === 'void_anchor' && global.eden[key].count === 10) || (['entropy_siphon','bone_cathedral'].includes(key) && global.eden[key].count === 5) || (key === 'containment_spire' && global.eden[key].count === 30) || (key === 'singularity_lens' && global.eden[key].count === 20)){
-                    setTimeout(renderEdenic, 0);
+                let n = global.eden[key] ? global.eden[key].count : 0;
+                if ([1, 5, 10, 20].includes(n) && loc(`ex4_story_${key}_${n}`) !== `ex4_story_${key}_${n}`){
+                    messageQueue(loc(`ex4_story_${key}_${n}`),'info',false,['progress']);
                 }
+                // missions that need this building appear right away (no page refresh)
+                setTimeout(function(){ renderEdenic(); }, 0);
                 return true;
             }
             return false;
@@ -65,7 +69,6 @@ function exMission(key, reqs, grant, costs, show, cond){
             if ((!cond || cond()) && payCosts($(this)[0])){
                 messageQueue(loc(`ex_${key}_result`),'info',false,['progress']);
                 if (show){ show(); }
-                setTimeout(renderEdenic, 0);
                 return true;
             }
             return false;
@@ -2140,9 +2143,9 @@ const edenicModules = {
             id: 'eden-breach_veil',
             title(){ return loc('ex_breach_veil_title'); },
             desc(){ return `<div>${loc('ex_breach_veil_title')}</div><div class="has-text-danger">${loc('ex_breach_veil_warn')}</div>`; },
-            reqs: { palace: 7, veil: 1 },
+            reqs: { palace: 5, veil: 1 },
             grant: ['oblivion',1],
-            condition(){ return !global.tech['oblivion'] && !global.race['pilgrim_path'] && !!global.eden['apotheosis']; },
+            condition(){ return !global.tech['oblivion'] && !global.race['pilgrim_path'] && !(global.eden['apotheosis'] && global.eden.apotheosis.count > 0) && !!(global.eden['infuser'] && global.eden.infuser.count >= 25); },
             queue_complete(){ return global.tech['oblivion'] ? 0 : 1; },
             no_queue(){ return true; },
             cost: {
@@ -2415,6 +2418,12 @@ const edenicModules = {
         seraph_choir: exB('seraph_choir', { gardens: 1 }, { Money: 3000000000, Asphodel_Powder: 3000, Stanene: 20000000 }),
         garden_plenty: exB('garden_plenty', { gardens: 1 }, { Money: 2500000000, Asphodel_Powder: 2000, Adamantite: 15000000 }),
         halo_library: exB('halo_library', { gardens: 1 }, { Money: 4000000000, Bolognium: 6000000, Stanene: 25000000 }),
+        dew_orchard: exB('dew_orchard', { gardens: 1 }, { Money: 2800000000, Asphodel_Powder: 2500, Nano_Tube: 12000000 }, 1.22),
+        wind_chime: exB('wind_chime', { gardens: 1 }, { Money: 2200000000, Asphodel_Powder: 1800, Stanene: 15000000 }, 1.22),
+        blossom_archive: exB('blossom_archive', { gardens: 1 }, { Money: 6000000000, Bolognium: 9000000, Soul_Gem: 8 }, 1.28),
+        pilgrim_inn: Object.assign(exB('pilgrim_inn', { gardens: 1 }, { Money: 2600000000, Asphodel_Powder: 2200, Adamantite: 12000000 }, 1.22), { condition(){ return global.race['pilgrim_path'] ? true : false; } }),
+        hymn_stone: Object.assign(exB('hymn_stone', { gardens: 1 }, { Money: 3200000000, Asphodel_Powder: 2800, Bolognium: 7000000 }, 1.22), { condition(){ return global.race['pilgrim_path'] ? true : false; } }),
+        radiant_hall: exB('radiant_hall', { gardens: 1 }, { Money: 1500000000, Asphodel_Powder: 1500, Soul_Gem: 2 }, 1.2),
         cradle_souls: exB('cradle_souls', { gardens: 1 }, { Money: 3500000000, Asphodel_Powder: 4000, Soul_Gem: 5 }, 1.22),
         sky_treasury: exB('sky_treasury', { gardens: 1 }, { Money: 5000000000, Bolognium: 8000000, Adamantite: 20000000 }),
         stairway: {
@@ -2507,9 +2516,10 @@ const edenicModules = {
         info: {
             name(){ return loc('ex_threshold_name'); },
             desc(){ return loc('ex_threshold_desc'); },
-            prop(){ return exBanner('oblivion'); }
+            prop(){ return `${exBanner('oblivion')}${oblivionPanel()}`; }
         },
         void_anchor: exB('void_anchor', { oblivion: 1 }, { Money: 5000000000, Neutronium: 5000000, Orichalcum: 6000000 }),
+        void_lantern: exB('void_lantern', { oblivion: 1 }, { Money: 6000000000, Neutronium: 6000000, Soul_Gem: 10 }, 1.24),
         gaze_void: exMission('gaze_void', { oblivion: 1 }, ['oblivion',2],
             { Money: 40000000000, Asphodel_Powder: 40000 },
             function(){ global.settings.eden['wastes'] = true; },
@@ -2521,6 +2531,9 @@ const edenicModules = {
             desc(){ return loc('ex_wastes_desc'); }
         },
         entropy_siphon: exB('entropy_siphon', { oblivion: 2 }, { Money: 8000000000, Orichalcum: 10000000, Stanene: 40000000 }),
+        memory_well: exB('memory_well', { oblivion: 2 }, { Money: 9000000000, Orichalcum: 9000000, Asphodel_Powder: 9000 }, 1.24),
+        hollow_forge: exB('hollow_forge', { oblivion: 2 }, { Money: 9500000000, Neutronium: 9000000, Adamantite: 40000000 }, 1.25),
+        null_garden: exB('null_garden', { oblivion: 2 }, { Money: 8500000000, Stanene: 30000000, Nano_Tube: 30000000 }, 1.24),
         bone_cathedral: exB('bone_cathedral', { oblivion: 2 }, { Money: 7000000000, Neutronium: 8000000, Soul_Gem: 20 }, 1.22),
         heart_expedition: exMission('heart_expedition', { oblivion: 2 }, ['oblivion',3],
             { Money: 80000000000, Neutronium: 60000000, Orichalcum: 60000000 },
@@ -2533,6 +2546,7 @@ const edenicModules = {
             desc(){ return loc('ex_heart_desc'); },
             prop(){ return exBanner('extinction'); }
         },
+        echo_vault: exB('echo_vault', { oblivion: 3 }, { Money: 20000000000, Neutronium: 30000000, Soul_Gem: 40 }, 1.3),
         doom_engine: {
             id: 'eden-doom_engine',
             title(){ return loc('ex_doom_engine_title'); },
@@ -2576,19 +2590,11 @@ const edenicModules = {
             },
             flair(){ return loc('ex_doom_engine_flair'); }
         },
-        containment_spire: exB('containment_spire', { oblivion: 4 }, { Money: 15000000000, Neutronium: 30000000, Orichalcum: 30000000 }, 1.15),
-        seal_fracture: exMission('seal_fracture', { oblivion: 4 }, ['oblivion',5],
-            { Money: 400000000000, Soul_Gem: 2000 }, null,
-            function(){ return exHas('containment_spire', 30); }),
-        singularity_lens: exB('singularity_lens', { oblivion: 5 }, { Money: 25000000000, Bolognium: 40000000, Asphodel_Powder: 12000 }, 1.18),
-        measure_singularity: exMission('measure_singularity', { oblivion: 5 }, ['oblivion',6],
-            { Money: 800000000000, Asphodel_Powder: 500000 }, null,
-            function(){ return exHas('singularity_lens', 20) && global.eden.ex_abyss && global.eden.ex_abyss.floor >= 100; }),
         extinction: {
             id: 'eden-extinction',
             title(){ return loc('ex_extinction_title'); },
             desc(){ return `<div>${loc('ex_extinction_title')}</div><div class="has-text-danger">${loc('ex_extinction_warn')}</div>`; },
-            reqs: { oblivion: 6 },
+            reqs: { oblivion: 4 },
             queue_complete(){ return 0; },
             no_multi: true,
             cost: {},
@@ -2597,7 +2603,7 @@ const edenicModules = {
                 return `<div>${loc('ex_extinction_effect')}</div>${extinctionProjection()}`;
             },
             action(args){
-                if (global.tech['oblivion'] >= 6 && payCosts($(this)[0])){
+                if (global.tech['oblivion'] >= 4 && payCosts($(this)[0])){
                     extinction();
                     return true;
                 }
@@ -2819,5 +2825,3 @@ export function mechStationEffect(){
         global.eden.mech_station.effect = 120;
     }
 }
-
-exHooks.renderOblivion = renderOblivion;

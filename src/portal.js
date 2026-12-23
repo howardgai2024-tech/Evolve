@@ -43,6 +43,10 @@ function exP(key, reqs, costs){
         action(args){
             if (payCosts($(this)[0])){
                 incrementStruct($(this)[0]);
+                let n = global.portal[key] ? global.portal[key].count : 0;
+                if ([1, 5, 10].includes(n) && loc(`ex4_story_${key}_${n}`) !== `ex4_story_${key}_${n}`){
+                    messageQueue(loc(`ex4_story_${key}_${n}`),'info',false,['progress']);
+                }
                 return true;
             }
             return false;
@@ -3668,6 +3672,8 @@ const fortressModules = {
             desc(){ return loc('ex_abyss_desc'); },
             prop(){ return exBanner('abyss'); }
         },
+        abyss_forge: Object.assign(exP('abyss_forge', { abyss: 1 }, { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
+        maw_cistern: Object.assign(exP('maw_cistern', { abyss: 1 }, { Money: 1800000000, Infernite: 120000, Stanene: 6000000 }), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
         abyssal_throne: {
             id: 'portal-abyssal_throne',
             title(){ return loc('ex_abyssal_throne_title'); },
@@ -3774,7 +3780,7 @@ const fortressModules = {
 };
 
 function spireCreep(base){
-    let creep = global.portal.hasOwnProperty('spire') && global.blood['spire'] ? base - ((global.portal.spire.cleared === undefined ? global.portal.spire.count - 1 : global.portal.spire.cleared) / 2500) : base;
+    let creep = global.portal.hasOwnProperty('spire') && global.blood['spire'] ? base - ((global.portal.spire.count - 1) / 2500) : base;
     return creep >= 1.01 ? creep : 1.01;
 }
 
@@ -7268,6 +7274,29 @@ export function updateMechbay(){
     global.portal.mechbay.scouts = scouts;
 }
 
+// Expansion: Settings -> go to any Spire floor you have already reached. No Blood Stones, but everything else about
+// clearing floors (cost creep, hazards, Spire progress stats) follows the floor you pick.
+export function exSpireBest(){
+    if (!global.portal['spire']){ return 0; }
+    let best = global.portal.spire.count;
+    let affix = universeAffix();
+    let st = global.stats.spire && global.stats.spire[affix];
+    if (st){ ['s0','s1','s2','s3','s4'].forEach(function(k){ if (st[k] > best){ best = st[k]; } }); }
+    return best;
+}
+export function exSpireSetFloor(n){
+    if (!global.portal['spire']){ return false; }
+    n = Math.floor(Number(n));
+    if (!(n >= 1) || n > exSpireBest()){ return false; }
+    let sp = global.portal.spire;
+    sp.count = n;
+    sp.progress = 0;
+    if (n > 10 && global.tech['hell_spire'] && global.tech.hell_spire < 10){ global.tech['hell_spire'] = 10; drawTech(); }
+    genSpireFloor();
+    renderFortress();
+    messageQueue(loc('ex4_spire_floor_set',[n]),'info',false,['progress','hell']);
+    return true;
+}
 export function genSpireFloor(){
     let types = ['sand','swamp','forest','jungle','rocky','gravel','muddy','grass','brush','concrete'];
     global.portal.spire.type = types[Math.floor(seededRandom(0,types.length))];
@@ -7853,13 +7882,12 @@ export function mechRating(mech,boss){
 
 
 export function drawHellObservations(startup){
-    if (!global.settings.tabLoad && global.settings.civTabs !== ($(`#mainTabs > nav ul li`).length - 1) && !startup){
+    if (!global.settings.tabLoad && global.settings.civTabs !== 8 && !startup){
         return;
     }
     let info = $('#mTabObserve');
     clearElement(info);
     
-    if (![0, 1].includes(global.settings.hellTabs)){ global.settings.hellTabs = 0; }
     let observe = $(`<div id="hellObservations"></div>`);
     info.append(observe);
     

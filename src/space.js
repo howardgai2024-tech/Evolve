@@ -8212,12 +8212,12 @@ export function ascendLab(hybrid,wiki){
                         let unlock = global.stats.achieve[`extinct_${traits[t].origin}`] && global.stats.achieve[`extinct_${traits[t].origin}`].l || 0;
                         switch (tRanks[t]){
                             case 0.25:
-                                if (unlock >= 5){
+                                if (unlock >= 5 || exIsSuper()){
                                     tRanks[t] = 0.1;
                                 }
                                 break;
                             case 0.5:
-                                if (unlock >= 4){
+                                if (unlock >= 4 || exIsSuper()){
                                     tRanks[t] = 0.25;
                                 }
                                 break;
@@ -8263,7 +8263,7 @@ export function ascendLab(hybrid,wiki){
                                 tRanks[t] = 1;
                                 break;
                             case 1:
-                                if (unlock >= 3){
+                                if (unlock >= 3 || exIsSuper()){
                                     tRanks[t] = 2;
                                 }
                                 break;

@@ -1,10 +1,8 @@
-import { extraBuildings } from './path-content.js';
-import { expansionTraitBonus } from './species.js';
-import { skilledActive } from './skilled.js';
 // Expansion 2: harder scenarios, Milestones (permanent perks), new Hell / Eden / Oblivion buildings,
 // star and Mastery based reward scaling, and the artwork used by all of it.
 // Only imports vars.js and locale.js at load time (anything else would change module start-up order).
 import { global } from './vars.js';
+import { skActive, skStorageMult } from './exskilled.js';
 import { loc } from './locale.js';
 
 // Late-bound helpers (set by functions.js once it has loaded) so this file never imports it.
@@ -26,7 +24,11 @@ export const exScenarios = {
     // Expansion 3.0 skill challenge: Land Limit rules with no demolition, half storage, and no prestige bonuses
     rationed:      { unlock(a){ return a['land_limit']; }, done: 'bioseed', req: 1000 },
     // One Government: the first government you pick is yours for the whole run (a reward for each government you finish it with)
-    one_gov:       { unlock(a){ return (global.stats.reset || 0) >= 3; }, done: 'bioseed', req: 500 }
+    one_gov:       { unlock(a){ return (global.stats.reset || 0) >= 3; }, done: 'bioseed', req: 500 },
+    // Skilled Runs (src/exskilled.js): Human only, no perks of any kind, one very precise way to win
+    sk_storage:    { unlock(a){ return (global.stats.reset || 0) >= 2; }, done: 'bioseed', req: 0 },
+    sk_architect:  { unlock(a){ return (global.stats.reset || 0) >= 2; }, done: 'mad', req: 0 },
+    sk_campaign:   { unlock(a){ return (global.stats.reset || 0) >= 2; }, done: 'bioseed', req: 0 }
 };
 export const exScenarioList = Object.keys(exScenarios);
 
@@ -49,6 +51,7 @@ export function exPenalty(kind){
             break;
         case 'storage':
             if (r['rationed']){ p *= 0.5; }
+            p *= skStorageMult();
             if (r['endless_night']){ p *= 0.8; }
             if (r['last_light']){ p *= 0.6; }
             break;
@@ -83,7 +86,7 @@ function pathBoost(key){
     let b = exBuildings[key];
     let r = global.race || {};
     let t = global.tech || {};
-    let cap = b.zone === 'oblivion' ? Infinity : b.cap, per = b.per;
+    let cap = b.cap, per = b.per;
     if ((r['abyssal_path'] && b.s === 'portal' && !b.zone) || (r['pilgrim_path'] && b.zone === 'gardens')){
         cap *= 2; per *= 1.5;
     }
@@ -135,7 +138,10 @@ export const exPerkData = {
     pilgrim_path:     { v: 3, t: 'growth' },
     tower_conqueror:  { v: 3, t: 'army' },
     rationed:         { v: 3, t: 'storage' },
-    one_gov:          { v: 2, t: 'tax' }
+    one_gov:          { v: 2, t: 'tax' },
+    sk_storage:       { v: 3, t: 'storage' },
+    sk_architect:     { v: 3, t: 'growth' },
+    sk_campaign:      { v: 3, t: 'army' }
 };
 
 // ---------------------------------------------------------------- buildings (Hell Abyss, Celestial Gardens, Oblivion)
@@ -147,19 +153,25 @@ export const exBuildings = {
     cradle_souls:     { s: 'eden',   kind: 'growth',  per: 3,   cap: 25, zone: 'gardens' },
     sky_treasury:     { s: 'eden',   kind: 'tax',     per: 2,   cap: 25, zone: 'gardens' },
     // Expansion 3.0: the 5 Hell Abyss buildings were removed (the Abyss is now a raid in Oblivion)
-    containment_spire: { s: 'eden', kind: 'storage', per: 1, cap: Infinity, zone: 'oblivion' },
-    singularity_lens: { s: 'eden', kind: 'know', per: 0.25, cap: Infinity, zone: 'oblivion' },
+    abyss_forge:      { s: 'portal', kind: 'army',    per: 4,   cap: 20 },
+    maw_cistern:      { s: 'portal', kind: 'storage', per: 3,   cap: 20 },
+    dew_orchard:      { s: 'eden',   kind: 'storage', per: 2.5, cap: 25, zone: 'gardens' },
+    wind_chime:       { s: 'eden',   kind: 'morale',  per: 1,   cap: 15, zone: 'gardens' },
+    blossom_archive:  { s: 'eden',   kind: 'reward',  per: 0.5, cap: 10, zone: 'gardens' },
+    pilgrim_inn:      { s: 'eden',   kind: 'growth',  per: 3,   cap: 20, zone: 'gardens', morale: 1 },
+    hymn_stone:       { s: 'eden',   kind: 'know',    per: 1.5, cap: 20, zone: 'gardens' },
+    radiant_hall:     { s: 'eden',   kind: 'house_champ', per: 20, cap: 100, zone: 'gardens' },
     void_anchor:      { s: 'eden',   kind: 'storage', per: 2,   cap: 25, zone: 'oblivion' },
+    void_lantern:     { s: 'eden',   kind: 'know',    per: 1.2, cap: 20, zone: 'oblivion' },
+    memory_well:      { s: 'eden',   kind: 'growth',  per: 2.5, cap: 20, morale: 1, zone: 'oblivion' },
+    hollow_forge:     { s: 'eden',   kind: 'army',    per: 3,   cap: 20, zone: 'oblivion' },
+    null_garden:      { s: 'eden',   kind: 'food',    per: 3,   cap: 20, zone: 'oblivion' },
+    echo_vault:       { s: 'eden',   kind: 'reward',  per: 1,   cap: 10, zone: 'oblivion' },
     entropy_siphon:   { s: 'eden',   kind: 'tax',     per: 3,   cap: 25, zone: 'oblivion' },
     bone_cathedral:   { s: 'eden',   kind: 'growth',  per: 2,   cap: 25, morale: 1, zone: 'oblivion' },
     // Tower of Hell summit: reward for beating the Tower Lord (floor bonuses come from exbattle.js)
     tower_summit:     { s: 'portal', kind: 'food',    per: 0,   cap: 0,   zone: 'tower' },
 };
-Object.keys(extraBuildings).forEach(key => {
-    let b = extraBuildings[key];
-    if (b.bonus){ exBuildings[key] = { s: b.store, kind: b.bonus.kind, per: b.bonus.value, cap: Infinity, ...(b.store === 'eden' ? { zone: 'gardens' } : {}) }; }
-});
-
 export function exCount(key){
     let b = exBuildings[key];
     let store = global[b.s];
@@ -184,7 +196,7 @@ export function exBuildingEffect(key, wiki){
     if (b.morale){ text += ` ${loc('ex_bonus_morale',[b.morale])}`; }
     let have = wiki ? 0 : exCount(key);
     let capText = pb.cap === Infinity ? loc('ex_bonus_endless',[have]) : loc('ex_bonus_cap',[pb.cap, +(have * pb.per).toFixed(1)]);
-    return `<div>${loc('ex3_lvl',[have])}</div><div>${text}</div><div class="has-text-caution">${capText}</div>`;
+    return `<div>${text}</div><div class="has-text-caution">${capText}</div>`;
 }
 
 // ---------------------------------------------------------------- milestones (permanent perks)
@@ -197,7 +209,7 @@ function aStats(){
         if (l >= 10){ divine++; }
     });
     ['barren_soil','red_tape','gloom_age','cramped','gauntlet','land_limit','dark_ages','doomsday','total_collapse','hell_siege','eden_gate',
-     'plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov'].forEach(function(a){
+     'plague','endless_night','iron_rule','last_light','abyssal_path','pilgrim_path','rationed','one_gov','sk_storage','sk_architect','sk_campaign'].forEach(function(a){
         if (achieve[a] && achieve[a].l > 0){ exp++; }
     });
     return { stars, divine, exp };
@@ -245,16 +257,15 @@ function milestoneBonus(kind){
 // ---------------------------------------------------------------- totals used by the game
 // Bonus multiplier for food / storage / army / tax / growth, and Knowledge cost multiplier for 'know'
 export function exBonus(kind){
-    if (skilledActive()){ return 1; }
     // Trial of the Gods and Rationed Stars turn prestige bonuses off
-    let trial = global.race && (global.race['divine_trial'] || global.race['rationed']);
+    let trial = global.race && (global.race['divine_trial'] || global.race['rationed'] || skActive());
     let perk = 0;
     if (!trial){
         Object.keys(exPerkData).forEach(function(a){
             if (exPerkData[a].t === kind){ perk += lvl(a) * exPerkData[a].v; }
         });
     }
-    let pct = expansionTraitBonus(kind) + perk + (trial ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind) + exHooks.arpaBonus(kind);
+    let pct = perk + (trial ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind) + exHooks.arpaBonus(kind);
     if (kind === 'know'){
         // the -1% Permanent Upgrades compound on top, past the usual 50% floor
         return Math.max(0.5, 1 - pct / 100) * exHooks.permKnowMult();
@@ -262,17 +273,14 @@ export function exBonus(kind){
     return 1 + pct / 100;
 }
 export function exMoraleBonus(){
-    if (skilledActive()){ return 0; }
-    return expansionTraitBonus('morale') + milestoneBonus('morale') + buildingBonus('morale') + exHooks.eventBonus('morale') + exHooks.permBonus('morale') + exHooks.petBonus('morale') + exHooks.arpaBonus('morale');
+    return milestoneBonus('morale') + buildingBonus('morale') + exHooks.eventBonus('morale') + exHooks.permBonus('morale') + exHooks.petBonus('morale') + exHooks.arpaBonus('morale');
 }
 // Expansion 3.0: perks that raise the lowest your morale can fall
 export function exMinMorale(){
-    if (skilledActive()){ return 0; }
-    return expansionTraitBonus('minmorale') + exHooks.permBonus('minmorale') + exHooks.eventBonus('minmorale') + exHooks.petBonus('minmorale') + exHooks.arpaBonus('minmorale');
+    return exHooks.permBonus('minmorale') + exHooks.eventBonus('minmorale') + exHooks.petBonus('minmorale') + exHooks.arpaBonus('minmorale');
 }
 // Reset rewards (Plasmids, Phage, Dark Energy...): milestones and the Extinction perk
 export function exRewardMult(){
-    if (skilledActive()){ return 1; }
     let pct = milestoneBonus('reward') + exHooks.eventBonus('reward') + exHooks.permBonus('reward');
     if (!(global.race && global.race['divine_trial'])){
         pct += lvl('extinction_event') * exPerkData.extinction_event.v;
@@ -314,6 +322,9 @@ const scenarioArt = {
     rationed: '<rect width="64" height="64" rx="10" fill="#0d1526"/><circle cx="12" cy="12" r="1.3" fill="#fff"/><circle cx="52" cy="18" r="1" fill="#fff"/><circle cx="44" cy="8" r="1.2" fill="#fff"/><path d="M32 8 l7 16 -7 -4 -7 4z" fill="#d9dee3"/><rect x="29" y="20" width="6" height="14" fill="#b0bec5"/><path d="M32 34 l-4 8 h8z" fill="#ff7043"/><rect x="12" y="44" width="40" height="12" rx="2" fill="#5d4037"/><path d="M12 50 H52 M24 44 V56 M40 44 V56" stroke="#3e2723" stroke-width="1.5"/><text x="32" y="53" fill="#ffd54f" font-size="7" text-anchor="middle" font-family="sans-serif">1/2</text>',
     last_light: '<rect width="64" height="64" rx="10" fill="#120d08"/><circle cx="32" cy="22" r="14" fill="#ffb347" opacity=".18"/><path d="M32 8c5 7 7 11 7 15a7 7 0 0 1-14 0c0-4 2-8 7-15z" fill="#ffcf5c"/><path d="M32 15c2 4 3 6 3 8a3 3 0 0 1-6 0c0-2 1-4 3-8z" fill="#fff4c2"/><rect x="26" y="30" width="12" height="24" rx="2" fill="#efe6d2"/><path d="M20 56h24" stroke="#8a7a5c" stroke-width="3" stroke-linecap="round"/>'
 };
+scenarioArt.sk_storage = '<rect width="64" height="64" rx="10" fill="#1d2a2f"/><rect x="18" y="26" width="28" height="22" fill="#8a6d3b"/><path d="M18 26 L32 14 L46 26z" fill="#c9a43b"/>';
+scenarioArt.sk_architect = '<rect width="64" height="64" rx="10" fill="#1d2230"/><path d="M14 50 V28 L32 14 L50 28 V50z" fill="none" stroke="#9ec1ff" stroke-width="3"/><path d="M24 50 V36 h16 v14" fill="#9ec1ff"/>';
+scenarioArt.sk_campaign = '<rect width="64" height="64" rx="10" fill="#301d1d"/><path d="M18 46 L40 18 l5 4 -22 28z" fill="#cfd8dc"/><path d="M44 46 L22 18 l-5 4 22 28z" fill="#e57373"/>';
 scenarioArt.one_gov = '<rect width="64" height="64" rx="10" fill="#3a1f0f"/><path d="M32 8 L52 20 H12z" fill="#d4af37"/><rect x="14" y="22" width="36" height="4" fill="#d4af37"/><g fill="#e8e2d0"><rect x="16" y="28" width="5" height="18"/><rect x="26" y="28" width="5" height="18"/><rect x="35" y="28" width="5" height="18"/><rect x="44" y="28" width="5" height="18"/></g><rect x="12" y="46" width="40" height="5" fill="#d4af37"/><circle cx="32" cy="57" r="4" fill="#c0392b"/><path d="M30 57h4M32 55v4" stroke="#fff" stroke-width="1"/>';
 export function exScenarioArt(s, size){
     size = size || 56;
@@ -362,12 +373,25 @@ export function exMilestoneHTML(wiki){
     if (!wiki && global.race && global.race['divine_trial']){
         html += `<div class="has-text-danger">${loc('ex_milestones_trial')}</div>`;
     }
+    let pending = [];
     exMilestones.forEach(function(m){
         let done = !wiki && exMilestoneDone(m);
         let cur = wiki ? 0 : Math.min(m.get(), m.need);
         let bonus = Object.keys(m.b).map(function(k){ return loc(`ex_bonus_${k}`,[m.b[k]]); }).join(' ');
-        html += `<div class="achievement"><span class="${done ? 'has-text-success' : 'has-text-advanced'}">${loc(`ex_ms_${m.key}`)}</span><span>${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}${wiki ? '' : ` (${cur.toLocaleString()}/${m.need.toLocaleString()})`} ${bonus}</span></div>`;
+        if (wiki){
+            html += `<div class="ex-ms" style="display:flex;align-items:center;gap:.7rem;margin:.35rem 0;padding:.35rem .6rem;text-align:left;border:1px solid rgba(128,128,128,.35);border-radius:6px">${exIcon(m.icon, true, 36)}<div><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span> <span class="has-text-advanced">${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}</span><div>${bonus}</div></div></div>`;
+        }
+        else if (done){
+            // same layout as the original perk cards
+            html += `<div class="achievement"><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span><span>${bonus}</span></div>`;
+        }
+        else {
+            pending.push(`<div class="has-text-advanced">${loc(`ex_ms_${m.key}`)}: ${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])} (${cur.toLocaleString()}/${m.need.toLocaleString()}) - ${bonus}</div>`);
+        }
     });
+    if (!wiki && pending.length){
+        html += `<div style="margin-top:.4rem"><div class="has-text-caution">${loc('ex4_ms_pending')}</div>${pending.join('')}</div>`;
+    }
     html += `</div>`;
     return html;
 }

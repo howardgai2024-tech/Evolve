@@ -7,10 +7,11 @@
 import { global } from './vars.js';
 import { loc } from './locale.js';
 import { vBind, messageQueue } from './functions.js';
-import { armyRating, soldierDeath } from './civics.js';
+import { armyRating } from './civics.js';
 import { exFreeSoldiers } from './exbattle.js';
+import { exOblivionDaily } from './exoblivion.js';
 import { exHooks, exStarGain, towerHooks } from './expansion2.js';
-import { ex3, exLevel, exPermBonus, exShopPanel } from './experm.js';
+import { ex3, exLevel, exPermBonus } from './experm.js';
 import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaAlive, arenaHp, arenaWounded,
     arenaMount, arenaTerrain, arenaBanner, arenaClearSide, W, H } from './exarena.js';
 
@@ -54,7 +55,7 @@ function recall(st, a){
     let back = st.deployed;
     let wounded = a ? Math.min(back, arenaWounded(a)) : 0;
     if (back > 0 && global.civic && global.civic.garrison){
-        global.civic.garrison.workers = Math.min(global.civic.garrison.max,global.civic.garrison.workers + back);
+        global.civic.garrison.workers += back;
         global.civic.garrison.wounded = Math.min(global.civic.garrison.workers, (global.civic.garrison.wounded || 0) + wounded);
     }
     st.deployed = 0;
@@ -65,10 +66,10 @@ function soldierLost(st, n){
     let saved = Math.round(n * Math.min(0.6, exPermBonus('tower_save') / 100));
     let died = n - saved;
     if (saved > 0 && global.civic && global.civic.garrison){
-        global.civic.garrison.workers = Math.min(global.civic.garrison.max,global.civic.garrison.workers + saved);
+        global.civic.garrison.workers += saved;
         global.civic.garrison.wounded = Math.min(global.civic.garrison.workers, (global.civic.garrison.wounded || 0) + saved);
     }
-    if (died > 0){ soldierDeath(died,true); }
+    global.stats.died += died;
     global.stats['ex_battle_dead'] = (global.stats['ex_battle_dead'] || 0) + died;
 }
 
@@ -296,13 +297,14 @@ function spawnAbyssFloor(a, st){
     let hp = abyssHp(f), dmg = abyssDmg(f);
     let count = Math.min(16, 4 + Math.floor(f / 4));
     let boss = f % 10 === 0;
-    spawnFoes(a, ['shade','stalker','wraith','shade','brute'], boss ? count - 4 : count, hp, dmg);
-    if (f % 10 === 5){
-        for (let i = 0; i < 2; i++){
-            spawnBoss(a, { kind: 'demon', look: 'tentacle', label: loc('ex3_abyss_boss'), ai: 'melee', range: 5, rate: 0.9, speed: 12, hp: hp * 6, power: dmg * 2, special: ['dash','slam'], color: '#593270' });
+    let mini = f % 10 === 5;
+    spawnFoes(a, ['shade','stalker','wraith','shade','brute'], boss ? count - 4 : (mini ? count - 3 : count), hp, dmg);
+    if (mini){
+        // two mini bosses on every floor ending in 5
+        for (let k = 0; k < 2; k++){
+            spawnBoss(a, { kind: 'demon', look: 'tentacle', label: loc('ex4_abyss_mini'), ai: k ? 'melee' : 'ranged', range: 45, rate: 0.9, speed: 11, hp: hp * 7, power: dmg * 1.6, special: k ? ['dash','slam'] : ['volley','snipe'], color: '#5b1a74', r: 5 });
         }
     }
-    a.bossBar = boss || f % 10 === 5;
     if (boss){
         spawnBoss(a, { kind: 'demon', look: 'tentacle', label: loc('ex3_abyss_boss'), ai: 'ranged', range: 55, rate: 0.9, speed: 10, hp: hp * 18, power: dmg * 3, special: ['volley','snipe','summon'], color: '#3b0a52' });
     }
@@ -316,12 +318,11 @@ function abyssStep(a, dt){
     if (a.pause > 0){ return; }
     if (arenaAlive(a, 'enemy') === 0){
         st.floor++;
-        let gain = Math.max(1, Math.round((1 + Math.floor(st.floor / 8)) * (1 + exPermBonus('shards') / 100) * (1 + 0.1 * (stars() - 1))));
+        let gain = Math.max(1, Math.round((1 + Math.floor(st.floor / 8)) * (st.floor % 10 === 0 ? 5 : (st.floor % 10 === 5 ? 2 : 1)) * (1 + exPermBonus('shards') / 100) * (1 + 0.1 * (stars() - 1))));
         grant('shards', gain);
         let s = ex3();
         s.abyss_best = Math.max(s.abyss_best, st.floor);
         if (st.floor >= 100){ towerHooks.unlockAchieve('abyss_diver'); }
-        if (st.floor === 100 && exHooks.renderOblivion){ setTimeout(exHooks.renderOblivion, 0); }
         global.stats['ex_best_void'] = Math.max(global.stats['ex_best_void'] || 0, st.floor);
         st.log = loc('ex3_abyss_cleared',[st.floor, gain]);
         if (global.settings.arpa && !global.settings.arpa['exvoid']){ global.settings.arpa['exvoid'] = true; }
@@ -364,12 +365,6 @@ export function eclipseState(){
     if (!st.up || typeof st.up !== 'object'){ st.up = {}; }
     if (!st.buy){ st.buy = 1; }
     if (!Array.isArray(st.feed)){ st.feed = []; }
-    if (!st.progression_v2){
-        st.progression_v2 = 1;
-        if (st.golems > 0 || st.floor > 0){ global.tech.ex_eclipse_survey = 1; }
-        if (st.floor >= 20){ global.tech.ex_eclipse_binding = 1; }
-        if (st.floor >= 50){ global.tech.ex_eclipse_astronomy = 1; }
-    }
     return st;
 }
 // Temple log: the newest lines first (the last one is also kept in st.log)
@@ -395,7 +390,6 @@ export function golemPrice(i){
 }
 export function golemBuy(n){
     let st = eclipseState();
-    if (!global.tech.ex_eclipse_survey){ return 0; }
     let made = 0;
     for (let i = 0; i < n; i++){
         let c = golemPrice();
@@ -410,6 +404,31 @@ export function golemBuy(n){
     }
     return made;
 }
+// Temple research: a chain of studies. The Pyramid stays sealed until the Seal is broken, and the Pharaoh reset needs the final one.
+export const eclipseRes = {
+    er_survey: { cost: 10,  req: [] },
+    er_stairs: { cost: 25,  req: ['er_survey'] },
+    er_glyphs: { cost: 60,  req: ['er_stairs'] },
+    er_seal:   { cost: 150, req: ['er_glyphs'] },
+    er_sun:    { cost: 400, req: ['er_seal'], bld: 6 }
+};
+export function eclipseResDone(k){ let st = eclipseState(); return !!(st && st.res && st.res[k]); }
+export function eclipseResCan(k){
+    let st = eclipseState(), r = eclipseRes[k];
+    if (!st || eclipseResDone(k) || st.stones < r.cost || !r.req.every(eclipseResDone)){ return false; }
+    if (r.bld){ let n = 0; Object.keys(st.bld || {}).forEach(b => n += st.bld[b]); if (n < r.bld){ return false; } }
+    return true;
+}
+export function eclipseResBuy(k){
+    if (!eclipseResCan(k)){ return false; }
+    let st = eclipseState();
+    st.stones -= eclipseRes[k].cost;
+    if (!st.res){ st.res = {}; }
+    st.res[k] = 1;
+    eclLog(loc(`ex4_${k}_done`));
+    messageQueue(loc(`ex4_${k}_done`),'info',false,['progress']);
+    return true;
+}
 // Eclipse Stone upgrades (this run only)
 export const eclipseUps = {
     ec_might:  { kind: 'golem_run', val: 25, base: 5 },
@@ -419,6 +438,27 @@ export const eclipseUps = {
     ec_vault:  { kind: 'storage', val: 5, base: 4 }
     // (Eclipse Scrolls, -3% Knowledge costs, was removed in 3.0.2: Knowledge costs were already cut enough)
 };
+// Permanent Eclipse perks: bought with Eclipse Stones, kept through every reset (global.stats.ex_ecl_perm)
+export const eclipsePerm = {
+    ep_food:   { kind: 'food', val: 1, base: 120 },
+    ep_tax:    { kind: 'tax', val: 1, base: 120 },
+    ep_store:  { kind: 'storage', val: 1, base: 150 },
+    ep_army:   { kind: 'army', val: 1, base: 200 },
+    ep_growth: { kind: 'growth', val: 1, base: 200 },
+    ep_golem:  { kind: 'golem_perm', val: 4, base: 100 }
+};
+function permLvl(k){ return global.stats && global.stats.ex_ecl_perm && global.stats.ex_ecl_perm[k] ? global.stats.ex_ecl_perm[k] : 0; }
+export function eclipsePermCost(k){ return Math.round(eclipsePerm[k].base * (2.1 ** permLvl(k))); }
+export function eclipsePermBuy(k){
+    let st = eclipseState();
+    let c = eclipsePermCost(k);
+    if (!eclipsePerm[k] || st.stones < c){ return false; }
+    st.stones -= c;
+    if (!global.stats.ex_ecl_perm){ global.stats.ex_ecl_perm = {}; }
+    global.stats.ex_ecl_perm[k] = permLvl(k) + 1;
+    eclLog(loc('ex3_ecl_log_up',[loc(`ex3_${k}`), global.stats.ex_ecl_perm[k]]));
+    return true;
+}
 export function eclipseUpCost(k){
     let st = eclipseState();
     return Math.round(eclipseUps[k].base * (1.6 ** (st.up[k] || 0)));
@@ -466,9 +506,10 @@ export function eclipseBldBuy(k){
     return true;
 }
 export function eclipseBonus(kind){
-    if (!global.portal || !global.portal['ex_eclipse']){ return 0; }
-    let st = global.portal.ex_eclipse;
     let total = 0;
+    Object.keys(eclipsePerm).forEach(function(k){ if (eclipsePerm[k].kind === kind){ total += permLvl(k) * eclipsePerm[k].val; } });
+    if (!global.portal || !global.portal['ex_eclipse']){ return total; }
+    let st = global.portal.ex_eclipse;
     Object.keys(eclipseUps).forEach(function(k){
         if (eclipseUps[k].kind === kind){ total += (st.up[k] || 0) * eclipseUps[k].val; }
     });
@@ -480,7 +521,7 @@ export function eclipseBonus(kind){
 function golemStats(){
     let st = eclipseState();
     // the Pharaoh's Blessing: +50% golem power for each Pyramid level beaten this run
-    let power = 2e5 * (1 + exPermBonus('golem') / 100) * (1 + eclipseBonus('golem_run') / 100) * (1 + 0.5 * (st.blessed || 0));
+    let power = 2e5 * (1 + (exPermBonus('golem') + eclipseBonus('golem_perm')) / 100) * (1 + eclipseBonus('golem_run') / 100) * (1 + 0.5 * (st.blessed || 0));
     // golems walk up and punch (melee); 10 hits stun one for 2.5 seconds
     return { power: power, hp: 1e9, rate: 0.9 * (1 + eclipseBonus('golem_rate') / 100), range: 5, speed: 11, kind: 'golem', ai: 'melee', immortal: true, stunAfter: 10, r: 3.2 };
 }
@@ -521,12 +562,6 @@ function eclipseStep(a, dt){
             messageQueue(loc('ex3_pyramid_found'),'special',false,['progress','hell']);
             if (towerHooks.renderEclipse){ setTimeout(towerHooks.renderEclipse, 200); }
         }
-        if (st.floor >= 20 && !global.tech.ex_eclipse_binding){
-            st.active = 0;
-            arenaRemove('eclipse');
-            messageQueue(loc('ex_eclipse_research_needed'),'warning',false,['progress']);
-            return;
-        }
         a.pause = 1.2;
         spawnEclipseFloor(a, st);
     }
@@ -534,7 +569,7 @@ function eclipseStep(a, dt){
 }
 export function eclipseStart(){
     let st = eclipseState();
-    if (!eclipseUncovered() || st.golems <= 0 || (st.floor >= 20 && !global.tech.ex_eclipse_binding)){ return; }
+    if (!eclipseUncovered() || st.golems <= 0){ return; }
     st.active = 1;
     if (!arenaGet('eclipse')){ startEclipseArena(st); }
 }
@@ -586,16 +621,12 @@ function genMaze(seed, level){
 export function pyramidState(){
     let st = eclipseState();
     if (!st){ return null; }
-    if ((st.floor < 50 || !global.tech.ex_eclipse_astronomy) && !st.pyr){ return null; }
+    if ((st.floor < 50 || !eclipseResDone('er_seal')) && !st.pyr){ return null; }
     // new Pyramids, and old-style ones (before the grid maze) are rebuilt as a grid; a beaten Pharaoh stays beaten
     if (!st.pyr || !st.pyr.grid){
         let old = st.pyr;
         st.pyr = genMaze(Math.floor(Math.random() * 200000) + 1, old && old.level || 1);
         if (old && old.pharaoh){ st.pyr.pharaoh = true; st.pyr.paid = old.paid; }
-    }
-    if (st.pyr.level > 1 && st.pyr.pharaoh && !st.pyr.nodes.some(n => n.kind === 'center' && n.cleared)){
-        st.pyr.pharaoh = false;
-        st.pyr.paid = 0;
     }
     // Pharaohs beaten before 3.0.9 gave no treasure: pay it once now
     if (st.pyr.pharaoh && !st.pyr.paid){
@@ -611,7 +642,7 @@ export function pyramidState(){
     return st.pyr;
 }
 function nodeHp(n, p){
-    let base = 3e6 * (1.55 ** n.depth) * (4 ** ((p && p.level || 1) - 1));
+    let base = 2.5e7 * (1.7 ** n.depth) * (6 ** ((p && p.level || 1) - 1));
     return n.kind === 'center' ? base * 3 : (n.kind === 'dead' ? base * 0.6 : base);
 }
 // after the Pharaoh: a new, deeper Pyramid (4x tougher, bigger treasure); the Pharaoh reset stays available
@@ -620,8 +651,8 @@ export function pyramidDeeper(){
     let p = pyramidState();
     if (!p || !p.pharaoh || arenaGet('pyramid')){ return false; }
     let next = genMaze(Math.floor(Math.random() * 200000) + 1, (p.level || 1) + 1);
-    next.pharaoh = false;
-    next.paid = 0;
+    next.pharaoh = true;
+    next.paid = 1;
     st.pyr = next;
     eclLog(loc('ex3_pyr_deeper_log',[next.level]));
     return true;
@@ -679,8 +710,15 @@ function pyramidStep(a, dt){
     if (!p){ return; }
     let n = p.nodes[a.node];
     a.sub = loc('ex3_arena_sub',[fmt(arenaAlive(a, 'ally')), fmt(arenaAlive(a, 'enemy'))]);
+    if (a.state === 'won'){
+        // short pause (game time, so Time Speed counts), then back to the maze
+        a.winT = (a.winT || 0) - dt;
+        if (a.winT <= 0){ pyramidBackToMaze(); }
+        return;
+    }
     if (arenaAlive(a, 'enemy') === 0 && a.state === 'fight'){
         a.state = 'won';
+        a.winT = 1.5;
         n.cleared = true;
         let st = eclipseState();
         let lvl = p.level || 1;
@@ -716,12 +754,13 @@ function pyramidStep(a, dt){
             let cache = roomCache(n.depth * lvl);
             eclLog(loc('ex3_pyr_room_loot',[gain, cache]));
         }
-        setTimeout(function(){
-            if (arenaGet('pyramid') !== a){ return; }
-            arenaRemove('pyramid');
-            if (towerHooks.renderEclipse){ towerHooks.renderEclipse(); }
-        }, 0);
     }
+}
+// the fight is over: remove the arena and make the maze screen redraw
+let pyrBump = null;
+function pyramidBackToMaze(){
+    arenaRemove('pyramid');
+    if (pyrBump){ pyrBump(); }
 }
 export function pyramidRetreat(){
     let p = pyramidState();
@@ -732,12 +771,6 @@ export function pyramidRetreat(){
         p.at = p.from !== undefined && p.nodes[p.from] && p.nodes[p.from].cleared ? p.from : p.nodes.find(n => n.kind === 'entrance').id;
     }
 }
-
-export function canPharaohReset(){
-    let p = pyramidState();
-    return !!(p && p.pharaoh && p.level >= 3 && p.nodes.every(n => n.cleared));
-}
-towerHooks.canPharaohReset = canPharaohReset;
 
 // ------------------------------------------------------------------ battle bonuses for exBonus
 let oldModeBonus = null;
@@ -894,7 +927,6 @@ export function drawEclipseTab(){
     parent.empty();
     if (!eclipseVisible()){ return; }
     parent.append(eclipseBanner());
-    parent.append(`<div class="has-text-advanced">${loc('ex_eclipse_research_guide')}</div>`);
     if (!eclipseUncovered()){
         parent.append(`<div class="has-text-advanced" style="margin:.5rem 0">${loc('ex3_eclipse_buried')}</div>`);
         return;
@@ -908,6 +940,7 @@ export function drawEclipseTab(){
             <input class="input is-small" type="number" min="1" style="width:5rem" v-model.number="st.buy">
             <button class="button is-small" @click="buy()">{{ buyLabel() }}</button>
             <button class="button is-small" v-if="!st.active" :disabled="st.golems < 1" @click="go()">${loc('ex3_eclipse_go')}</button>
+            <label class="checkbox"><input type="checkbox" v-model="st.autoGo"> ${loc('ex4_auto_go')}</label>
         </div>
         <div class="has-text-advanced">${loc('ex3_golem_info')}</div>
         <div class="has-text-advanced">{{ info() }}</div>
@@ -930,6 +963,25 @@ export function drawEclipseTab(){
                 <div class="has-text-warning">{{ u.name }} <span class="has-text-advanced">{{ u.lvl }}</span></div>
                 <div>{{ u.desc }}</div>
                 <button class="button is-small" :disabled="!u.can" @click="up(u.k)">{{ u.cost }}</button>
+            </div>
+        </div>
+        <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex4_ecl_res_head')}</h3>
+        <div class="has-text-advanced">${loc('ex4_ecl_res_desc')}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
+            <div v-for="u in reslist()" :key="u.k" :class="['ex-card', u.done ? 'ex-maxed' : (u.can ? 'ex-can' : 'ex-cant')]" style="border:1px solid rgba(200,170,90,.5);border-radius:6px;padding:.3rem .5rem">
+                <div class="has-text-warning">{{ u.name }}</div>
+                <div>{{ u.desc }}</div>
+                <div v-if="u.need" class="ex-need">{{ u.need }}</div>
+                <button class="button is-small" :disabled="!u.can" @click="res(u.k)">{{ u.cost }}</button>
+            </div>
+        </div>
+        <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex4_ecl_perm_head')}</h3>
+        <div class="has-text-advanced">${loc('ex4_ecl_perm_desc')}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
+            <div v-for="u in perms()" :key="u.k" :class="['ex-card', u.can ? 'ex-can' : 'ex-cant']" style="border:1px solid rgba(200,170,90,.5);border-radius:6px;padding:.3rem .5rem">
+                <div class="has-text-warning">{{ u.name }} <span class="has-text-advanced">{{ u.lvl }}</span></div>
+                <div>{{ u.desc }}</div>
+                <button class="button is-small" :disabled="!u.can" @click="perm(u.k)">{{ u.cost }}</button>
             </div>
         </div>
         <div id="${id}pyr"></div>
@@ -958,6 +1010,27 @@ export function drawEclipseTab(){
                 });
             },
             up(k){ eclipseUpBuy(k); this.t.n++; },
+            perm(k){ eclipsePermBuy(k); this.t.n++; },
+            res(k){ eclipseResBuy(k); this.t.n++; },
+            reslist(){
+                this.t.n;
+                return Object.keys(eclipseRes).map(function(k){
+                    let r = eclipseRes[k], done = eclipseResDone(k);
+                    let missing = r.req.filter(x => !eclipseResDone(x)).map(x => loc(`ex4_${x}`));
+                    let n = 0; Object.keys(st.bld || {}).forEach(b => n += st.bld[b]);
+                    let need = done ? '' : (missing.length ? loc('ex4_ecl_res_need',[missing.join(', ')]) : (r.bld && n < r.bld ? loc('ex4_ecl_res_bld',[r.bld]) : ''));
+                    return { k: k, name: loc(`ex4_${k}`), desc: loc(`ex4_${k}_desc`), done: done, can: eclipseResCan(k), need: need,
+                        cost: done ? loc('ex3_maxed') : loc('ex3_buy',[`${r.cost} ${loc('ex3_cur_stones')}`]) };
+                });
+            },
+            perms(){
+                this.t.n;
+                return Object.keys(eclipsePerm).map(function(k){
+                    let it = eclipsePerm[k], lvl = permLvl(k);
+                    return { k: k, name: loc(`ex3_${k}`), lvl: loc('ex3_lvl',[lvl]), desc: loc(`ex3_kind_${it.kind}`,[it.val]), can: st.stones >= eclipsePermCost(k),
+                        cost: loc('ex3_buy',[`${eclipsePermCost(k)} ${loc('ex3_cur_stones')}`]) };
+                });
+            },
             bld(k){ eclipseBldBuy(k); this.t.n++; },
             blds(){
                 this.t.n;
@@ -972,7 +1045,6 @@ export function drawEclipseTab(){
     });
     arenaMount('eclipse', $(`#${id} .ex-arena-wrap`)[0], { theme: 'eclipse', idle: loc('ex3_eclipse_idle') });
     every(id, tick);
-    exShopPanel('eclipse', parent);
     drawPyramid($(`#${id}pyr`));
 }
 
@@ -1002,9 +1074,10 @@ function drawPyramid(el){
                 <div v-if="!fighting()" style="display:flex;flex-direction:column;gap:.3rem;margin-top:.3rem">
                     <div class="has-text-advanced">${loc('ex3_pyr_click')}</div>
                     <button v-for="c in exits()" :key="c.id" class="button is-small" @click="go(c.id)">{{ c.label }}</button>
-                    <button v-if="pharaoh()" class="button is-warning" style="margin-top:.4rem" @click="deeper()">{{ deeperLabel() }}</button>
-                    <button v-if="pharaoh()" class="button is-danger" style="margin-top:.4rem" :disabled="!canCurse()" @click="curse()">${loc('ex3_pharaoh_reset')}</button>
-                    <div v-if="pharaoh()" class="has-text-advanced" v-html="proj()"></div>
+                    <button v-if="beaten()" class="button is-warning" style="margin-top:.4rem" @click="deeper()">{{ deeperLabel() }}</button>
+                    <button v-if="resetOk()" class="button is-danger" style="margin-top:.4rem" @click="curse()">${loc('ex3_pharaoh_reset')}</button>
+                    <div v-if="pharaoh() && !resetOk()" class="has-text-advanced">${loc('ex4_pharaoh_need')}</div>
+                    <div v-if="resetOk()" class="has-text-advanced" v-html="proj()"></div>
                 </div>
                 <div v-else>
                     <button class="button is-small" @click="retreat()">${loc('ex3_retreat')}</button>
@@ -1014,6 +1087,7 @@ function drawPyramid(el){
         <div class="ex-arena-wrap" v-pre style="margin-top:.4rem"></div>
     </div>`);
     let tick = { n: 0 };
+    pyrBump = function(){ tick.n++; };
     let roomName = function(n){
         if (n.kind === 'entrance'){ return loc('ex3_pyr_entrance'); }
         if (n.kind === 'center'){ return loc(n.cleared ? 'ex3_pyr_center_done' : 'ex3_pyr_center'); }
@@ -1036,15 +1110,16 @@ function drawPyramid(el){
                     return { id: k, label: loc('ex3_pyr_dir',[loc(`ex3_pyr_dir_${dir}`), c.cleared ? roomName(c) : loc('ex3_pyr_unexplored_d',[c.depth])]) };
                 });
             },
-            goal(){ this.t.n; let q = pyramidState(); return q.pharaoh ? loc('ex3_pyr_goal_done',[q.level || 1]) : loc('ex3_pyr_goal2',[q.level || 1, q.nodes.filter(n => n.cleared).length, q.nodes.length]); },
+            goal(){ this.t.n; let q = pyramidState(); return q.pharaoh && q.nodes.some(n => n.kind === 'center' && n.cleared) ? loc('ex3_pyr_goal_done',[q.level || 1]) : loc('ex3_pyr_goal2',[q.level || 1, q.nodes.filter(n => n.cleared).length, q.nodes.length]); },
             deeper(){ pyramidDeeper(); this.t.n++; },
+            resetOk(){ this.t.n; let q = pyramidState(); return !!(q.pharaoh && (q.level || 1) >= 2 && eclipseResDone('er_sun')); },
+            beaten(){ this.t.n; let q = pyramidState(); return q.nodes.some(n => n.kind === 'center' && n.cleared); },
             deeperLabel(){ this.t.n; return loc('ex3_pyr_deeper',[(pyramidState().level || 1) + 1]); },
             go(k){ pyramidMove(k); this.t.n++; },
             retreat(){ pyramidRetreat(); this.t.n++; },
             pharaoh(){ this.t.n; return pyramidState().pharaoh ? true : false; },
-            canCurse(){ this.t.n; return canPharaohReset(); },
             proj(){ return exHooks.projection ? exHooks.projection('pharaoh') : ''; },
-            curse(){ if (canPharaohReset()){ towerHooks.pharaohReset(); } },
+            curse(){ if (pyramidState().pharaoh && (pyramidState().level || 1) >= 2 && eclipseResDone('er_sun')){ towerHooks.pharaohReset(); } },
             map(){ this.t.n; return mazeSvg(pyramidState()); }
         }
     });
@@ -1078,7 +1153,7 @@ function mazeSvg(p){
     });
     let me = p.nodes[p.at];
     out += `<rect x="${cx(me) + 1}" y="${cy(me) + 1}" width="${cs - 2}" height="${cs - 2}" fill="none" stroke="#fff" stroke-width="2" rx="2"/>`;
-    return `<svg class="ex-art" viewBox="0 0 ${w} ${w}" width="${w}" height="${w}" role="img" aria-label="${loc('ex3_pyramid')}" style="background:#120c02;border-radius:6px">${out}</svg>`;
+    return `<svg class="ex-maze" viewBox="0 0 ${w} ${w}" width="${w}" height="${w}" role="img" aria-label="${loc('ex3_pyramid')}" style="background:#120c02;border-radius:6px">${out}</svg>`;
 }
 
 function eclipseBanner(){
@@ -1166,7 +1241,6 @@ export function spireTick(){
             spawnBoss(a, { kind: 'demon', look: spireLook[boss] || 'demon', color: spireColor[boss] || undefined, label: name, ai: 'melee', range: 5, rate: 0.6, speed: 6, hp: 1e12, power: 1, special: ['dash','slam'], immortal: true, r: 8 });
         }
     }
-    a.bossBar = true;
     // the guardian's health shows the floor's progress (or the Demon Lord fight's progress)
     let left = Math.max(0, 1 - ((lord ? wg.progress : sp.progress) || 0) / 100);
     let foes = a.units.filter(u => u.side === 'enemy');
@@ -1192,8 +1266,16 @@ export function spireMap(){
 }
 
 // ------------------------------------------------------------------ per game tick (from main.js long loop)
+let lastTowerDaily = 0;
 export function exTowerDaily(){
-    if (!global.stats.achieve.pharaoh_slayer && (ex3().pharaoh > 0 || (global.portal.ex_eclipse && global.portal.ex_eclipse.pyr && global.portal.ex_eclipse.pyr.pharaoh))){ towerHooks.unlockAchieve('pharaoh_slayer'); }
+    exOblivionDaily();
+    if (global.portal && global.portal['ex_eclipse'] && global.portal.ex_eclipse.autoGo){
+        let q = global.portal.ex_eclipse;
+        if (!q.active && q.golems > 0 && eclipseUncovered()){ eclipseStart(); }
+    }
+    let nowT = Date.now();
+    if (nowT - lastTowerDaily < 400){ return; }
+    lastTowerDaily = nowT;
     if (global.portal && global.portal['ex_eclipse'] && global.portal.ex_eclipse.pyr){ pyramidState(); }
     if (global.portal && global.portal['spire'] && document.getElementById('exSpireMap')){ spireTick(); }
     if (global.settings && eclipseVisible() && !global.settings['showEclipse']){ global.settings['showEclipse'] = true; }
