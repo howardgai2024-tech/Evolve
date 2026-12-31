@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.2.1`,
+        date: `12/31/2026`,
+        changes: [
+            `Changes: the Trial of the Gods quests ask for much less max Knowledge from set 4 on, so it matches the citizens and buildings in the same set. For example, the set with 220 citizens and 3 factories now needs 75,000 instead of 400,000, and the last set needs 250,000 instead of 30,000,000.`
+        ]
+    },
+    {
         version: `3.2.0`,
         date: `12/31/2026`,
         changes: [

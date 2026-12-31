@@ -25,18 +25,20 @@ function city(k){ return global.city[k] && global.city[k].count ? global.city[k]
 function space(k){ return global.space[k] && global.space[k].count ? global.space[k].count : 0; }
 
 // [label key, label args, current value getter, target]
+// Max Knowledge follows the research costs of the same stage as the set's building and citizens:
+// apartments 15,750, factories 25,200, fission 77,400, Moon 135,000, red planet 168,000, gas giant 190,000, swarm 210,000.
 function q(key, target, get){ return { key: key, target: target, get: get }; }
 export const godQuests = [
     [ q('pop', 15, pop),  q('know', 800, know),        q('library', 3, function(){ return city('library'); }) ],
     [ q('pop', 40, pop),  q('know', 3000, know),       q('library', 10, function(){ return city('library'); }) ],
     [ q('pop', 75, pop),  q('know', 10000, know),      q('bank', 3, function(){ return city('bank'); }) ],
-    [ q('pop', 120, pop), q('know', 40000, know),      q('temple', 5, function(){ return city('temple'); }) ],
-    [ q('pop', 180, pop), q('know', 150000, know),     q('university', 5, function(){ return city('university'); }) ],
-    [ q('pop', 220, pop), q('know', 400000, know),     q('factory', 3, function(){ return city('factory'); }) ],
-    [ q('pop', 260, pop), q('know', 1000000, know),    q('moon_base', 1, function(){ return space('moon_base'); }) ],
-    [ q('pop', 300, pop), q('know', 3000000, know),    q('living_quarters', 5, function(){ return space('living_quarters'); }) ],
-    [ q('pop', 350, pop), q('know', 10000000, know),   q('gas_mining', 3, function(){ return space('gas_mining'); }) ],
-    [ q('pop', 400, pop), q('know', 30000000, know),   q('swarm_satellite', 20, function(){ return space('swarm_satellite'); }) ]
+    [ q('pop', 120, pop), q('know', 20000, know),      q('temple', 5, function(){ return city('temple'); }) ],
+    [ q('pop', 180, pop), q('know', 45000, know),    q('university', 5, function(){ return city('university'); }) ],
+    [ q('pop', 220, pop), q('know', 75000, know),    q('factory', 3, function(){ return city('factory'); }) ],
+    [ q('pop', 260, pop), q('know', 150000, know),    q('moon_base', 1, function(){ return space('moon_base'); }) ],
+    [ q('pop', 300, pop), q('know', 185000, know),    q('living_quarters', 5, function(){ return space('living_quarters'); }) ],
+    [ q('pop', 350, pop), q('know', 220000, know),    q('gas_mining', 3, function(){ return space('gas_mining'); }) ],
+    [ q('pop', 400, pop), q('know', 250000, know),    q('swarm_satellite', 20, function(){ return space('swarm_satellite'); }) ]
 ];
 
 
