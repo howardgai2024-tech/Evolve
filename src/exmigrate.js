@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 4;
+export const EX_SAVE_VERSION = 7;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -34,6 +34,21 @@ const steps = [
     }},
     { v: 4, note: 'Skilled Runs tier setting', run(){
         if (global.settings && !(global.settings['exSkillTier'] >= 1)){ global.settings['exSkillTier'] = 1; }
+    }},
+    { v: 5, note: 'Oblivion grew: runs already inside it keep everything and can use its reset right away', run(){
+        if (!global.tech || !(global.tech['oblivion'] >= 1) || !global.race || !global.settings || !global.settings.eden){ return; }
+        global.race['ex_obl_old'] = 1;
+        global.settings.eden['heart'] = true;
+        if (global.tech.oblivion >= 2){ global.settings.eden['wastes'] = true; }
+        // whoever had already reached the Heart keeps the whole road open
+        if (global.tech.oblivion >= 3){ global.tech['obl_path'] = 5; ['sea','glass','city','stair'].forEach(r => { global.settings.eden[r] = true; }); }
+    }},
+    { v: 7, note: 'Garden and Oblivion buildings that now use power get an on/off switch, turned on', run(){
+        ['seraph_choir','blossom_archive','entropy_siphon'].forEach(function(k){
+            let b = global.eden && global.eden[k];
+            // older saves carry an unused on: 0
+            if (b && b.count > 0 && !b.on){ b.on = b.count; }
+        });
     }}
 ];
 

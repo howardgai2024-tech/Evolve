@@ -12,32 +12,36 @@ import { armyRating, armorCalc, garrisonSize, mercCost, soldierDeath } from './c
 import { govActive } from './governor.js';
 import { races, traits, traitCostMod, racialTrait } from './races.js';
 import { addSmelter } from './industry.js'
-import { exBuildingEffect, exBanner } from './expansion2.js';
+import { exBuildingEffect, exBanner, towerHooks } from './expansion2.js';
 import { extinction, extinctionGains, exResetGains, transcendReset } from './resets.js';
 import { exModePanel } from './exbattle.js';
-import { abyssPanel } from './extower.js';
+import { abyssPanel, abyssState } from './extower.js';
+import { obBuildings, obEffect, obAccident } from './exobuild.js';
 import { exHooks } from './expansion2.js';
 
 // Expansion: a simple building that gives a passive bonus (see exBuildings in expansion2.js)
-function exB(key, reqs, costs, mult){
+function redraw(sec){ setTimeout(function(){ if (sec === 'portal'){ towerHooks.render(); } else { renderEdenic(); } }, 0); }
+function exB(key, reqs, costs, mult, sec){
+    sec = sec || 'eden';
     return {
-        id: `eden-${key}`,
+        ex_data: true,
+        id: `${sec}-${key}`,
         title(){ return loc(`ex_${key}_title`); },
         desc(){ return `<div>${loc(`ex_${key}_title`)}</div><div class="has-text-special">${loc(`ex_${key}_desc`)}</div>`; },
         reqs: reqs,
         cost: Object.fromEntries(Object.keys(costs).map(function(res){
-            return [res, function(offset){ return spaceCostMultiplier(key, offset, costs[res], mult || 1.25, 'eden'); }];
+            return [res, function(offset){ return spaceCostMultiplier(key, offset, costs[res], mult || 1.25, sec); }];
         })),
         effect(wiki){ return exBuildingEffect(key, wiki); },
         action(args){
             if (payCosts($(this)[0])){
                 incrementStruct($(this)[0]);
-                let n = global.eden[key] ? global.eden[key].count : 0;
+                let n = global[sec][key] ? global[sec][key].count : 0;
                 if ([1, 5, 10, 20].includes(n) && loc(`ex4_story_${key}_${n}`) !== `ex4_story_${key}_${n}`){
                     messageQueue(loc(`ex4_story_${key}_${n}`),'info',false,['progress']);
                 }
                 // missions that need this building appear right away (no page refresh)
-                setTimeout(function(){ renderEdenic(); }, 0);
+                redraw(sec);
                 return true;
             }
             return false;
@@ -45,7 +49,7 @@ function exB(key, reqs, costs, mult){
         struct(){
             return {
                 d: { count: 0 },
-                p: [key,'eden']
+                p: [key,sec]
             };
         },
         flair(){ return loc(`ex_${key}_flair`); }
@@ -74,6 +78,91 @@ function exMission(key, reqs, grant, costs, show, cond){
             return false;
         }
     };
+}
+// Expansion 3.1: a building that makes, stores, powers or houses something (see exobuild.js)
+export function exO(key){
+    let b = obBuildings[key], sec = b.s || 'eden';
+    let base = exB(key, b.reqs, b.cost, b.mult, sec);
+    base.effect = function(wiki){ return obEffect(key, wiki); };
+    if (b.path){ base.condition = function(){ return global.race[b.path] ? true : false; }; }
+    if (b.use){
+        let buy = base.action;
+        base.desc = function(){ return `<div>${loc(`ex_${key}_title`)}</div><div class="has-text-special">${loc('requires_power')}</div>`; };
+        base.powered = function(){ return powerCostMod(b.use); };
+        base.action = function(args){
+            if (buy.call(this, args)){ powerOnNewStruct($(this)[0]); return true; }
+            return false;
+        };
+        base.struct = function(){ return { d: { count: 0, on: 0 }, p: [key, sec] }; };
+    }
+    return base;
+}
+// Expansion 3.1: a big project built in segments. done() runs when the last one is finished.
+// Projects listed in exobuild.js stay on the page once finished if they keep giving something.
+export function exSeg(key, reqs, size, costs, done, opts){
+    opts = opts || {};
+    let ob = obBuildings[key], sec = ob && ob.s || 'eden';
+    let works = ob && (ob.power || ob.house || ob.store || ob.troops);
+    let have = function(){ return global[sec][key] ? global[sec][key].count : 0; };
+    return {
+        ex_data: true,
+        id: `${sec}-${key}`,
+        title(){ return loc(`ex_${key}_title`); },
+        desc(){ return `<div>${loc(`ex_${key}_title`)}</div>${have() < size ? `<div class="has-text-special">${loc('requires_segments',[size])}</div>` : ''}${opts.need && !(opts.ready && opts.ready()) ? `<div class="has-text-caution">${opts.need()}</div>` : ''}`; },
+        reqs: reqs,
+        condition(){ return (!opts.cond || opts.cond()) && (opts.keep || works || have() < size); },
+        queue_size: 5,
+        queue_complete(){ return Math.max(0, size - have()); },
+        cost: Object.fromEntries(Object.keys(costs).map(function(res){
+            return [res, function(offset){ return (offset || 0) + have() < size ? costs[res] : 0; }];
+        })),
+        effect(wiki){
+            let count = (wiki?.count ?? 0) + have();
+            let gives = works ? obEffect(key, wiki) : '';
+            if (count >= size){ return `<div>${loc(`ex_${key}_done`)}</div>${gives}`; }
+            let need = opts.need && !(opts.ready && opts.ready()) ? `<div class="has-text-danger">${opts.need()}</div>` : '';
+            return `<div>${loc(`ex_${key}_effect`)}</div>${gives ? `<div class="has-text-advanced">${loc('ex5_when_done')}</div>${gives}` : ''}<div class="has-text-special">${loc('space_dwarf_collider_effect2',[size - count])}</div>${need}`;
+        },
+        action(args){
+            if (opts.ready && !opts.ready()){ return false; }
+            if (have() < size && payCosts($(this)[0])){
+                incrementStruct($(this)[0]);
+                let n = have();
+                [0.25, 0.5, 0.75].forEach(function(p, i){
+                    let id = `ex_${key}_story${i + 1}`;
+                    if (n === Math.round(size * p) && loc(id) !== id){ messageQueue(loc(id),'info',false,['progress']); }
+                });
+                if (n >= size){
+                    messageQueue(loc(`ex_${key}_result`),'special',false,['progress']);
+                    if (done){ done(); }
+                    redraw(sec);
+                }
+                return true;
+            }
+            return false;
+        },
+        struct(){ return { d: { count: 0 }, p: [key,sec] }; },
+        flair(){ return loc(`ex_${key}_flair`); }
+    };
+}
+// a project from exobuild.js; grant: [tech, level], show: region it opens
+export function exProject(key, grant, show){
+    let b = obBuildings[key];
+    return exSeg(key, b.reqs, b.seg, b.cost, function(){
+        if (grant){ global.tech[grant[0]] = Math.max(global.tech[grant[0]] || 0, grant[1]); }
+        if (show){ global.settings[b.s || 'eden'][show] = true; }
+    });
+}
+// the Homeward Engine needs materials from all three realms
+function threeRealms(){
+    return { ready(){ return global.tech['hell_march'] >= 3 && global.tech['heaven'] >= 3; }, need(){ return loc('ex5_need_realms'); } };
+}
+function abyssFloor(){ let s = abyssState(); return Math.max(s ? s.floor : 0, 0); }
+function abyssGate(n){
+    return { ready(){ return abyssFloor() >= n; }, need(){ return loc('ex5_need_floor',[n, abyssFloor()]); } };
+}
+function openRoad(step, region){
+    return function(){ global.tech['obl_path'] = Math.max(global.tech['obl_path'] || 0, step); if (region){ global.settings.eden[region] = true; } };
 }
 function exHas(key, n){
     return global.eden[key] && global.eden[key].count >= n ? true : false;
@@ -2271,6 +2360,8 @@ const edenicModules = {
                         global.stats.warlord.g = true;
                         checkWarlordAchieve();
                     }
+                    // the superuser claim is made right on this click, before the reset
+                    if (exHooks.superClaim){ exHooks.superClaim('apotheosis'); }
                     ascendLab(true);
                     return true;
                 }
@@ -2415,18 +2506,19 @@ const edenicModules = {
             desc(){ return loc('ex_gardens_desc'); },
             prop(){ return exBanner('gardens'); }
         },
-        seraph_choir: exB('seraph_choir', { gardens: 1 }, { Money: 3000000000, Asphodel_Powder: 3000, Stanene: 20000000 }),
-        garden_plenty: exB('garden_plenty', { gardens: 1 }, { Money: 2500000000, Asphodel_Powder: 2000, Adamantite: 15000000 }),
-        halo_library: exB('halo_library', { gardens: 1 }, { Money: 4000000000, Bolognium: 6000000, Stanene: 25000000 }),
-        dew_orchard: exB('dew_orchard', { gardens: 1 }, { Money: 2800000000, Asphodel_Powder: 2500, Nano_Tube: 12000000 }, 1.22),
-        wind_chime: exB('wind_chime', { gardens: 1 }, { Money: 2200000000, Asphodel_Powder: 1800, Stanene: 15000000 }, 1.22),
-        blossom_archive: exB('blossom_archive', { gardens: 1 }, { Money: 6000000000, Bolognium: 9000000, Soul_Gem: 8 }, 1.28),
-        pilgrim_inn: Object.assign(exB('pilgrim_inn', { gardens: 1 }, { Money: 2600000000, Asphodel_Powder: 2200, Adamantite: 12000000 }, 1.22), { condition(){ return global.race['pilgrim_path'] ? true : false; } }),
-        hymn_stone: Object.assign(exB('hymn_stone', { gardens: 1 }, { Money: 3200000000, Asphodel_Powder: 2800, Bolognium: 7000000 }, 1.22), { condition(){ return global.race['pilgrim_path'] ? true : false; } }),
+        seraph_choir: exO('seraph_choir'),
+        garden_plenty: exO('garden_plenty'),
+        halo_library: exO('halo_library'),
+        dew_orchard: exO('dew_orchard'),
+        wind_chime: exO('wind_chime'),
+        blossom_archive: exO('blossom_archive'),
+        pilgrim_inn: exO('pilgrim_inn'),
+        hymn_stone: exO('hymn_stone'),
         radiant_hall: exB('radiant_hall', { gardens: 1 }, { Money: 1500000000, Asphodel_Powder: 1500, Soul_Gem: 2 }, 1.2),
-        cradle_souls: exB('cradle_souls', { gardens: 1 }, { Money: 3500000000, Asphodel_Powder: 4000, Soul_Gem: 5 }, 1.22),
-        sky_treasury: exB('sky_treasury', { gardens: 1 }, { Money: 5000000000, Bolognium: 8000000, Adamantite: 20000000 }),
+        cradle_souls: exO('cradle_souls'),
+        sky_treasury: exO('sky_treasury'),
         stairway: {
+            ex_data: true,
             id: 'eden-stairway',
             title(){ return loc('ex_stairway_title'); },
             desc(){ return `<div>${loc('ex_stairway_title')}</div><div class="has-text-special">${loc('requires_segments',[40])}</div>`; },
@@ -2491,6 +2583,33 @@ const edenicModules = {
             flair(){ return loc('ex_transcend_flair'); }
         }
     },
+    eden_terrace: {
+        info: { name(){ return loc('ex_terrace_name'); }, desc(){ return loc('ex_terrace_desc'); }, prop(){ return exBanner('gardens'); } },
+        ambrosia_grove: exO('ambrosia_grove'),
+        cloud_granary: exO('cloud_granary'),
+        terrace_villa: exO('terrace_villa'),
+        sun_mirror: exO('sun_mirror'),
+        honey_press: exO('honey_press'),
+        sun_aqueduct: exProject('sun_aqueduct', ['heaven',2], 'clouds')
+    },
+    eden_clouds: {
+        info: { name(){ return loc('ex_clouds_name'); }, desc(){ return loc('ex_clouds_desc'); }, prop(){ return exBanner('gardens'); } },
+        sunsteel_smithy: exO('sunsteel_smithy'),
+        wing_barracks: exO('wing_barracks'),
+        storm_loom: exO('storm_loom'),
+        sky_harbor: exO('sky_harbor'),
+        wind_vault: exO('wind_vault'),
+        rainbow_bridge: exProject('rainbow_bridge', ['heaven',3], 'origin')
+    },
+    eden_origin: {
+        info: { name(){ return loc('ex_origin_name'); }, desc(){ return loc('ex_origin_desc'); }, prop(){ return exBanner('gardens'); } },
+        halo_spring: exO('halo_spring'),
+        angel_quarter: exO('angel_quarter'),
+        tree_library: exO('tree_library'),
+        dawn_choir: exO('dawn_choir'),
+        first_mint: exO('first_mint'),
+        world_tree: exProject('world_tree', ['heaven',4])
+    },
     eden_conquest: {
         info: {
             name(){ return loc('ex_conquest_name'); },
@@ -2518,10 +2637,15 @@ const edenicModules = {
             desc(){ return loc('ex_threshold_desc'); },
             prop(){ return `${exBanner('oblivion')}${oblivionPanel()}`; }
         },
-        void_anchor: exB('void_anchor', { oblivion: 1 }, { Money: 5000000000, Neutronium: 5000000, Orichalcum: 6000000 }),
-        void_lantern: exB('void_lantern', { oblivion: 1 }, { Money: 6000000000, Neutronium: 6000000, Soul_Gem: 10 }, 1.24),
+        void_anchor: exO('void_anchor'),
+        void_lantern: exO('void_lantern'),
+        void_quarry: exO('void_quarry'),
+        gloom_kiln: exO('gloom_kiln'),
+        rift_vault: exO('rift_vault'),
+        lantern_camp: exO('lantern_camp'),
+        tether_station: exO('tether_station'),
         gaze_void: exMission('gaze_void', { oblivion: 1 }, ['oblivion',2],
-            { Money: 40000000000, Asphodel_Powder: 40000 },
+            { Money: 40000000000, Asphodel_Powder: 40000, Voidstone: 1500, Gloomglass: 600 },
             function(){ global.settings.eden['wastes'] = true; },
             function(){ return exHas('void_anchor', 10); })
     },
@@ -2530,15 +2654,54 @@ const edenicModules = {
             name(){ return loc('ex_wastes_name'); },
             desc(){ return loc('ex_wastes_desc'); }
         },
-        entropy_siphon: exB('entropy_siphon', { oblivion: 2 }, { Money: 8000000000, Orichalcum: 10000000, Stanene: 40000000 }),
-        memory_well: exB('memory_well', { oblivion: 2 }, { Money: 9000000000, Orichalcum: 9000000, Asphodel_Powder: 9000 }, 1.24),
-        hollow_forge: exB('hollow_forge', { oblivion: 2 }, { Money: 9500000000, Neutronium: 9000000, Adamantite: 40000000 }, 1.25),
-        null_garden: exB('null_garden', { oblivion: 2 }, { Money: 8500000000, Stanene: 30000000, Nano_Tube: 30000000 }, 1.24),
-        bone_cathedral: exB('bone_cathedral', { oblivion: 2 }, { Money: 7000000000, Neutronium: 8000000, Soul_Gem: 20 }, 1.22),
-        heart_expedition: exMission('heart_expedition', { oblivion: 2 }, ['oblivion',3],
-            { Money: 80000000000, Neutronium: 60000000, Orichalcum: 60000000 },
+        entropy_siphon: exO('entropy_siphon'),
+        memory_well: exO('memory_well'),
+        hollow_forge: exO('hollow_forge'),
+        null_garden: exO('null_garden'),
+        bone_cathedral: exO('bone_cathedral'),
+        ash_dredge: exO('ash_dredge'),
+        ash_watch: exO('ash_watch'),
+        cinder_bank: exO('cinder_bank'),
+        ash_road: exSeg('ash_road', { oblivion: 2 }, 25, { Money: 5000000000, Voidstone: 300, Gloomglass: 150 }, openRoad(1, 'sea'))
+    },
+    obl_sea: {
+        info: { name(){ return loc('ex_sea_name'); }, desc(){ return loc('ex_sea_desc'); }, prop(){ return exBanner('oblivion'); } },
+        dream_nets: exO('dream_nets'),
+        drift_harbor: exO('drift_harbor'),
+        tide_engine: exO('tide_engine'),
+        wreck_salvager: exO('wreck_salvager'),
+        drowned_vault: exProject('drowned_vault'),
+        last_ferry: exSeg('last_ferry', { obl_path: 1 }, 40, { Money: 6000000000, Voidstone: 500, Gloomglass: 300, Dreamsilk: 150 }, openRoad(2, 'glass'))
+    },
+    obl_glass: {
+        info: { name(){ return loc('ex_glass_name'); }, desc(){ return loc('ex_glass_desc'); }, prop(){ return exBanner('oblivion'); } },
+        prism_grove: exO('prism_grove'),
+        glass_library: exO('glass_library'),
+        mirror_barracks: exO('mirror_barracks'),
+        amber_cellar: exO('amber_cellar'),
+        moon_lantern: exProject('moon_lantern'),
+        mirror_gate: exSeg('mirror_gate', { obl_path: 2 }, 40, { Money: 8000000000, Voidstone: 700, Gloomglass: 700, Dreamsilk: 400 }, openRoad(3, 'city'), abyssGate(25))
+    },
+    obl_city: {
+        info: { name(){ return loc('ex_city_name'); }, desc(){ return loc('ex_city_desc'); }, prop(){ return exBanner('oblivion'); } },
+        bone_dig: exO('bone_dig'),
+        dream_hostel: exO('dream_hostel'),
+        lost_archive: exO('lost_archive'),
+        soul_well: exO('soul_well'),
+        starbone_titan: exProject('starbone_titan'),
+        waking_bell: exSeg('waking_bell', { obl_path: 3 }, 50, { Money: 10000000000, Voidstone: 800, Dreamsilk: 600, Starbone: 300 }, openRoad(4, 'stair'), abyssGate(75))
+    },
+    obl_stair: {
+        info: { name(){ return loc('ex_stair_name'); }, desc(){ return loc('ex_stair_desc'); }, prop(){ return exBanner('oblivion'); } },
+        still_spring: exO('still_spring'),
+        stair_lodge: exO('stair_lodge'),
+        hush_reactor: exO('hush_reactor'),
+        night_market: exO('night_market'),
+        quiet_stair: exSeg('quiet_stair', { obl_path: 4 }, 75, { Money: 12000000000, Gloomglass: 900, Starbone: 500, Stillwater: 200 }, openRoad(5), abyssGate(125)),
+        heart_expedition: exMission('heart_expedition', { oblivion: 2, obl_path: 5 }, ['oblivion',3],
+            { Money: 80000000000, Neutronium: 60000000, Orichalcum: 60000000, Brimstone: 2000, Ambrosia: 2000, Starbone: 2400, Stillwater: 1500 },
             function(){ global.settings.eden['heart'] = true; },
-            function(){ return exHas('entropy_siphon', 5) && exHas('bone_cathedral', 5); })
+            function(){ return true; })
     },
     obl_heart: {
         info: {
@@ -2546,66 +2709,30 @@ const edenicModules = {
             desc(){ return loc('ex_heart_desc'); },
             prop(){ return exBanner('extinction'); }
         },
-        echo_vault: exB('echo_vault', { oblivion: 3 }, { Money: 20000000000, Neutronium: 30000000, Soul_Gem: 40 }, 1.3),
-        doom_engine: {
-            id: 'eden-doom_engine',
-            title(){ return loc('ex_doom_engine_title'); },
-            desc(wiki){
-                return `<div>${loc('ex_doom_engine_title')}</div><div class="has-text-special">${loc('requires_segments',[50])}</div>`;
-            },
-            reqs: { oblivion: 3 },
-            queue_size: 5,
-            queue_complete(){ return 50 - (global.eden['doom_engine'] ? global.eden.doom_engine.count : 0); },
-            cost: {
-                Money(offset){ return ((offset || 0) + (global.eden['doom_engine'] ? global.eden.doom_engine.count : 0)) < 50 ? 10000000000 : 0; },
-                Neutronium(offset){ return ((offset || 0) + (global.eden['doom_engine'] ? global.eden.doom_engine.count : 0)) < 50 ? 20000000 : 0; },
-                Orichalcum(offset){ return ((offset || 0) + (global.eden['doom_engine'] ? global.eden.doom_engine.count : 0)) < 50 ? 20000000 : 0; },
-                Asphodel_Powder(offset){ return ((offset || 0) + (global.eden['doom_engine'] ? global.eden.doom_engine.count : 0)) < 50 ? 5000 : 0; }
-            },
-            effect(wiki){
-                let count = (wiki?.count ?? 0) + (global.eden['doom_engine'] ? global.eden.doom_engine.count : 0);
-                if (count >= 50){
-                    return `<div>${loc('ex_doom_engine_done')}</div>`;
-                }
-                return `<div>${loc('ex_doom_engine_effect')}</div><div class="has-text-special">${loc('space_dwarf_collider_effect2',[50 - count])}</div>`;
-            },
-            action(args){
-                let count = global.eden['doom_engine'] ? global.eden.doom_engine.count : 0;
-                if (count < 50 && payCosts($(this)[0])){
-                    incrementStruct($(this)[0]);
-                    if (global.eden.doom_engine.count >= 50){
-                        global.tech['oblivion'] = 4;
-                        messageQueue(loc('ex_doom_engine_result'),'danger',false,['progress']);
-                        renderEdenic();
-                    }
-                    return true;
-                }
-                return false;
-            },
-            struct(){
-                return {
-                    d: { count: 0 },
-                    p: ['doom_engine','eden']
-                };
-            },
-            flair(){ return loc('ex_doom_engine_flair'); }
-        },
+        echo_vault: exO('echo_vault'),
+        heart_tap: exO('heart_tap'),
+        last_harbor: exO('last_harbor'),
+        // the Homeward Engine (still called doom_engine in saves): meant to bring everyone the void took back home
+        doom_engine: exSeg('doom_engine', { oblivion: 3 }, 100, { Money: 10000000000, Neutronium: 20000000, Orichalcum: 20000000, Voidstone: 1500, Gloomglass: 1000, Dreamsilk: 800, Starbone: 500, Stillwater: 300, Hellsteel: 600, Ichor: 300, Sunsteel: 600, Halolight: 300 },
+            function(){ global.tech['oblivion'] = 4; }, Object.assign({ keep: true, cond(){ return global.tech['oblivion'] < 4; } }, threeRealms())),
         extinction: {
             id: 'eden-extinction',
-            title(){ return loc('ex_extinction_title'); },
-            desc(){ return `<div>${loc('ex_extinction_title')}</div><div class="has-text-danger">${loc('ex_extinction_warn')}</div>`; },
-            reqs: { oblivion: 4 },
+            title(){ return loc('ex_engine_on_title'); },
+            desc(){ return `<div>${loc('ex_engine_on_title')}</div><div class="has-text-danger">${loc('ex_extinction_warn')}</div>`; },
+            reqs: { oblivion: 1 },
+            // runs that were already in Oblivion before it grew (race.ex_obl_old) can end right away
+            condition(){ return global.tech['oblivion'] >= 4 || !!global.race['ex_obl_old']; },
             queue_complete(){ return 0; },
             no_multi: true,
             cost: {},
             effect(wiki){
                 if (wiki){ return loc('ex_extinction_effect'); }
-                return `<div>${loc('ex_extinction_effect')}</div>${extinctionProjection()}`;
+                return `<div>${loc('ex_engine_on_effect')}</div>${extinctionProjection()}`;
             },
             action(args){
-                if (global.tech['oblivion'] >= 4 && payCosts($(this)[0])){
-                    extinction();
-                    return true;
+                if (global.tech['oblivion'] >= 4 || global.race['ex_obl_old']){
+                    if (exHooks.superClaim){ exHooks.superClaim('final_silence'); }
+                    obAccident(function(){ extinction(); });
                 }
                 return false;
             },

@@ -692,7 +692,7 @@ export function drawEventTab(){
             <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex3_quests')}</h3>
             <div class="has-text-advanced">${sl('ex3_quests_desc')}</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;margin:.4rem 0">
-                <div v-for="q in quests()" :key="q.type" style="border:1px solid rgba(128,128,128,.4);border-radius:6px;padding:.4rem">
+                <div v-for="q in quests()" :key="q.type" style="border:.0625rem solid rgba(128,128,128,.5);padding:.4rem">
                     <div :class="q.done ? 'has-text-success' : 'has-text-warning'">{{ q.name }}</div>
                     <div class="ex-ach-bar"><span :style="{ width: q.pct + '%' }"></span></div>
                     <div class="has-text-advanced">{{ q.prog }} · ${loc('ex3_quest_reward')} {{ q.reward }}</div>
@@ -720,7 +720,7 @@ export function drawEventTab(){
             <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex_xmas_limited')}</h3>
             <div class="has-text-advanced">${sl('ex_xmas_limited_desc')}</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;margin:.4rem 0">
-                <div v-for="p in prizes(true)" :key="p.key" :class="['ex-card', p.maxed ? 'ex-maxed' : (p.can ? 'ex-can' : 'ex-cant')]" style="display:flex;gap:.5rem;align-items:center;border:1px solid rgba(128,128,128,.4);border-radius:6px;padding:.4rem">
+                <div v-for="p in prizes(true)" :key="p.key" :class="['ex-card', p.maxed ? 'ex-maxed' : (p.can ? 'ex-can' : 'ex-cant')]" style="display:flex;gap:.5rem;align-items:center;border:.0625rem solid rgba(128,128,128,.5);padding:.4rem">
                     <span v-html="p.icon"></span>
                     <div style="flex:1"><div class="has-text-warning">{{ p.name }}</div><div>{{ p.desc }}</div>
                         <button class="button is-small" style="margin-top:.2rem" :disabled="!p.can" @click="buy(p.key)">{{ p.label }}</button></div>
@@ -728,7 +728,7 @@ export function drawEventTab(){
             </div>
             <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex_xmas_permanent')}</h3>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;margin:.4rem 0">
-                <div v-for="p in prizes(false)" :key="p.key" :class="['ex-card', p.maxed ? 'ex-maxed' : (p.can ? 'ex-can' : 'ex-cant')]" style="display:flex;gap:.5rem;align-items:center;border:1px solid rgba(128,128,128,.4);border-radius:6px;padding:.4rem">
+                <div v-for="p in prizes(false)" :key="p.key" :class="['ex-card', p.maxed ? 'ex-maxed' : (p.can ? 'ex-can' : 'ex-cant')]" style="display:flex;gap:.5rem;align-items:center;border:.0625rem solid rgba(128,128,128,.5);padding:.4rem">
                     <span v-html="p.icon"></span>
                     <div style="flex:1"><div class="has-text-warning">{{ p.name }}</div><div>{{ p.desc }}</div>
                         <button class="button is-small" style="margin-top:.2rem" :disabled="!p.can" @click="buy(p.key)">{{ p.label }}</button></div>

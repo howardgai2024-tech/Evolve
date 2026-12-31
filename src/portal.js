@@ -18,6 +18,8 @@ import { defineIndustry, addSmelter } from './industry.js';
 import { arpa } from './arpa.js';
 import { jobName } from './jobs.js';
 import { perkRank } from './functions.js';
+import { exO, exProject } from './edenic.js';
+import { obBuildings } from './exobuild.js';
 import { exBuildingEffect, exBanner } from './expansion2.js';
 import { exProjection } from './edenic.js';
 import { abyssalReset } from './resets.js';
@@ -28,38 +30,6 @@ battleHooks.unlockAchieve = function(a){ unlockAchieve(a); };
 battleHooks.renderFortress = function(){ renderFortress(); };
 towerHooks.unlockAchieve = function(a){ unlockAchieve(a); };
 towerHooks.render = function(){ renderFortress(); };
-
-// Expansion: a simple Hell building that gives a passive bonus (see exBuildings in expansion2.js)
-function exP(key, reqs, costs){
-    return {
-        id: `portal-${key}`,
-        title(){ return loc(`ex_${key}_title`); },
-        desc(){ return `<div>${loc(`ex_${key}_title`)}</div><div class="has-text-special">${loc(`ex_${key}_desc`)}</div>`; },
-        reqs: reqs,
-        cost: Object.fromEntries(Object.keys(costs).map(function(res){
-            return [res, function(offset){ return spaceCostMultiplier(key, offset, costs[res], 1.25, 'portal'); }];
-        })),
-        effect(wiki){ return exBuildingEffect(key, wiki); },
-        action(args){
-            if (payCosts($(this)[0])){
-                incrementStruct($(this)[0]);
-                let n = global.portal[key] ? global.portal[key].count : 0;
-                if ([1, 5, 10].includes(n) && loc(`ex4_story_${key}_${n}`) !== `ex4_story_${key}_${n}`){
-                    messageQueue(loc(`ex4_story_${key}_${n}`),'info',false,['progress']);
-                }
-                return true;
-            }
-            return false;
-        },
-        struct(){
-            return {
-                d: { count: 0 },
-                p: [key,'portal']
-            };
-        },
-        flair(){ return loc(`ex_${key}_flair`); }
-    };
-}
 
 const fortressModules = {
     prtl_fortress: {
@@ -3672,9 +3642,10 @@ const fortressModules = {
             desc(){ return loc('ex_abyss_desc'); },
             prop(){ return exBanner('abyss'); }
         },
-        abyss_forge: Object.assign(exP('abyss_forge', { abyss: 1 }, { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
-        maw_cistern: Object.assign(exP('maw_cistern', { abyss: 1 }, { Money: 1800000000, Infernite: 120000, Stanene: 6000000 }), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
+        abyss_forge: Object.assign(exO('abyss_forge'), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
+        maw_cistern: Object.assign(exO('maw_cistern'), { condition(){ return global.race['abyssal_path'] ? true : false; } }),
         abyssal_throne: {
+            ex_data: true,
             id: 'portal-abyssal_throne',
             title(){ return loc('ex_abyssal_throne_title'); },
             desc(){ return `<div>${loc('ex_abyssal_throne_title')}</div><div class="has-text-special">${loc('requires_segments',[40])}</div>`; },
@@ -3738,6 +3709,33 @@ const fortressModules = {
             },
             flair(){ return loc('ex_claim_abyss_flair'); }
         }
+    },
+    prtl_march: {
+        info: { name(){ return loc('ex_march_name'); }, desc(){ return loc('ex_march_desc'); }, prop(){ return exBanner('abyss'); } },
+        brim_quarry: exO('brim_quarry'),
+        ember_barracks: exO('ember_barracks'),
+        sulfur_vault: exO('sulfur_vault'),
+        ember_lodge: exO('ember_lodge'),
+        magma_tap: exO('magma_tap'),
+        obsidian_road: exProject('obsidian_road', ['hell_march',2], 'canyon')
+    },
+    prtl_canyon: {
+        info: { name(){ return loc('ex_canyon_name'); }, desc(){ return loc('ex_canyon_desc'); }, prop(){ return exBanner('abyss'); } },
+        hellsteel_foundry: exO('hellsteel_foundry'),
+        cliff_fort: exO('cliff_fort'),
+        echo_drill: exO('echo_drill'),
+        scream_mill: exO('scream_mill'),
+        chain_exchange: exO('chain_exchange'),
+        soul_bridge: exProject('soul_bridge', ['hell_march',3], 'pande')
+    },
+    prtl_pande: {
+        info: { name(){ return loc('ex_pande_name'); }, desc(){ return loc('ex_pande_desc'); }, prop(){ return exBanner('abyss'); } },
+        ichor_well: exO('ichor_well'),
+        sinner_row: exO('sinner_row'),
+        infernal_academy: exO('infernal_academy'),
+        demon_market: exO('demon_market'),
+        hell_reliquary: exO('hell_reliquary'),
+        black_forge: exProject('black_forge', ['hell_march',4])
     },
     prtl_tower: {
         info: {

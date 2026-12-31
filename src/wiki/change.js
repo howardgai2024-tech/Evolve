@@ -3,6 +3,23 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.1.0`,
+        date: `12/30/2026`,
+        changes: [
+            `New: three more parts of Hell (Ember Marches, Screaming Canyon, Pandemonium) and three more of the Edenic Realm (Sunlit Terraces, Cloud Sea, First Garden), with 30 buildings, 6 techs and 6 materials: Brimstone, Hellsteel, Ichor, Ambrosia, Sunsteel and Halolight. The makers run on power, and foundries use up materials.`,
+            `New: Oblivion is much longer. Four new regions (Hollow Sea, Glass Forest, Sleeping City, Quiet Stair), 26 new buildings, 5 materials that only exist there (Voidstone, Gloomglass, Dreamsilk, Starbone, Stillwater) and 6 new techs. The run now ends with the Homeward Engine, which also needs materials from the new parts of Hell and Eden. Runs already in Oblivion keep everything and can use its reset right away.`,
+            `New: big projects built in segments at the end of every region, plus the Black Forge, World Tree, Drowned Vault, Moon Lantern and Starbone Titan, which keep giving something once they are finished.`,
+            `New: the Abyss has 20 named depths of 50 floors (1,000 floors), then the Bottomless. Each depth has its own creatures and guardian, deeper floors come in waves, and floors give Oblivion materials. Floors get harder more slowly.`,
+            `New: permanent Golem upgrades in the Eclipse perks: attack speed, movement speed, hits before being stunned, and cheaper Golems.`,
+            `Changes: the Celestial Gardens and Oblivion buildings that gave small percent bonuses with a count limit are normal buildings now. They make, store, power or house something, and every copy counts.`,
+            `Changes: Final Silence gives 50% more Plasmids, Phage and Harmony Crystals than an Apotheosis and twice the Supercoiled Plasmids. All superusers were reset: the first two players to click Apotheosis and the first two to click the end of Oblivion get it, right on the click.`,
+            `Changes: panels added by the fan fork use the colors, borders and pop-up boxes of the original game.`,
+            `Changes: projects built in segments show how many are built in the top right corner. Hell, Eden and Oblivion materials ignore production bonuses, so each building makes exactly what its tooltip says.`,
+            `Bug fixes: the game no longer gets stuck on a blank page when it loads on the City or space tab before Geothermal Taps, Solar Roofs or a region's main building have been built, and one broken tab can no longer stop the game from starting.`,
+            `Bug fixes: long tabs scroll all the way to the bottom. Apotheosis, Claim the Abyss, Transcend and the Pharaoh Reset paid only a few Plasmids and almost no Phage. Births keep up with Time Speed. The Rite of Echoes raises reset rewards as it says. Unlocking an achievement no longer stops the achievement list from drawing.`
+        ]
+    },
+    {
         version: `3.0.20`,
         date: `12/17/2026`,
         changes: [

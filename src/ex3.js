@@ -6,6 +6,7 @@ import { exHooks } from './expansion2.js';
 import { messageQueue, vBind, drawPet } from './functions.js';
 import { arenaOpts } from './exarena.js';
 import { skStatusText } from './exskilled.js';
+import { obSum } from './exobuild.js';
 
 // ------------------------------------------------------------------ save hook (called right before every save)
 export function exSaveHook(){
@@ -13,33 +14,56 @@ export function exSaveHook(){
 }
 
 // ------------------------------------------------------------------ superusers
-// The first two players to reach Apotheosis (checked online with a shared counter) become superusers. Their token is
-// kept in this browser and added to the end of exported save codes, never inside the save data.
-const counterUrl = 'https://abacus.jasoncameron.dev/hit/evolve-fanfork-v3/first-extinction-v31';
+// The first two players to click Apotheosis, and the first two to click the Final Silence ending, become superusers.
+// Each has its own shared online counter. The claim is made the moment the button is clicked; if the player is offline
+// it is kept in the save (stats.ex_su_c) and tried again later. The token is kept in this browser and added to the end
+// of exported save codes, never inside the save data.
+const counterBase = 'https://abacus.jasoncameron.dev/hit/evolve-fanfork-v3/';
+const claimKeys = { apotheosis: 'su2-apotheosis', final_silence: 'su2-final-silence' };
+const claiming = {};
 exHooks.exportSuffix = function(){
     if (!exIsSuper()){ return ''; }
     try { return '!EVSU.' + localStorage.getItem('evolve-su'); } catch (e){ return ''; }
 };
-exHooks.onApotheosis = function(){
-    if (exIsSuper() || global.stats['ex_su_done']){ return; }
-    global.stats['ex_su_pending'] = 1;
+function claims(){
+    if (!global.stats['ex_su_c'] || typeof global.stats.ex_su_c !== 'object'){ global.stats['ex_su_c'] = {}; }
+    return global.stats.ex_su_c;
+}
+// the game's own pop-up box
+function toast(text){
+    let el = $(`<div class="modal is-active" role="dialog" style="z-index:10000"><div class="modal-background"></div><div class="animation-content modal-content"><div id="exSuperBox" class="modalBox"><p class="has-text-warning modalTitle">${loc('ex3_super_title')}</p><div class="modalBody"><p>${text}</p><button class="button">${loc('ex5_accident_next')}</button></div></div></div></div>`);
+    el.find('button, .modal-background').on('click', function(){ el.remove(); });
+    $('body').append(el);
+}
+exHooks.obMorale = function(){ return obSum('morale'); };
+exHooks.superClaim = function(kind){
+    if (!claimKeys[kind] || exIsSuper() || claims()[kind] === 'done'){ return; }
+    claims()[kind] = 'wait';
+    tryClaim(kind);
 };
-function superCheck(){
-    if (!global.stats['ex_su_pending'] || global.stats['ex_su_done'] || exIsSuper()){ return; }
-    if (typeof fetch !== 'function' || (typeof navigator !== 'undefined' && navigator.onLine === false)){ return; }
-    fetch(counterUrl, { cache: 'no-store' }).then(r => r.json()).then(function(j){
+function tryClaim(kind){
+    if (claiming[kind] || claims()[kind] !== 'wait' || exIsSuper() || typeof fetch !== 'function'){ return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false){ return; }
+    claiming[kind] = true;
+    // keepalive: the request still finishes if the reset reloads the page
+    fetch(counterBase + claimKeys[kind], { cache: 'no-store', keepalive: true }).then(r => r.json()).then(function(j){
         let n = Number(j && j.value);
         if (!isFinite(n) || n <= 0){ return; }
-        global.stats['ex_su_done'] = 1;
-        delete global.stats['ex_su_pending'];
+        claims()[kind] = 'done';
         if (n <= 2){
             let id = '';
             let chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
             for (let i = 0; i < 16; i++){ id += chars[Math.floor(Math.random() * chars.length)]; }
             try { localStorage.setItem('evolve-su', exSuperMint(id)); } catch (e){}
-            messageQueue(loc('ex3_super_granted',[n]),'special',true,['achievements']);
+            let text = loc('ex3_super_granted',[n, loc(`ex3_super_${kind}`)]);
+            messageQueue(text,'special',true,['achievements']);
+            toast(text);
         }
-    }).catch(function(){ /* offline: try again later */ });
+    }).catch(function(){ /* offline: try again later */ }).then(function(){ claiming[kind] = false; });
+}
+function superCheck(){
+    if (!global.stats || !global.stats['ex_su_c']){ return; }
+    Object.keys(claimKeys).forEach(tryClaim);
 }
 export function exSuper(){ return exIsSuper(); }
 
@@ -75,25 +99,18 @@ function fpsWatch(now){
 
 // ------------------------------------------------------------------ styles
 const css = `
-#space, #portal, #eden { padding-bottom: 6rem; }
-
 #mainTabs > nav li.ex-hidden-tab { display: none !important; }
 #mainTabs .tabs ul { display: flex; flex-wrap: wrap; flex-shrink: 1; min-width: 0; }
 #mainTabs > nav.tabs li > a { padding-left: .75em; padding-right: .75em; }
 #mTabTrial, #mTabMap, #mTabEvent { height: calc(100vh - 7.5rem); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding-bottom: 3rem; }
 #exEclipse, #arpaExVoid, #arpaExAltar { padding-bottom: 3rem; }
-.ex-card { background: rgba(0,0,0,.18); }
-.ex-card.ex-can { border-color: rgba(255,255,255,.55) !important; }
-.ex-card.ex-can .button { background: #3a3a3a !important; border-color: #888 !important; color: #fff !important; font-weight: bold; }
-.ex-card.ex-can .button:hover { background: #4d4d4d !important; }
-.ex-card.ex-cant { border-color: rgba(120,120,120,.4) !important; }
-.ex-card.ex-cant .button, .ex-card.ex-cant .button[disabled] { background: #141414 !important; border-color: #333 !important; color: #d05555 !important; opacity: .85; }
-.ex-card.ex-maxed { border-color: #d4af37 !important; }
-.ex-card.ex-maxed .button { color: #d4af37 !important; background: #141414 !important; }
-.ex-card .ex-need { color: #e05555; font-size: .8rem; }
+.ex-card.ex-cant .button, .ex-card.ex-cant .button[disabled] { color: #d05555 !important; }
+.ex-card.ex-maxed .button { color: #d4af37 !important; }
+.ex-card .ex-need { color: #e05555; }
 .arpaProject .buy .button.ex-arpa-can { background: #3a3a3a !important; color: #fff !important; }
 .arpaProject .buy .button.ex-arpa-cant { background: #141414 !important; color: #d05555 !important; }
-.main .resTabs > section { padding-bottom: 6rem; }
+.main .content .resTabs > section { padding-bottom: 6rem; }
+.main .content .resTabs > section.ex-outer { padding-bottom: 0; }
 #popper.ex-sticky { pointer-events: auto; max-height: 70vh; overflow-y: auto; }
 body.ex-lite .ex-art, body.ex-lite .ex-banner, body.ex-lite svg.ex-icon, body.ex-lite .ex-pic, body.ex-lite img:not(.ex-keep), body.ex-lite canvas.ex-arena, body.ex-noanim canvas.ex-arena { display: none !important; }
 .ex-lite-line { display: none; padding: .3rem .5rem; border: 1px solid rgba(160,160,160,.4); border-radius: 6px; margin: .2rem 0; }
@@ -110,6 +127,29 @@ function injectCss(){
     st.id = 'ex3css';
     st.textContent = css;
     document.head.appendChild(st);
+}
+
+// ------------------------------------------------------------------ tab heights
+// The stylesheet guesses the height of a scrolling tab (100vh - 10rem), which is too tall once the tab bars wrap onto
+// extra lines: the end of the page is then below the window. Measure where each open tab starts and end it at the window's edge.
+function fitTabs(){
+    if (document.hidden){ return; }
+    let all = Array.from(document.querySelectorAll('.main .resTabs > section, #mTabTrial, #mTabMap, #mTabEvent')).filter(e => e.offsetParent !== null);
+    all.forEach(function(el){
+        // a tab that holds another row of tabs: the inner one gets the bottom padding
+        el.classList.toggle('ex-outer', all.some(o => o !== el && el.contains(o)));
+        let top = el.getBoundingClientRect().top + window.scrollY;
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement){ top += p.scrollTop; }
+        let room = Math.floor(window.innerHeight - top - 8);
+        // very small or stacked (phone) layouts keep the stylesheet's height
+        let h = room >= 200 ? `${room}px` : '';
+        if (el.style.height !== h){ el.style.height = h; }
+    });
+}
+function startFitTabs(){
+    setInterval(fitTabs, 500);
+    window.addEventListener('resize', fitTabs);
+    document.addEventListener('click', function(){ setTimeout(fitTabs, 50); });
 }
 
 // ------------------------------------------------------------------ offline play
@@ -220,7 +260,7 @@ export function exPetPanel(parent){
         <div class="has-text-advanced">${loc('ex3_pets_desc')}</div>
         <div v-if="!list().length" class="has-text-advanced" style="margin:.3rem 0">${loc('ex3_pets_none')}</div>
         <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem">
-            <div v-for="p in list()" :key="p.i" style="display:flex;gap:.5rem;align-items:center;border:1px solid rgba(128,128,128,.4);border-radius:6px;padding:.4rem;min-width:16rem">
+            <div v-for="p in list()" :key="p.i" style="display:flex;gap:.5rem;align-items:center;border:.0625rem solid rgba(128,128,128,.5);padding:.4rem;min-width:16rem">
                 <span v-html="p.icon"></span>
                 <div style="flex:1">
                     <div class="has-text-warning">{{ p.name }} <span class="has-text-advanced">({{ p.kind }})</span></div>
@@ -360,6 +400,7 @@ function eventTick(){
 // ------------------------------------------------------------------ init / daily
 export function exCoreInit(){
     injectCss();
+    startFitTabs();
     registerOffline();
     if (!global.settings['exLite']){ global.settings['exLite'] = 'auto'; }
     applyLite(global.settings['exLite'] === 'on');
@@ -386,7 +427,7 @@ function skStatus(){
 }
 // Hell, Interstellar and Eden tabs: a bar of buttons that jump to each region, and room at the bottom so the last one can be reached
 function regionNav(){
-    ['space','portal','eden'].forEach(function(tab){
+    ['space','interstellar','portal','eden','oblivion'].forEach(function(tab){
         let host = document.getElementById(tab);
         if (!host || host.offsetParent === null){ return; }
         let regs = Array.from(host.querySelectorAll(':scope > .space')).filter(r => r.id && r.offsetParent !== null);

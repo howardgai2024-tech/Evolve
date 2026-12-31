@@ -15991,6 +15991,257 @@ const techs = {
             return false;
         }
     },
+    ex_ember_charts: {
+        id: 'tech-ex_ember_charts',
+        title(){ return loc('tech_ex_ember_charts'); },
+        desc(){ return loc('tech_ex_ember_charts'); },
+        category: 'hell_dimension',
+        era: 'dimensional',
+        reqs: { hell_spire: 8 },
+        grant: ['hell_march',1],
+        cost: {
+            Knowledge(){ return 26000000; }
+        },
+        effect(){ return loc('tech_ex_ember_charts_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                global.settings.portal['march'] = true;
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_demon_bellows: {
+        id: 'tech-ex_demon_bellows',
+        title(){ return loc('tech_ex_demon_bellows'); },
+        desc(){ return loc('tech_ex_demon_bellows'); },
+        category: 'hell_dimension',
+        era: 'dimensional',
+        reqs: { hell_march: 2 },
+        grant: ['hell_tools',1],
+        cost: {
+            Knowledge(){ return 32000000; },
+            Brimstone(){ return 1500; },
+            Hellsteel(){ return 300; }
+        },
+        effect(){ return loc('tech_ex_demon_bellows_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_blood_quench: {
+        id: 'tech-ex_blood_quench',
+        title(){ return loc('tech_ex_blood_quench'); },
+        desc(){ return loc('tech_ex_blood_quench'); },
+        category: 'hell_dimension',
+        era: 'dimensional',
+        reqs: { hell_march: 3, hell_tools: 1 },
+        grant: ['hell_tools',2],
+        cost: {
+            Knowledge(){ return 45000000; },
+            Hellsteel(){ return 1500; },
+            Ichor(){ return 300; }
+        },
+        effect(){ return loc('tech_ex_blood_quench_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_terrace_maps: {
+        id: 'tech-ex_terrace_maps',
+        title(){ return loc('tech_ex_terrace_maps'); },
+        desc(){ return loc('tech_ex_terrace_maps'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { gardens: 1 },
+        grant: ['heaven',1],
+        cost: {
+            Knowledge(){ return 125000000; },
+            Omniscience(){ return 32000; }
+        },
+        effect(){ return loc('tech_ex_terrace_maps_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                global.settings.eden['terrace'] = true;
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_sun_tools: {
+        id: 'tech-ex_sun_tools',
+        title(){ return loc('tech_ex_sun_tools'); },
+        desc(){ return loc('tech_ex_sun_tools'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { heaven: 2 },
+        grant: ['heaven_tools',1],
+        cost: {
+            Knowledge(){ return 132000000; },
+            Ambrosia(){ return 1500; },
+            Sunsteel(){ return 300; }
+        },
+        effect(){ return loc('tech_ex_sun_tools_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_first_light: {
+        id: 'tech-ex_first_light',
+        title(){ return loc('tech_ex_first_light'); },
+        desc(){ return loc('tech_ex_first_light'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { heaven: 3, heaven_tools: 1 },
+        grant: ['heaven_tools',2],
+        cost: {
+            Knowledge(){ return 142000000; },
+            Sunsteel(){ return 1500; },
+            Halolight(){ return 300; }
+        },
+        effect(){ return loc('tech_ex_first_light_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_cold_iron: {
+        id: 'tech-ex_cold_iron',
+        title(){ return loc('tech_ex_cold_iron'); },
+        desc(){ return loc('tech_ex_cold_iron'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { oblivion: 2 },
+        grant: ['obl_tools',1],
+        cost: {
+            Knowledge(){ return 165000000; },
+            Voidstone(){ return 1500; },
+            Gloomglass(){ return 800; }
+        },
+        effect(){ return loc('tech_ex_cold_iron_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_rift_folding: {
+        id: 'tech-ex_rift_folding',
+        title(){ return loc('tech_ex_rift_folding'); },
+        desc(){ return loc('tech_ex_rift_folding'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { obl_path: 1 },
+        grant: ['obl_vaults',1],
+        cost: {
+            Knowledge(){ return 165000000; },
+            Voidstone(){ return 2500; },
+            Dreamsilk(){ return 600; }
+        },
+        effect(){ return loc('tech_ex_rift_folding_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_dream_looms: {
+        id: 'tech-ex_dream_looms',
+        title(){ return loc('tech_ex_dream_looms'); },
+        desc(){ return loc('tech_ex_dream_looms'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { obl_path: 2, obl_tools: 1 },
+        grant: ['obl_tools',2],
+        cost: {
+            Knowledge(){ return 165000000; },
+            Gloomglass(){ return 2500; },
+            Dreamsilk(){ return 1800; }
+        },
+        effect(){ return loc('tech_ex_dream_looms_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_warm_lamps: {
+        id: 'tech-ex_warm_lamps',
+        title(){ return loc('tech_ex_warm_lamps'); },
+        desc(){ return loc('tech_ex_warm_lamps'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { obl_path: 3 },
+        grant: ['obl_shelter',1],
+        cost: {
+            Knowledge(){ return 165000000; },
+            Dreamsilk(){ return 2500; },
+            Starbone(){ return 800; }
+        },
+        effect(){ return loc('tech_ex_warm_lamps_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_starbone_tools: {
+        id: 'tech-ex_starbone_tools',
+        title(){ return loc('tech_ex_starbone_tools'); },
+        desc(){ return loc('tech_ex_starbone_tools'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { obl_path: 3, obl_tools: 2 },
+        grant: ['obl_tools',3],
+        cost: {
+            Knowledge(){ return 165000000; },
+            Voidstone(){ return 5000; },
+            Starbone(){ return 2000; }
+        },
+        effect(){ return loc('tech_ex_starbone_tools_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_still_hands: {
+        id: 'tech-ex_still_hands',
+        title(){ return loc('tech_ex_still_hands'); },
+        desc(){ return loc('tech_ex_still_hands'); },
+        category: 'edenic',
+        era: 'existential',
+        reqs: { obl_path: 4, obl_tools: 3 },
+        grant: ['obl_tools',4],
+        cost: {
+            Knowledge(){ return 165000000; },
+            Starbone(){ return 3500; },
+            Stillwater(){ return 1500; }
+        },
+        effect(){ return loc('tech_ex_still_hands_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
     ex_void_harmonics: {
         id: 'tech-ex_void_harmonics',
         title(){ return loc('tech_ex_void_harmonics'); },

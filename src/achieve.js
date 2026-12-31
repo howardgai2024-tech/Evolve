@@ -475,8 +475,8 @@ export function drawAchieve(args){
             let fill = pct > 0 ? '#c9a43b' : '#555';
             // red: cannot be earned in the current run (a different species/genus is already chosen)
             let imp = exAchieveImpossible(achievement);
-            if (imp){ fill = '#c0392b'; label = `${label} (${loc('ex4_ach_impossible')})`; shown = 100; }
             let shown = pct > 0 ? pct : best;
+            if (imp){ fill = '#c0392b'; label = `${label} (${loc('ex4_ach_impossible')})`; shown = 100; }
             achieve.append($(`<b-tooltip :label="flair('${achievement}')" position="is-bottom" size="is-small" animated><div class="achievement ex-ach-locked"><span class="has-text-grey">${achievements[achievement].name}</span><span>${achievements[achievement].desc}</span><span class="ex-ach-bar" title="${label}"><span style="width:${shown}%;background:${fill}"></span></span><span class="ex-ach-pct">${label}</span></div></b-tooltip>`));
         });
     }

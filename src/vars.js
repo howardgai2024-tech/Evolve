@@ -80,9 +80,11 @@ export function seededRandom(min, max, alt, useSeed) {
 }
 
 // ---- Expansion 3.0: superusers and the Trial of the Gods seal ----
-// Superusers (the first two players to reach Apotheosis, checked online) keep a token that is added to the end of
+// Superusers (the first two players to click Apotheosis or Final Silence, checked online) keep a token that is added to the end of
 // their exported save code. It is never stored inside the save itself.
 const exSalt = 'evolve-fanfork-v3';
+// changing this word resets every superuser (old tokens stop working); keep save-editor.html the same
+const suSalt = 'evolve-fanfork-su2';
 export function exHash(str){
     let h = 0x811c9dc5, h2 = 0x01000193;
     for (let i = 0; i < str.length; i++){
@@ -95,10 +97,10 @@ export function exHash(str){
 export function exSuperValid(tok){
     if (typeof tok !== 'string'){ return false; }
     let p = tok.split('.');
-    return p.length === 2 && p[0].length >= 8 && exHash(exSalt + p[0] + exSalt) === p[1];
+    return p.length === 2 && p[0].length >= 8 && exHash(suSalt + p[0] + suSalt) === p[1];
 }
 export function exSuperMint(id){
-    return id + '.' + exHash(exSalt + id + exSalt);
+    return id + '.' + exHash(suSalt + id + suSalt);
 }
 export function exIsSuper(){
     try { return exSuperValid(localStorage.getItem('evolve-su')); } catch (e){ return false; }
@@ -1319,7 +1321,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.0.20';
+global['version'] = '3.1.0';
 delete global['revision'];
 delete global['beta'];
 
@@ -2368,8 +2370,8 @@ function setRegionStates(reset){
             'nebula','neutron','blackhole','sirius','stargate','gateway','gorddon',
             'alien1','alien2','chthonian','titan','enceladus','triton','eris','kuiper'
         ],
-        portal: ['fortress','badlands','pit','ruins','gate','lake','spire','wasteland','abyss','tower'],
-        eden: ['asphodel','elysium','isle','palace','gardens','threshold','wastes','heart','ascent','void','conquest'],
+        portal: ['fortress','badlands','pit','ruins','gate','lake','spire','wasteland','abyss','march','canyon','pande','tower'],
+        eden: ['asphodel','elysium','isle','palace','gardens','terrace','clouds','origin','threshold','wastes','sea','glass','city','stair','heart','ascent','void','conquest'],
         tau: ['home','red','roid','gas','gas2','star']
     };
     

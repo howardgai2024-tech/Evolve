@@ -369,7 +369,8 @@ export function powerGrid(type,reset){
                 'prtl_gate:infernite_mine','int_sirius:ascension_trigger','spc_kuiper:orichalcum_mine','spc_kuiper:elerium_mine','spc_kuiper:uranium_mine','spc_kuiper:neutronium_mine','spc_dwarf:m_relay',
                 'tau_home:tau_factory','tau_home:infectious_disease_lab','tau_home:alien_outpost','tau_gas:womling_station','spc_red:atmo_terraformer','tau_star:matrix','tau_home:tau_cultural_center',
                 'eden_elysium:sacred_smelter','prtl_pit:soul_capacitor','prtl_lake:oven_complete','eden_elysium:elysanite_mine','eden_elysium:elerium_containment','eden_elysium:pillbox','eden_elysium:archive',
-                'eden_elysium:restaurant','eden_elysium:eden_cement','eden_isle:spirit_battery','eden_isle:spirit_vacuum','city:replicator'
+                'eden_elysium:restaurant','eden_elysium:eden_cement','eden_isle:spirit_battery','eden_isle:spirit_vacuum',
+                'prtl_march:brim_quarry','prtl_canyon:hellsteel_foundry','prtl_canyon:echo_drill','prtl_pande:ichor_well','prtl_pande:demon_market','eden_gardens:seraph_choir','eden_gardens:blossom_archive','eden_terrace:ambrosia_grove','eden_terrace:honey_press','eden_clouds:sunsteel_smithy','eden_clouds:storm_loom','eden_origin:halo_spring','eden_origin:dawn_choir','obl_wastes:entropy_siphon','city:replicator'
             ];
             break;
         case 'moon':
@@ -1659,6 +1660,7 @@ export function getResetConstants(type, inputs){
             rc.plasmid_cap = 800;
             break;
         case 'ascend':
+        case 'apotheosis': // Expansion: without its own numbers it fell to the defaults (a few Plasmids, no Phage)
         case 'terraform':
             rc.pop_divisor = 1.15;
             rc.k_inc = 30000;

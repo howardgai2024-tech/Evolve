@@ -6,7 +6,8 @@ import { skActive, skStorageMult } from './exskilled.js';
 import { loc } from './locale.js';
 
 // Late-bound helpers (set by functions.js once it has loaded) so this file never imports it.
-export const exHooks = { mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
+export const exHooks = {
+    obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
 
 // Expansion 3.0: hooks for extower.js (kept here because this file always loads first)
 export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){} };
@@ -81,20 +82,20 @@ export function exPathCostMult(c_action){
     if (r['pilgrim_path'] && id.startsWith('portal-') && !exBuildings[id.slice(7)]){ return 2; }
     return 1;
 }
-// Alternative paths: their own region's buildings count twice as many times and are 50% stronger
+// Alternative paths: their own region's buildings are twice as strong
 function pathBoost(key){
     let b = exBuildings[key];
     let r = global.race || {};
     let t = global.tech || {};
-    let cap = b.cap, per = b.per;
+    let per = b.per;
     if ((r['abyssal_path'] && b.s === 'portal' && !b.zone) || (r['pilgrim_path'] && b.zone === 'gardens')){
-        cap *= 2; per *= 1.5;
+        per *= 2;
     }
     // Upgrade research: Brimstone Alloys (Abyss), Seraphic Hymns (Gardens), Void Harmonics (Oblivion)
     if ((t['abyss_up'] && b.s === 'portal' && !b.zone) || (t['garden_up'] && b.zone === 'gardens') || (t['obl_up'] && b.zone === 'oblivion')){
         per *= 1.5;
     }
-    return { cap: cap, per: per, mult: per / b.per };
+    return { per: per, mult: b.per ? per / b.per : 1 };
 }
 
 // Build costs (Last Light): +30% on everything but Knowledge and special costs
@@ -145,37 +146,17 @@ export const exPerkData = {
 };
 
 // ---------------------------------------------------------------- buildings (Hell Abyss, Celestial Gardens, Oblivion)
-// kind: which bonus, per: bonus per building, cap: buildings that count
+// kind: which bonus, per: bonus per building (every one counts)
 export const exBuildings = {
-    seraph_choir:     { s: 'eden',   kind: 'morale',  per: 1,   cap: 20, zone: 'gardens' },
-    garden_plenty:    { s: 'eden',   kind: 'food',    per: 3,   cap: 25, zone: 'gardens' },
-    halo_library:     { s: 'eden',   kind: 'know',    per: 1.5, cap: 25, zone: 'gardens' },
-    cradle_souls:     { s: 'eden',   kind: 'growth',  per: 3,   cap: 25, zone: 'gardens' },
-    sky_treasury:     { s: 'eden',   kind: 'tax',     per: 2,   cap: 25, zone: 'gardens' },
-    // Expansion 3.0: the 5 Hell Abyss buildings were removed (the Abyss is now a raid in Oblivion)
-    abyss_forge:      { s: 'portal', kind: 'army',    per: 4,   cap: 20 },
-    maw_cistern:      { s: 'portal', kind: 'storage', per: 3,   cap: 20 },
-    dew_orchard:      { s: 'eden',   kind: 'storage', per: 2.5, cap: 25, zone: 'gardens' },
-    wind_chime:       { s: 'eden',   kind: 'morale',  per: 1,   cap: 15, zone: 'gardens' },
-    blossom_archive:  { s: 'eden',   kind: 'reward',  per: 0.5, cap: 10, zone: 'gardens' },
-    pilgrim_inn:      { s: 'eden',   kind: 'growth',  per: 3,   cap: 20, zone: 'gardens', morale: 1 },
-    hymn_stone:       { s: 'eden',   kind: 'know',    per: 1.5, cap: 20, zone: 'gardens' },
-    radiant_hall:     { s: 'eden',   kind: 'house_champ', per: 20, cap: 100, zone: 'gardens' },
-    void_anchor:      { s: 'eden',   kind: 'storage', per: 2,   cap: 25, zone: 'oblivion' },
-    void_lantern:     { s: 'eden',   kind: 'know',    per: 1.2, cap: 20, zone: 'oblivion' },
-    memory_well:      { s: 'eden',   kind: 'growth',  per: 2.5, cap: 20, morale: 1, zone: 'oblivion' },
-    hollow_forge:     { s: 'eden',   kind: 'army',    per: 3,   cap: 20, zone: 'oblivion' },
-    null_garden:      { s: 'eden',   kind: 'food',    per: 3,   cap: 20, zone: 'oblivion' },
-    echo_vault:       { s: 'eden',   kind: 'reward',  per: 1,   cap: 10, zone: 'oblivion' },
-    entropy_siphon:   { s: 'eden',   kind: 'tax',     per: 3,   cap: 25, zone: 'oblivion' },
-    bone_cathedral:   { s: 'eden',   kind: 'growth',  per: 2,   cap: 25, morale: 1, zone: 'oblivion' },
+    // Expansion 3.1: the other buildings give real things now, see exobuild.js
+    radiant_hall:     { s: 'eden',   kind: 'house_champ', per: 20, zone: 'gardens' },
     // Tower of Hell summit: reward for beating the Tower Lord (floor bonuses come from exbattle.js)
-    tower_summit:     { s: 'portal', kind: 'food',    per: 0,   cap: 0,   zone: 'tower' },
+    tower_summit:     { s: 'portal', kind: 'food',    per: 0, zone: 'tower' },
 };
 export function exCount(key){
     let b = exBuildings[key];
     let store = global[b.s];
-    return store && store[key] && store[key].count ? Math.min(store[key].count, pathBoost(key).cap) : 0;
+    return store && store[key] && store[key].count ? store[key].count : 0;
 }
 function buildingBonus(kind){
     let total = 0;
@@ -184,19 +165,19 @@ function buildingBonus(kind){
         let pb = pathBoost(key);
         if (b.kind === kind){ total += exCount(key) * pb.per; }
         if (b.also && b.also[kind]){ total += exCount(key) * b.also[kind] * pb.mult; }
-        if (kind === 'morale' && b.morale){ total += exCount(key) * b.morale; }
     });
+    if (kind === 'morale'){ total += exHooks.obMorale(); }
     return total;
 }
 export function exBuildingEffect(key, wiki){
     let b = exBuildings[key];
-    let pb = wiki ? { cap: b.cap, per: b.per } : pathBoost(key);
+    let pb = wiki ? { per: b.per } : pathBoost(key);
     let text = loc(`ex_bonus_${b.kind}`,[+pb.per.toFixed(2)]);
     if (b.also){ Object.keys(b.also).forEach(function(k){ text += ` ${loc(`ex_bonus_${k}`,[+(b.also[k] * (pb.mult || 1)).toFixed(2)])}`; }); }
     if (b.morale){ text += ` ${loc('ex_bonus_morale',[b.morale])}`; }
     let have = wiki ? 0 : exCount(key);
-    let capText = pb.cap === Infinity ? loc('ex_bonus_endless',[have]) : loc('ex_bonus_cap',[pb.cap, +(have * pb.per).toFixed(1)]);
-    return `<div>${text}</div><div class="has-text-caution">${capText}</div>`;
+    let now = have ? `<div class="has-text-advanced">${loc('ex_bonus_now',[+(have * pb.per).toFixed(1)])}</div>` : '';
+    return `<div>${text}</div>${now}`;
 }
 
 // ---------------------------------------------------------------- milestones (permanent perks)
@@ -281,7 +262,7 @@ export function exMinMorale(){
 }
 // Reset rewards (Plasmids, Phage, Dark Energy...): milestones and the Extinction perk
 export function exRewardMult(){
-    let pct = milestoneBonus('reward') + exHooks.eventBonus('reward') + exHooks.permBonus('reward');
+    let pct = milestoneBonus('reward') + buildingBonus('reward') + exHooks.modeBonus('reward') + exHooks.eventBonus('reward') + exHooks.permBonus('reward');
     if (!(global.race && global.race['divine_trial'])){
         pct += lvl('extinction_event') * exPerkData.extinction_event.v;
     }
@@ -379,7 +360,7 @@ export function exMilestoneHTML(wiki){
         let cur = wiki ? 0 : Math.min(m.get(), m.need);
         let bonus = Object.keys(m.b).map(function(k){ return loc(`ex_bonus_${k}`,[m.b[k]]); }).join(' ');
         if (wiki){
-            html += `<div class="ex-ms" style="display:flex;align-items:center;gap:.7rem;margin:.35rem 0;padding:.35rem .6rem;text-align:left;border:1px solid rgba(128,128,128,.35);border-radius:6px">${exIcon(m.icon, true, 36)}<div><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span> <span class="has-text-advanced">${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}</span><div>${bonus}</div></div></div>`;
+            html += `<div class="ex-ms" style="display:flex;align-items:center;gap:.7rem;margin:.35rem 0;padding:.35rem .6rem;text-align:left;border:.0625rem solid rgba(128,128,128,.5)">${exIcon(m.icon, true, 36)}<div><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span> <span class="has-text-advanced">${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}</span><div>${bonus}</div></div></div>`;
         }
         else if (done){
             // same layout as the original perk cards

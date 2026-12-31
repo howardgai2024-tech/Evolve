@@ -36,6 +36,7 @@ import { ex3 } from './experm.js';
 import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
+import { obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
 import { exCoreInit, exCoreDaily, exSaveHook } from './ex3.js';
 import { exGovMorale } from './civics.js';
 godMigrate();
@@ -303,6 +304,7 @@ if (global.city['replicator'] && global.race?.replicator?.pow && global.race?.go
     }
 }
 
+exMigrate(); // before anything is drawn, so the first page already shows the updated save
 defineJobs(true);
 defineResources();
 initTabs();
@@ -925,7 +927,6 @@ if (window.Worker){
 gameLoop('start');
 ex3();
 exBattleLoad();
-exMigrate();
 exSanitize(actions, edenicTech());
 exCoreInit();
 
@@ -1261,6 +1262,7 @@ function fastLoop(){
         'Cement','Coal','Oil','Uranium','Aluminium','Steel','Titanium','Alloy','Polymer','Iridium','Helium_3',
         'Water','Deuterium','Neutronium','Adamantite','Infernite','Elerium','Nano_Tube','Graphene','Stanene',
         'Bolognium','Vitreloy','Orichalcum','Asphodel_Powder','Elysanite','Unobtainium','Quantium',
+        'Brimstone','Hellsteel','Ichor','Ambrosia','Sunsteel','Halolight','Voidstone','Gloomglass','Dreamsilk','Starbone','Stillwater',
         'Plywood','Brick','Wrought_Iron','Sheet_Metal','Mythril','Aerogel','Nanoweave','Scarletite',
         'Cipher','Nanite','Mana','Authority'
     ];
@@ -2092,6 +2094,13 @@ function fastLoop(){
                 power_grid -= power;
                 power_generated[loc(`city_${k}`)] = -(power);
             }
+        });
+
+        obList('power').forEach(function(o){
+            let power = -(powerModifier(o[1])); // made, not used: negative like every other generator
+            max_power += power;
+            power_grid -= power;
+            power_generated[loc(`ex_${o[0]}_title`)] = -(power);
         });
 
         if (global.race['elemental'] && traits.elemental.vars()[0] === 'electric'){
@@ -4073,11 +4082,15 @@ function fastLoop(){
                     upperBound *= 3;
                 }
 
-                upperBound *= (3 - (2 ** time_multiplier));
-                if(Math.rand(0, upperBound) <= lowerBound){
-                    global['resource'][global.race.species].amount++;
-                    global.civic[global.civic.d_job].workers++;
+                // Expansion: one roll per unit of Time Speed. Days (and the deaths they bring) pass that much faster, so births must too
+                upperBound *= (3 - (2 ** (time_multiplier / exSpeed())));
+                let births = 0;
+                let room = global.resource[global.race.species].max - global.resource[global.race.species].amount;
+                for (let i = 0; i < exSpeed() && births < room; i++){
+                    if (Math.rand(0, upperBound) <= lowerBound){ births++; }
                 }
+                global.resource[global.race.species].amount += births;
+                global.civic[global.civic.d_job].workers += births;
             }
         }
 
@@ -7372,6 +7385,36 @@ function fastLoop(){
             modRes('Asphodel_Powder', delta * time_multiplier);
         }
 
+        // Expansion 3.1 buildings (Hell, Eden, Oblivion)
+        obReveal();
+        obMakers().forEach(function(m){
+            let title = loc(`ex_${m[0]}_title`), n = m[1];
+            // work only as much as the materials they burn allow
+            Object.keys(m[3]).forEach(function(res){
+                n = Math.min(n, global.resource[res].amount / (m[3][res] * time_multiplier));
+            });
+            if (!(n > 0)){ return; }
+            Object.keys(m[3]).forEach(function(res){
+                modRes(res, -(m[3][res] * n * time_multiplier));
+                breakdown.p.consume[res][title] = -(m[3][res] * n);
+            });
+            Object.keys(m[2]).forEach(function(res){
+                if (!global.resource[res]){ return; }
+                let made = m[2][res] * n;
+                if (res === 'Soul_Gem'){
+                    // gems only come whole
+                    let part = (global.race['ex_gem_part'] || 0) + made * hunger * time_multiplier;
+                    let whole = Math.floor(part);
+                    global.race['ex_gem_part'] = part - whole;
+                    global.resource.Soul_Gem.amount += whole;
+                    return;
+                }
+                breakdown.p[res][title] = +made.toFixed(3) + 'v';
+                // Hell, Eden and Oblivion materials ignore production bonuses (late runs have bonuses in the thousands), so the tooltip is what you get
+                modRes(res, made * hunger * (exMaterials.includes(res) ? 1 : global_multiplier) * time_multiplier);
+            });
+        });
+
         // Elysanite
         if (global.resource.Elysanite.display){
             if (global.civic.elysium_miner.display){
@@ -8335,6 +8378,17 @@ function midLoop(){
             Orichalcum: 0,
             Asphodel_Powder: 0,
             Elysanite: 0,
+            Brimstone: 0,
+            Hellsteel: 0,
+            Ichor: 0,
+            Ambrosia: 0,
+            Sunsteel: 0,
+            Halolight: 0,
+            Voidstone: 0,
+            Gloomglass: 0,
+            Dreamsilk: 0,
+            Starbone: 0,
+            Stillwater: 0,
             Unobtainium: 0,
             Cipher: 0,
             Nanite: 0,
@@ -8835,6 +8889,7 @@ function midLoop(){
         if (global.city['garrison']){
             lCaps['garrison'] += global.city.garrison.on * actions.city.garrison.soldiers();
         }
+        obList('troops').forEach(function(o){ lCaps['garrison'] += jobScale(o[1]); });
         // Expansion 3.0: Frontier Fort (ARPA) houses soldiers
         if (global.tech['ex_fort']){
             lCaps['garrison'] += jobScale(global.tech['ex_fort'] * (global.race['land_limit'] ? 4 : 6));
@@ -8915,6 +8970,28 @@ function midLoop(){
             caps[global.race.species] += pop;
             breakdown.c[global.race.species][housingLabel('small')] = pop + 'v';
         }
+        // Expansion 3.1 buildings: homes, storage, Knowledge and Money
+        obList('house').forEach(function(o){
+            let pop = jobScale(o[1]);
+            caps[global.race.species] += pop;
+            breakdown.c[global.race.species][loc(`ex_${o[0]}_title`)] = pop + 'v';
+        });
+        obStored().forEach(function(res){
+            let base = obBaseStore(res);
+            if (base){ caps[res] += base; breakdown.c[res][loc('base')] = base + 'v'; }
+            obList('store',res).forEach(function(o){
+                caps[res] += o[1];
+                breakdown.c[res][loc(`ex_${o[0]}_title`)] = o[1] + 'v';
+            });
+        });
+        obList('know').forEach(function(o){
+            caps['Knowledge'] += o[1];
+            breakdown.c.Knowledge[loc(`ex_${o[0]}_title`)] = o[1] + 'v';
+        });
+        obList('money').forEach(function(o){
+            caps['Money'] += o[1];
+            breakdown.c.Money[loc(`ex_${o[0]}_title`)] = o[1] + 'v';
+        });
         if (global.city['hotel']){
             let pop = global.city.hotel.count * actions.city.hotel.citizens();
             caps[global.race.species] += pop;

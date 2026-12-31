@@ -6641,6 +6641,13 @@ export function setAction(c_action,action,type,old,prediction){
     if (c_action['region']){
         action = c_action.region;
     }
+    // the number built (top right) is drawn from saved data, so fork buildings and projects get theirs before the first one is built
+    if (c_action['ex_data'] && global[action] && !global[action][type]){ initStruct(c_action); }
+    // a powered building needs its saved data before its on/off switch can be drawn (some never got any, which crashed the tab)
+    if (c_action['powered'] && global[action] && !global[action][type]){
+        if (c_action['struct']){ initStruct(c_action); }
+        if (!global[action][type]){ global[action][type] = { count: 0, on: 0 }; }
+    }
     if (c_action['powered'] && !global[action][type]['on']){
         global[action][type]['on'] = 0;
     }

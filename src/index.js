@@ -393,21 +393,26 @@ function updateQueueStyle(){
         });
 }
 
+// one tab that fails to draw must never stop the whole game from starting
+function safeLoad(tab){
+    try { loadTab(tab); }
+    catch (e){ console.error(`tab ${tab} failed to draw`, e); }
+}
 export function initTabs(){
     if (global.settings.tabLoad){
-        loadTab(`mTabCivil`);
-        loadTab(`mTabCivic`);
-        loadTab(`mTabResearch`);
-        loadTab(`mTabResource`);
-        loadTab(`mTabArpa`);
-        loadTab(`mTabStats`);
-        loadTab(`mTabObserve`);
-        loadTab(`mTabTrial`);
-        loadTab(`mTabMap`);
-        loadTab(`mTabEvent`);
+        safeLoad(`mTabCivil`);
+        safeLoad(`mTabCivic`);
+        safeLoad(`mTabResearch`);
+        safeLoad(`mTabResource`);
+        safeLoad(`mTabArpa`);
+        safeLoad(`mTabStats`);
+        safeLoad(`mTabObserve`);
+        safeLoad(`mTabTrial`);
+        safeLoad(`mTabMap`);
+        safeLoad(`mTabEvent`);
     }
     else {
-        loadTab(global.settings.civTabs);
+        safeLoad(global.settings.civTabs);
     }
 }
 

@@ -792,7 +792,6 @@ export function apotheosis(){
     global.stats.phage += gains.phage;
     global.prestige.Harmony.count = +(global.prestige.Harmony.count + gains.harmony).toFixed(2);
     global.stats.harmony = +(global.stats.harmony + gains.harmony).toFixed(2);
-    if (exHooks.onApotheosis){ exHooks.onApotheosis(); }
 
     if (global.race['warlord']){
         global.prestige.Artifact.count += gains.artifact;
@@ -867,13 +866,15 @@ function exCurrencyMult(){
     return Math.min(m, 1.6);
 }
 export function exResetGains(type){
-    let g = exResetGainsBase(type), m = exCurrencyMult();
+    // Final Silence is built on the Apotheosis gains, which already count held Sigils and Shards
+    let g = exResetGainsBase(type), m = type === 'extinction' ? 1 : exCurrencyMult();
     ['plasmid','phage','supercoiled'].forEach(k => { if (g[k]){ g[k] = Math.round(g[k] * m); } });
     if (g.harmony){ g.harmony = +(g.harmony * m).toFixed(2); }
     return g;
 }
 function exResetGainsBase(type){
-    let base = calcPrestige('descend');
+    // 'descend' has no Plasmid formula of its own (it only pays Artifacts), so the Expansion resets start from Ascension's
+    let base = calcPrestige('ascend');
     let stars = exStarGain(alevel());
     let micro = global.race.universe === 'micro';
     let sc = micro ? stars ** 2 : stars ** 3;
@@ -901,14 +902,15 @@ function exResetGainsBase(type){
                 artifact: 0, pdebt: base.pdebt || 0
             };
         default: {
-            // Final Silence: the deeper you went into Oblivion (Rites bought, Abyss floors, endless Void), the more it pays
+            // Final Silence always beats an Apotheosis done at the same moment. The deeper you went into Oblivion (Rites bought, Abyss floors, endless Void), the more it pays
             let ob = global.eden && global.eden['ex_rites'] ? (global.eden.ex_rites.total || 0) : 0;
             let ab = global.eden && global.eden['ex_abyss'] ? (global.eden.ex_abyss.floor || 0) : 0;
-            let deepM = 1 + Math.min(0.5, ob * 0.01) + Math.min(0.5, ab * 0.002);
+            let deepM = 1 + Math.min(0.5, ob * 0.01) + Math.min(0.5, ab * 0.001);
+            let apo = calcPrestige('apotheosis');
             return {
-                plasmid: Math.round(base.plasmid * 1.25 * deepM), phage: Math.round(base.phage * 1.25 * deepM),
-                supercoiled: Math.round(sc * 1.5 * deepM), harmony: +(stars * (micro ? 0.25 : 1) * deepM).toFixed(2),
-                artifact: micro ? 1 : Math.max(1, Math.floor(stars)), pdebt: base.pdebt || 0
+                plasmid: Math.round(apo.plasmid * 1.5 * deepM), phage: Math.round(apo.phage * 1.5 * deepM),
+                supercoiled: Math.round(apo.supercoiled * 2 * deepM), harmony: +(apo.harmony * 1.5 * deepM).toFixed(2),
+                artifact: Math.max(micro ? 2 : Math.floor(stars * 2), 2, apo.artifact), pdebt: apo.pdebt || 0
             };
         }
     }
@@ -934,8 +936,6 @@ function exReset(type){
     clearSavedMessages();
 
     expansionChallengeCheck(type);
-    // the first two players ever to reach Extinction (after this update) become admins: see ex3.js
-    if (type === 'extinction' && exHooks.onApotheosis){ exHooks.onApotheosis(); }
     tagEvent('reset',{
         'end': type
     });

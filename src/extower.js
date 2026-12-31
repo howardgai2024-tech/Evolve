@@ -10,6 +10,7 @@ import { vBind, messageQueue } from './functions.js';
 import { armyRating } from './civics.js';
 import { exFreeSoldiers } from './exbattle.js';
 import { exOblivionDaily } from './exoblivion.js';
+import { obAbyssLoot } from './exobuild.js';
 import { exHooks, exStarGain, towerHooks } from './expansion2.js';
 import { ex3, exLevel, exPermBonus } from './experm.js';
 import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaAlive, arenaHp, arenaWounded,
@@ -268,8 +269,21 @@ function towerComplete(a, st){
 }
 
 // ------------------------------------------------------------------ The Abyss (Oblivion)
-function abyssHp(f){ return 4e5 * (1.11 ** (f - 1)); }
-function abyssDmg(f){ return 300 * (1.05 ** (f - 1)); }
+// Ten named depths of 25 floors each (250 floors), then the Bottomless goes on for good. Each depth has its own creatures,
+// more waves per floor and a new material. Strength rises slowly per floor, so a run goes a lot further down than before.
+function abyssHp(f){ return 4e5 * (1.03 ** (f - 1)); }
+function abyssDmg(f){ return 300 * (1.016 ** (f - 1)); }
+// 20 named depths of 50 floors (1,000 floors), then the Bottomless
+export const abyssDepthSize = 50;
+const abyssDepths = 20;
+export function abyssDepth(f){ return Math.min(abyssDepths, Math.floor((Math.max(1, f) - 1) / abyssDepthSize)); }
+const depthFoes = [
+    ['shade','stalker','wraith','shade','brute'], ['wraith','wraith','shade','stalker'], ['brute','stalker','brute','shade'], ['imp','stalker','wraith','imp','hound'],
+    ['hound','hound','brute','wraith'], ['shade','wraith','shade','wraith','imp'], ['brute','brute','hound','stalker'], ['stalker','wraith','stalker','imp','brute'],
+    ['wraith','brute','hound','shade'], ['brute','wraith','stalker','brute','hound'], ['brute','hound','wraith','stalker','imp','shade']
+];
+const depthBoss = [['tentacle','#3b0a52'],['serpent','#1f4a7a'],['golem','#5a5a66'],['eye','#7a1f4a'],['skeleton','#e8e2d0'],['wraith','#7a5ad8'],['beast','#7a3a1f'],['elemental','#3a8ad8'],['dragon','#2f6b4a'],['demon','#8b1a1a'],['tentacle','#e07bff']];
+function abyssWaves(f){ return f % 5 === 0 ? 1 : 1 + Math.min(4, Math.floor(abyssDepth(f) / 2)); }
 export function abyssState(){
     if (!global.eden){ return null; }
     if (!global.eden['ex_abyss'] || typeof global.eden.ex_abyss !== 'object'){
@@ -283,7 +297,7 @@ export function abyssUnlocked(){ return global.tech['descent'] >= 1; }
 function startAbyssArena(st){
     let f = st.floor + 1;
     let a = arenaCreate('abyss', {
-        theme: 'abyss', title: loc('ex3_abyss_title',[f]),
+        theme: 'abyss', title: loc('ex5_abyss_title',[loc(`ex5_depth_${abyssDepth(f)}`), f]),
         terrain: arenaTerrain('abyss', f * 97 + 13, { n: 7, extra: [{ t: 'void', x: W / 2 + rand(-20, 20), y: rand(20, H - 20), r: 5, power: 1.5 }] }),
         onUnitLost(side, n){ if (side === 'ally'){ soldierLost(st, n); } },
         onStep: abyssStep
@@ -296,9 +310,12 @@ function spawnAbyssFloor(a, st){
     let f = st.floor + 1;
     let hp = abyssHp(f), dmg = abyssDmg(f);
     let count = Math.min(16, 4 + Math.floor(f / 4));
-    let boss = f % 10 === 0;
-    let mini = f % 10 === 5;
-    spawnFoes(a, ['shade','stalker','wraith','shade','brute'], boss ? count - 4 : (mini ? count - 3 : count), hp, dmg);
+    let d = abyssDepth(f);
+    let guard = f % abyssDepthSize === 0;
+    let boss = f % 10 === 0 || guard;
+    let mini = f % 10 === 5 && !guard;
+    a._wave = 1;
+    spawnFoes(a, depthFoes[d % depthFoes.length], boss ? count - 4 : (mini ? count - 3 : count), hp, dmg);
     if (mini){
         // two mini bosses on every floor ending in 5
         for (let k = 0; k < 2; k++){
@@ -306,9 +323,9 @@ function spawnAbyssFloor(a, st){
         }
     }
     if (boss){
-        spawnBoss(a, { kind: 'demon', look: 'tentacle', label: loc('ex3_abyss_boss'), ai: 'ranged', range: 55, rate: 0.9, speed: 10, hp: hp * 18, power: dmg * 3, special: ['volley','snipe','summon'], color: '#3b0a52' });
+        spawnBoss(a, { kind: 'demon', look: depthBoss[d % depthBoss.length][0], label: loc(guard ? `ex5_guard_${d}` : 'ex3_abyss_boss'), ai: 'ranged', range: 55, rate: 0.9, speed: 10, hp: hp * (guard ? 30 : 18), power: dmg * (guard ? 3.5 : 3), special: ['volley','snipe','summon'], color: depthBoss[d % depthBoss.length][1] });
     }
-    a.title = loc('ex3_abyss_title',[f]);
+    a.title = loc('ex5_abyss_title',[loc(`ex5_depth_${d}`), f]);
     arenaBanner(a, boss ? loc('ex3_abyss_banner_boss') : loc('ex3_floor_n',[f]), 1.6);
 }
 function abyssStep(a, dt){
@@ -316,15 +333,27 @@ function abyssStep(a, dt){
     if (!st || !st.active){ return; }
     autoReinforce(a, st, 'abyss', dt);
     if (a.pause > 0){ return; }
-    if (arenaAlive(a, 'enemy') === 0){
+    if (arenaAlive(a, 'enemy') === 0 && a._wave < abyssWaves(st.floor + 1)){
+        // deeper floors send more than one wave
+        a._wave++;
+        a.pause = 0.8;
+        let f = st.floor + 1;
+        spawnFoes(a, depthFoes[abyssDepth(f) % depthFoes.length], Math.min(14, 4 + Math.floor(f / 6)), abyssHp(f), abyssDmg(f));
+        arenaBanner(a, loc('ex5_wave',[a._wave, abyssWaves(f)]), 1);
+    }
+    else if (arenaAlive(a, 'enemy') === 0){
         st.floor++;
-        let gain = Math.max(1, Math.round((1 + Math.floor(st.floor / 8)) * (st.floor % 10 === 0 ? 5 : (st.floor % 10 === 5 ? 2 : 1)) * (1 + exPermBonus('shards') / 100) * (1 + 0.1 * (stars() - 1))));
+        let loot = obAbyssLoot(st.floor, Math.min(20, Math.floor((st.floor - 1) / 25)));
+        if (st.floor % abyssDepthSize === 0 && st.floor <= abyssDepths * abyssDepthSize){
+            messageQueue(loc(`ex5_depth_story_${abyssDepth(st.floor)}`),'special',false,['progress']);
+        }
+        let gain = Math.max(1, Math.round((1 + Math.floor(st.floor / 20)) * (st.floor % 10 === 0 ? 5 : (st.floor % 10 === 5 ? 2 : 1)) * (1 + exPermBonus('shards') / 100) * (1 + 0.1 * (stars() - 1))));
         grant('shards', gain);
         let s = ex3();
         s.abyss_best = Math.max(s.abyss_best, st.floor);
         if (st.floor >= 100){ towerHooks.unlockAchieve('abyss_diver'); }
         global.stats['ex_best_void'] = Math.max(global.stats['ex_best_void'] || 0, st.floor);
-        st.log = loc('ex3_abyss_cleared',[st.floor, gain]);
+        st.log = loc('ex3_abyss_cleared',[st.floor, gain]) + (loot ? ` ${loc('ex5_loot',[loot])}` : '');
         if (global.settings.arpa && !global.settings.arpa['exvoid']){ global.settings.arpa['exvoid'] = true; }
         a.pause = 1.2;
         spawnAbyssFloor(a, st);
@@ -445,7 +474,11 @@ export const eclipsePerm = {
     ep_store:  { kind: 'storage', val: 1, base: 150 },
     ep_army:   { kind: 'army', val: 1, base: 200 },
     ep_growth: { kind: 'growth', val: 1, base: 200 },
-    ep_golem:  { kind: 'golem_perm', val: 4, base: 100 }
+    ep_golem:  { kind: 'golem_perm', val: 4, base: 100 },
+    ep_fists:  { kind: 'golem_rate_perm', val: 3, base: 140 },
+    ep_stride: { kind: 'golem_speed', val: 5, base: 90 },
+    ep_poise:  { kind: 'golem_poise', val: 1, base: 160 },
+    ep_mason:  { kind: 'golem_cheap', val: 2, base: 130 }
 };
 function permLvl(k){ return global.stats && global.stats.ex_ecl_perm && global.stats.ex_ecl_perm[k] ? global.stats.ex_ecl_perm[k] : 0; }
 export function eclipsePermCost(k){ return Math.round(eclipsePerm[k].base * (2.1 ** permLvl(k))); }
@@ -523,7 +556,7 @@ function golemStats(){
     // the Pharaoh's Blessing: +50% golem power for each Pyramid level beaten this run
     let power = 2e5 * (1 + (exPermBonus('golem') + eclipseBonus('golem_perm')) / 100) * (1 + eclipseBonus('golem_run') / 100) * (1 + 0.5 * (st.blessed || 0));
     // golems walk up and punch (melee); 10 hits stun one for 2.5 seconds
-    return { power: power, hp: 1e9, rate: 0.9 * (1 + eclipseBonus('golem_rate') / 100), range: 5, speed: 11, kind: 'golem', ai: 'melee', immortal: true, stunAfter: 10, r: 3.2 };
+    return { power: power, hp: 1e9, rate: 0.9 * (1 + (eclipseBonus('golem_rate') + eclipseBonus('golem_rate_perm')) / 100), range: 5, speed: 11 * (1 + eclipseBonus('golem_speed') / 100), kind: 'golem', ai: 'melee', immortal: true, stunAfter: 10 + eclipseBonus('golem_poise'), r: 3.2 };
 }
 function eclipseHp(f){ return 6e5 * (1.13 ** (f - 1)); }
 function startEclipseArena(st){
@@ -904,12 +937,14 @@ function bindAbyss(id){
         </div>
         <div class="has-text-advanced">${loc('ex3_abyss_info')}</div>
         <div class="has-text-advanced">{{ info() }}</div>
+        <div class="has-text-warning">{{ depth() }}</div>
         <div class="has-text-success">{{ st.log }}</div>`);
     let tick = { n: 0 };
     vBind({
         el: `#${id}`,
         data: { st: st, t: tick },
         methods: {
+            depth(){ this.t.n; let f = st.floor + 1, d = abyssDepth(f); return d >= abyssDepths ? loc('ex5_depth_last') : loc('ex5_depth_info',[d + 1, abyssDepths, loc(`ex5_depth_${d}`), (d + 1) * abyssDepthSize]); },
             free(){ this.t.n; return exFreeSoldiers().toLocaleString(); },
             send(n){ abyssSend(n < 0 ? exFreeSoldiers() : n); this.t.n++; },
             leave(){ abyssLeave(); this.t.n++; },
@@ -945,13 +980,13 @@ export function drawEclipseTab(){
         <div class="has-text-advanced">${loc('ex3_golem_info')}</div>
         <div class="has-text-advanced">{{ info() }}</div>
         <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex3_ecl_log_title')}</h3>
-        <div style="border:1px solid rgba(200,170,90,.35);border-radius:6px;padding:.3rem .5rem;max-height:9.5rem;overflow-y:auto;font-size:.9rem">
+        <div style="border:.0625rem solid rgba(128,128,128,.5);padding:.3rem .5rem;max-height:9.5rem;overflow-y:auto;font-size:.9rem">
             <div v-if="!feed().length" class="has-text-advanced">${loc('ex3_ecl_log_empty')}</div>
             <div v-for="(l, i) in feed()" :key="i" :class="i === 0 ? 'has-text-success' : 'has-text-advanced'">{{ l.text }}</div>
         </div>
         <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex3_eb_head')}</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
-            <div v-for="b in blds()" :key="b.k" :class="['ex-card', b.maxed ? 'ex-maxed' : (b.can ? 'ex-can' : 'ex-cant')]" style="border:1px solid rgba(200,170,90,.5);border-radius:6px;padding:.3rem .5rem">
+            <div v-for="b in blds()" :key="b.k" :class="['ex-card', b.maxed ? 'ex-maxed' : (b.can ? 'ex-can' : 'ex-cant')]" style="border:.0625rem solid rgba(128,128,128,.5);padding:.3rem .5rem">
                 <div class="has-text-warning">{{ b.name }} <span class="has-text-advanced">{{ b.lvl }}</span></div>
                 <div>{{ b.desc }}</div>
                 <button class="button is-small" style="white-space:normal;height:auto" :disabled="!b.can" @click="bld(b.k)">{{ b.cost }}</button>
@@ -959,7 +994,7 @@ export function drawEclipseTab(){
         </div>
         <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex3_eclipse_ups')}</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
-            <div v-for="u in ups()" :key="u.k" :class="['ex-card', u.maxed ? 'ex-maxed' : (u.can ? 'ex-can' : 'ex-cant')]" style="border:1px solid rgba(200,170,90,.5);border-radius:6px;padding:.3rem .5rem">
+            <div v-for="u in ups()" :key="u.k" :class="['ex-card', u.maxed ? 'ex-maxed' : (u.can ? 'ex-can' : 'ex-cant')]" style="border:.0625rem solid rgba(128,128,128,.5);padding:.3rem .5rem">
                 <div class="has-text-warning">{{ u.name }} <span class="has-text-advanced">{{ u.lvl }}</span></div>
                 <div>{{ u.desc }}</div>
                 <button class="button is-small" :disabled="!u.can" @click="up(u.k)">{{ u.cost }}</button>
@@ -968,7 +1003,7 @@ export function drawEclipseTab(){
         <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex4_ecl_res_head')}</h3>
         <div class="has-text-advanced">${loc('ex4_ecl_res_desc')}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
-            <div v-for="u in reslist()" :key="u.k" :class="['ex-card', u.done ? 'ex-maxed' : (u.can ? 'ex-can' : 'ex-cant')]" style="border:1px solid rgba(200,170,90,.5);border-radius:6px;padding:.3rem .5rem">
+            <div v-for="u in reslist()" :key="u.k" :class="['ex-card', u.done ? 'ex-maxed' : (u.can ? 'ex-can' : 'ex-cant')]" style="border:.0625rem solid rgba(128,128,128,.5);padding:.3rem .5rem">
                 <div class="has-text-warning">{{ u.name }}</div>
                 <div>{{ u.desc }}</div>
                 <div v-if="u.need" class="ex-need">{{ u.need }}</div>
@@ -978,7 +1013,7 @@ export function drawEclipseTab(){
         <h3 class="has-text-warning" style="margin-top:.6rem">${loc('ex4_ecl_perm_head')}</h3>
         <div class="has-text-advanced">${loc('ex4_ecl_perm_desc')}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem">
-            <div v-for="u in perms()" :key="u.k" :class="['ex-card', u.can ? 'ex-can' : 'ex-cant']" style="border:1px solid rgba(200,170,90,.5);border-radius:6px;padding:.3rem .5rem">
+            <div v-for="u in perms()" :key="u.k" :class="['ex-card', u.can ? 'ex-can' : 'ex-cant']" style="border:.0625rem solid rgba(128,128,128,.5);padding:.3rem .5rem">
                 <div class="has-text-warning">{{ u.name }} <span class="has-text-advanced">{{ u.lvl }}</span></div>
                 <div>{{ u.desc }}</div>
                 <button class="button is-small" :disabled="!u.can" @click="perm(u.k)">{{ u.cost }}</button>

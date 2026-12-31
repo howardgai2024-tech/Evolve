@@ -14,7 +14,8 @@ export const rites = {
     rite_names:   { kind: 'tax',     val: 3, base: 45 }
 };
 const maxLevel = 10;
-const makers = { void_lantern: 0.5, memory_well: 0.7, echo_vault: 1.5, void_anchor: 0.3, entropy_siphon: 0.4, bone_cathedral: 0.6, null_garden: 0.5, hollow_forge: 0.4 };
+const makers = { void_lantern: 0.5, memory_well: 0.7, echo_vault: 1.5, void_anchor: 0.3, entropy_siphon: 0.4, bone_cathedral: 0.6, null_garden: 0.5, hollow_forge: 0.4,
+    lantern_camp: 0.3, ash_watch: 0.3, dream_nets: 0.5, glass_library: 0.6, bone_dig: 0.7, dream_hostel: 0.8, soul_well: 1, still_spring: 1.2, heart_tap: 2 };
 
 function st(){
     if (!global.eden){ return null; }
@@ -83,7 +84,7 @@ export function oblivionPanel(){
             <div class="has-text-advanced">${loc('ex4_rites_desc')}</div>
             <div class="has-text-success">{{ head() }}</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem;margin-top:.3rem">
-                <div v-for="r in list()" :key="r.k" :class="['ex-card', r.maxed ? 'ex-maxed' : (r.can ? 'ex-can' : 'ex-cant')]" style="border:1px solid rgba(160,110,220,.5);border-radius:6px;padding:.3rem .5rem">
+                <div v-for="r in list()" :key="r.k" :class="['ex-card', r.maxed ? 'ex-maxed' : (r.can ? 'ex-can' : 'ex-cant')]" style="border:.0625rem solid rgba(128,128,128,.5);padding:.3rem .5rem">
                     <div class="has-text-warning">{{ r.name }} <span class="has-text-advanced">{{ r.lvl }}</span></div>
                     <div>{{ r.desc }}</div>
                     <button class="button is-small" :disabled="!r.can" @click="buy(r.k)">{{ r.cost }}</button>

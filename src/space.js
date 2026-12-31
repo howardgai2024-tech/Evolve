@@ -6450,6 +6450,15 @@ export const galaxy_ship_types = [
     }
 ];
 
+// a region shows the support of its main building, so that building needs saved data even if none was ever built
+export function needSupport(sec, key){
+    if (global[sec][key]){ return; }
+    Object.values(actions[sec] || {}).forEach(function(region){
+        if (!global[sec][key] && region && region[key] && region[key].struct){ initStruct(region[key]); }
+    });
+    if (!global[sec][key]){ global[sec][key] = { count: 0, on: 0, support: 0, s_max: 0 }; }
+}
+
 export function convertSpaceSector(part){
     let space = 'space';
     if (part.substr(0,4) === 'int_'){
@@ -6464,7 +6473,7 @@ export function convertSpaceSector(part){
     else if (part.substr(0,4) === 'tau_'){
         space = 'tauceti';
     }
-    else if (part.substr(0,5) === 'eden_'){
+    else if (part.substr(0,5) === 'eden_' || part.substr(0,4) === 'obl_'){
         space = 'eden';
     }
     return space;
@@ -6830,7 +6839,8 @@ function space(zone){
             if ((noHome && region !== 'spc_home') || !noHome){
                 if (spaceProjects[region].info['support']){
                     let support = spaceProjects[region].info['support'];
-                    if (!global.space[support].hasOwnProperty('support')){
+                    needSupport('space', support);
+                if (!global.space[support].hasOwnProperty('support')){
                         global.space[support]['support'] = 0;
                         global.space[support]['s_max'] = 0;
                     }
@@ -6923,6 +6933,7 @@ function deepSpace(){
 
             if (interstellarProjects[region].info['support']){
                 let support = interstellarProjects[region].info['support'];
+                needSupport('interstellar', support);
                 if (!global.interstellar[support].hasOwnProperty('support')){
                     global.interstellar[support]['support'] = 0;
                     global.interstellar[support]['s_max'] = 0;

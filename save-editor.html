@@ -199,7 +199,7 @@ a { color: var(--accent); }
   function suValid(tok){
     if (typeof tok !== 'string') return false;
     const p = tok.split('.');
-    return p.length === 2 && p[0].length >= 8 && exHash(SALT + p[0] + SALT) === p[1];
+    return p.length === 2 && p[0].length >= 8 && exHash('evolve-fanfork-su2' + p[0] + 'evolve-fanfork-su2') === p[1];
   }
   function isSuper(){
     if (suValid(suToken)) return true;

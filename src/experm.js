@@ -315,10 +315,10 @@ export function bizDo(k){
 exHooks.arpaPhysics = function(parent){
     if (!(global.tech['ex_skyscraper'] > 0)){ return; }
     let id = `exBiz${++uid}`;
-    parent.append(`<div id="${id}" style="margin:1rem 0;max-width:50rem;border:1px solid rgba(100,160,220,.5);border-radius:6px;padding:.5rem .7rem">
+    parent.append(`<div id="${id}" style="margin:1rem 0;max-width:50rem;border:.0625rem solid rgba(128,128,128,.5);padding:.5rem .7rem">
         <div style="display:flex;gap:.7rem;align-items:center">${skylineArt()}<div><h3 class="has-text-warning">${loc('ex3_biz_title')}</h3><div class="has-text-advanced">${loc('ex3_biz_desc')}</div></div></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.4rem;margin-top:.4rem">
-            <div v-for="a in acts()" :key="a.k" style="border:1px solid rgba(128,128,128,.35);border-radius:6px;padding:.3rem .5rem">
+            <div v-for="a in acts()" :key="a.k" style="border:.0625rem solid rgba(128,128,128,.5);padding:.3rem .5rem">
                 <div class="has-text-warning">{{ a.name }}</div><div>{{ a.desc }}</div>
                 <button class="button is-small" :disabled="!a.ready" @click="go(a.k)">{{ a.label }}</button>
             </div>
@@ -365,7 +365,7 @@ export function exShopPanel(shop, parent, opts){
         <div v-if="cur()" class="has-text-success" style="margin-bottom:.3rem">{{ cur() }}</div>
         <div v-if="trial()" class="has-text-danger">${loc('ex3_shop_trial')}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.4rem">
-            <div v-for="it in items()" :key="it.key" :class="['ex-card', it.maxed ? 'ex-maxed' : (it.can ? 'ex-can' : 'ex-cant')]" style="border:1px solid rgba(128,128,128,.4);border-radius:6px;padding:.35rem .5rem;display:flex;gap:.45rem;align-items:flex-start">
+            <div v-for="it in items()" :key="it.key" :class="['ex-card', it.maxed ? 'ex-maxed' : (it.can ? 'ex-can' : 'ex-cant')]" style="border:.0625rem solid rgba(128,128,128,.5);padding:.35rem .5rem;display:flex;gap:.45rem;align-items:flex-start">
                 <span v-html="it.icon"></span>
                 <div style="flex:1;min-width:0">
                     <div class="has-text-warning">{{ it.name }} <span class="has-text-advanced">{{ it.lvl }}</span></div>

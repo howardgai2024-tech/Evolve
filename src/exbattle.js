@@ -225,7 +225,7 @@ exHooks.modeBonus = function(kind){ return exModeBonus(kind); };
 // ------------------------------------------------------------------ panel UI
 export function exModePanel(m){
     setTimeout(function(){ bindPanel(m); }, 0);
-    return `<div id="exMode-${m}" class="ex-mode" style="border:1px solid rgba(200,120,60,.5);border-radius:6px;padding:.5rem .7rem;margin:.4rem 0;max-width:min(640px,100%);box-sizing:border-box;overflow-wrap:anywhere"></div>`;
+    return `<div id="exMode-${m}" class="ex-mode" style="border:.0625rem solid rgba(128,128,128,.5);padding:.5rem .7rem;margin:.4rem 0;max-width:min(640px,100%);box-sizing:border-box;overflow-wrap:anywhere"></div>`;
 }
 
 function bindPanel(m){
