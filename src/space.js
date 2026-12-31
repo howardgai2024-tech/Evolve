@@ -6720,7 +6720,7 @@ export function incrementStruct(c_action,sector){
         sector = 'space';
     }
     if (!global[sector][struct]){
-        global[sector][struct] = typeof c_action === 'object' ? c_action.struct().d : structDefinitions[struct];
+        global[sector][struct] = typeof c_action === 'object' ? c_action.struct().d : (structDefinitions[struct] || { count: 0 }); // never crash after the cost was paid
     }
     if (global.race['living_materials'] || global[sector][struct]['l_m']){
         global[sector][struct]['l_m'] = 0;

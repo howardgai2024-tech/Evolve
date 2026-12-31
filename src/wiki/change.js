@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.2.2`,
+        date: `12/31/2026`,
+        changes: [
+            `Bug fixes: the Hotel can be built again. Buying the first one took the resources but never added the Hotel.`
+        ]
+    },
+    {
         version: `3.2.1`,
         date: `12/31/2026`,
         changes: [

@@ -1604,7 +1604,7 @@ export const actions = {
             action(args){
                 if (payCosts($(this)[0])){
                     global['resource'][global.race.species].max += $(this)[0].citizens();
-                    incrementStruct('hotel','city');
+                    incrementStruct($(this)[0]);
                     return true;
                 }
                 return false;
