@@ -348,16 +348,30 @@ export function exBanner(key){
     return `<div class="ex-banner" style="margin:0.4rem 0;max-width:600px"><svg viewBox="0 0 600 90" width="100%" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${loc(`ex_banner_${key}`)}" style="display:block;border-radius:6px;max-height:90px">${banners[key] || ''}</svg></div>`;
 }
 
+// Progress bar used by perk and milestone cards (same look as the locked achievements)
+export function exProgressBar(cur, need, unit){
+    cur = Math.max(0, Math.min(Number(cur) || 0, need));
+    let pct = need > 0 ? Math.floor(cur / need * 100) : 0;
+    return `<span class="ex-ach-bar"><span style="width:${pct}%"></span></span><span class="ex-ach-pct">${cur.toLocaleString()} / ${need.toLocaleString()}${unit ? ` ${unit}` : ''} - ${pct}%</span>`;
+}
+
+// ---------------------------------------------------------------- Auto Research (perk from an Ascension, src/exautores.js)
+export function autoResUnlocked(){
+    return !!global.stats && (global.stats.ascend > 0 || !!(global.stats.achieve && global.stats.achieve['ascended']));
+}
+export function autoResOn(){
+    return !!global.settings['autoRes'] && autoResUnlocked();
+}
+
 // ---------------------------------------------------------------- Milestones panel (Perks tab and wiki)
 export function exMilestoneHTML(wiki){
     let html = `<div class="ex-milestones"><h3 class="has-text-warning" style="margin-top:1rem">${loc('ex_milestones_title')}</h3><div class="has-text-advanced" style="margin-bottom:.5rem">${loc('ex_milestones_desc')}</div>`;
     if (!wiki && global.race && global.race['divine_trial']){
         html += `<div class="has-text-danger">${loc('ex_milestones_trial')}</div>`;
     }
-    let pending = [];
+    let pending = '';
     exMilestones.forEach(function(m){
         let done = !wiki && exMilestoneDone(m);
-        let cur = wiki ? 0 : Math.min(m.get(), m.need);
         let bonus = Object.keys(m.b).map(function(k){ return loc(`ex_bonus_${k}`,[m.b[k]]); }).join(' ');
         if (wiki){
             html += `<div class="ex-ms" style="display:flex;align-items:center;gap:.7rem;margin:.35rem 0;padding:.35rem .6rem;text-align:left;border:.0625rem solid rgba(128,128,128,.5)">${exIcon(m.icon, true, 36)}<div><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span> <span class="has-text-advanced">${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}</span><div>${bonus}</div></div></div>`;
@@ -367,11 +381,11 @@ export function exMilestoneHTML(wiki){
             html += `<div class="achievement"><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span><span>${bonus}</span></div>`;
         }
         else {
-            pending.push(`<div class="has-text-advanced">${loc(`ex_ms_${m.key}`)}: ${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])} (${cur.toLocaleString()}/${m.need.toLocaleString()}) - ${bonus}</div>`);
+            pending += `<div class="achievement"><span class="has-text-warning">${loc(`ex_ms_${m.key}`)}</span><span>${bonus}</span><div class="perk has-text-advanced">${loc(`ex_ms_${m.key}_goal`,[m.need.toLocaleString()])}</div>${exProgressBar(m.get(), m.need)}</div>`;
         }
     });
-    if (!wiki && pending.length){
-        html += `<div style="margin-top:.4rem"><div class="has-text-caution">${loc('ex4_ms_pending')}</div>${pending.join('')}</div>`;
+    if (pending){
+        html += `<h3 class="has-text-warning" style="margin-top:1rem">${loc('ex4_ms_pending')}</h3>${pending}`;
     }
     html += `</div>`;
     return html;

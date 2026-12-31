@@ -6,7 +6,7 @@ import { universe_affixes, universe_types, piracy } from './space.js';
 import { monsters } from './portal.js';
 import { loc } from './locale.js'
 import { perkRank, scenarioAchieves } from './functions.js';
-import { exPerkData, exMilestoneHTML, towerHooks } from './expansion2.js';
+import { exPerkData, exMilestoneHTML, towerHooks, exProgressBar, autoResUnlocked } from './expansion2.js';
 import { exOwnedUpgrades } from './experm.js';
 
 const achieve_list = {
@@ -1557,6 +1557,19 @@ export const perkList = {
             loc(`wiki_perks_achievement_note_universe`,[`<span class="has-text-caution">${loc(`achieve_ascended_name`)}</span>`])
         ]
     },
+    auto_research: {
+        name: loc(`perk_auto_research`),
+        desc(){
+            return loc(`perk_auto_research_desc`);
+        },
+        active(){
+            return autoResUnlocked();
+        },
+        notes: [
+            loc(`perk_auto_research_note`),
+            loc(`perk_auto_research_note2`)
+        ]
+    },
     technophobe: {
         name: loc(`achieve_technophobe_name`),
         group: [
@@ -2862,30 +2875,76 @@ Object.keys(expansionPerkData).forEach(function(a){
     }
 });
 
+// Perks bought in ARPA (CRISPR genes and Blood Infusion): how much of the price you already hold
+function exPerkPrice(pool, stat, level){
+    let have = pool === 'genes' ? global.genes[stat] || 0 : global.blood[stat] || 0;
+    // '*' marks upgrades that can be bought over and over
+    let key = Object.keys(actions[pool]).find(g => actions[pool][g].grant[0] === stat && [Math.min(have + 1, level),'*'].includes(actions[pool][g].grant[1]));
+    let cost = key ? actions[pool][key].cost : {};
+    let cur = Object.keys(cost)[0];
+    if (!cur){ return [have, level]; }
+    let wallet = cur === 'Plasmid' && global.race.universe === 'antimatter' ? 'AntiPlasmid' : cur;
+    return [global.prestige[wallet] ? Math.floor(global.prestige[wallet].count) : 0, Number(cost[cur]()), loc(`resource_${wallet}${cur === 'Plasmid' ? '_plural' : ''}_name`)];
+}
+// How close a perk you don't have yet is: [current, needed, unit]
+function exPerkProgress(perk){
+    let ach = global.stats.achieve;
+    let steps = list => [list.filter(x => x).length, list.length];
+    switch (perk){
+        case 'mastery': return exPerkPrice('genes','challenge',2);
+        case 'doomed': return [global.stats.portals || 0, 1];
+        case 'harmonic': return [global['pillars'] ? Object.keys(global.pillars).length : 0, 1];
+        case 'auto_research': return [global.stats.ascend || 0, 1];
+        case 'novice': return steps([global.stats.feat['novice'], global.stats.mad > 0]);
+        case 'journeyman': return steps([global.stats.feat['journeyman'], global.stats.bioseed > 0]);
+        case 'adept': return steps([global.stats.feat['adept'], ['whitehole','eviltwin','canceled','heavy','pw_apocalypse'].some(a => ach[a])]);
+        case 'master': return steps([global.stats.feat['master'], ach['ascended'] && ach.ascended.l > 0]);
+        case 'grandmaster': return steps([global.stats.feat['grandmaster'], ach['corrupted'] && ach.corrupted.l > 0]);
+        // these need a 5 star achievement
+        case 'failed_history':
+        case 'overlord':
+        case 'adam_eve':
+            return [ach[perk] ? ach[perk].l : 0, 5, '★'];
+    }
+    if (achievements[perk]){ return exAchieveProgress(perk) || [0, 1]; }
+    let grants = pool => Object.keys(actions[pool]).some(g => actions[pool][g].grant[0] === perk);
+    if (grants('genes')){ return exPerkPrice('genes',perk,1); }
+    if (grants('blood')){ return exPerkPrice('blood',perk,1); }
+    return [0, 1];
+}
+
 export function drawPerks(){
     clearElement($('#perksPanel'));
     let perks = $('#perksPanel');
 
     let hasPerk = false;
+    let locked = [];
     Object.keys(perkList).forEach(function(perk){
         if (perkList[perk].hasOwnProperty('group')){
-            let isactive = false;
-            let gperk = $(`<div class="achievement"><span class="has-text-warning">${perkList[perk].name}</span></div>`);
-            perkList[perk].group.forEach(function(subperk){
-                if (subperk.active()){
-                    isactive = true;
-                    gperk.append($(`<div class="perk">${subperk.desc()}</div>`));
-                }
-            });
-            if (isactive){
+            let have = perkList[perk].group.filter(subperk => subperk.active()).length;
+            if (have > 0){
                 hasPerk = true;
+                let gperk = $(`<div class="achievement"><span class="has-text-warning">${perkList[perk].name}</span></div>`);
+                perkList[perk].group.forEach(function(subperk){
+                    let on = subperk.active();
+                    gperk.append($(`<div class="perk${on ? '' : ' ex-ach-locked'}">${subperk.desc(on ? undefined : true)}</div>`));
+                });
+                if (have < perkList[perk].group.length){
+                    gperk.append($(`<div>${exProgressBar(have, perkList[perk].group.length)}</div>`));
+                }
                 perks.append(gperk);
+            }
+            else {
+                locked.push(perk);
             }
         }
         else {
             if (perkList[perk].active()){
                 hasPerk = true;
                 perks.append($(`<div class="achievement"><span class="has-text-warning">${perkList[perk].name}</span><span>${perkList[perk].desc()}</span></div>`));
+            }
+            else {
+                locked.push(perk);
             }
         }
     });
@@ -2898,6 +2957,18 @@ export function drawPerks(){
     if (owned.length){
         perks.append($(`<h3 class="has-text-warning" style="margin-top:1rem">${loc('ex4_inf_title')}</h3>`));
         owned.forEach(o => perks.append($(`<div class="achievement"><span class="has-text-warning">${o.name} <span class="has-text-advanced">${o.lvl}</span></span><span>${o.desc}</span></div>`)));
+    }
+    // perks you don't have yet: greyed out, with how to get them and a progress bar
+    if (locked.length){
+        perks.append($(`<h3 class="has-text-warning" style="margin-top:1rem">${loc('perks_locked')}</h3>`));
+        locked.forEach(function(perk){
+            let p = perkList[perk];
+            let desc = p.hasOwnProperty('group') ? p.group.map(subperk => `<div class="perk">${subperk.desc(true)}</div>`).join('') : `<div class="perk">${p.desc(true)}</div>`;
+            let how = p.notes.length > 0 ? p.notes[0] : (achievements[perk] ? loc(`wiki_perks_achievement_note`,[achievements[perk].name]) : '');
+            let note = how ? `<div class="perk">${how}</div>` : '';
+            let prog = exPerkProgress(perk);
+            perks.append($(`<div class="achievement ex-ach-locked"><span class="has-text-grey">${p.name}</span>${desc}${note}${exProgressBar(prog[0], prog[1], prog[2])}</div>`));
+        });
     }
 }
 
@@ -2954,6 +3025,9 @@ export function drawStats(){
     }
     if (global.stats.apotheosis > 0){
         stats.append(`<div><span class="has-text-warning">${loc("achieve_stats_apotheosis_resets")}</span> {{ s.apotheosis | format }}</div>`);
+    }
+    if (global.stats.extinction > 0){
+        stats.append(`<div><span class="has-text-warning">${loc("achieve_stats_extinction_resets")}</span> {{ s.extinction | format }}</div>`);
     }
     if (global.stats.aiappoc > 0){
         stats.append(`<div><span class="has-text-warning">${loc("achieve_stats_aiappoc_resets")}</span> {{ s.aiappoc | format }}</div>`);

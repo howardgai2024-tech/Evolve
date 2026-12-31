@@ -176,6 +176,12 @@ const government_desc = (function(type){
         meritocracy: loc('govern_meritocracy_effect',govEffect.meritocracy()),
         ecotopia: loc('govern_ecotopia_effect',govEffect.ecotopia()),
         concord: loc('govern_concord_effect',govEffect.concord()),
+        monarchy: loc('govern_monarchy_effect',govEffect.monarchy()),
+        plutocracy: loc('govern_plutocracy_effect',govEffect.plutocracy()),
+        seasonal: loc('govern_seasonal_effect',govEffect.seasonal()),
+        demarchy: loc('govern_demarchy_effect',govEffect.demarchy()),
+        necrocracy: loc('govern_necrocracy_effect',govEffect.necrocracy()),
+        algocracy: loc('govern_algocracy_effect',govEffect.algocracy()),
     };
     let effect = desc[type];
     if (govV2() && type !== 'anarchy' && effect){
@@ -185,6 +191,8 @@ const government_desc = (function(type){
         }
         else { effect += ` ${loc('govern_v2_note')}`; }
     }
+    let now = govNow(type);
+    if (now){ effect += ` ${loc('govern_now',[now])}`; }
     if (global.race.universe === 'evil'){
         switch (type){
             case 'autocracy':
@@ -322,6 +330,52 @@ export const govEffect = {
         let know = 5;
         return [unified, global_prod, morale, army, know];
     },
+    // Governments whose bonus depends on how the run is going (see exGovProd and govBonusBase)
+    // Monarchy: production grows for as long as the same crown rules
+    monarchy(){
+        let production = global.tech['high_tech'] && global.tech['high_tech'] >= 12 ? 18 : 15;
+        let days = 2000;
+        let tax = govActive('organizer',0) ? 6 : 10;
+        return [production, days, tax];
+    },
+    // Plutocracy: production follows how full the treasury is
+    plutocracy(){
+        let production = global.tech['high_tech'] && global.tech['high_tech'] >= 12 ? 18 : 15;
+        let morale = govActive('organizer',0) ? 3 : 5;
+        return [production, morale];
+    },
+    // Seasonal Court: a different bonus each season (growth, food, taxes, Knowledge costs)
+    seasonal(){
+        let growth = 30;
+        let food = 30;
+        let tax = govActive('organizer',0) ? 25 : 20;
+        let know = global.tech['high_tech'] && global.tech['high_tech'] >= 12 ? 15 : 12;
+        return [growth, food, tax, know];
+    },
+    // Demarchy: a new council is drawn by lot every so many days, and each council is good at one thing
+    demarchy(){
+        let days = 100;
+        let army = govActive('organizer',0) ? 40 : 35;
+        let tax = govActive('organizer',0) ? 30 : 25;
+        let know = 15;
+        let food = 35;
+        let production = global.tech['high_tech'] && global.tech['high_tech'] >= 12 ? 18 : 15;
+        return [days, army, tax, know, food, production];
+    },
+    // Necrocracy: every citizen or soldier lost in battle this run adds a voice to the council
+    necrocracy(){
+        let production = global.tech['high_tech'] && global.tech['high_tech'] >= 12 ? 24 : 20;
+        let dead = 500;
+        let growth = govActive('organizer',0) ? 10 : 15;
+        return [production, dead, growth];
+    },
+    // Algocracy: the machines rule better the more spare power they have
+    algocracy(){
+        let production = global.tech['high_tech'] && global.tech['high_tech'] >= 16 ? 24 : 20;
+        let power = 500;
+        let morale = govActive('organizer',0) ? 6 : 10;
+        return [production, power, morale];
+    },
     dictator(){
         let stress = govActive('organizer',0) ? 25 : 30;
         let production = global.tech['high_tech'] && global.tech['high_tech'] >= 12 ? 12 : 10;
@@ -336,11 +390,12 @@ export const govEffect = {
 }
 
 // Government v2 (Government Reforms research): every government is reformed into its "II" tier.
-// Each number is either a bonus (raised by a quarter) or a drawback (halved).
+// Each number is either a bonus (raised by a quarter), a drawback (halved) or a neutral number that never changes ('n').
 const govV2Kinds = {
     autocracy: 'db', democracy: 'bd', oligarchy: 'db', theocracy: 'bdd', republic: 'bb', socialist: 'bbdd', corpocracy: 'bbbdb',
     technocracy: 'bdb', federation: 'bbb', magocracy: 'bb', dictator: 'dbb', tribal: 'bbd', stratocracy: 'bdd', meritocracy: 'bbd',
-    ecotopia: 'bbd', concord: 'bbbbb'
+    ecotopia: 'bbd', concord: 'bbbbb', monarchy: 'bnd', plutocracy: 'bd', seasonal: 'bbbb', demarchy: 'nbbbbb',
+    necrocracy: 'bnd', algocracy: 'bnd'
 };
 export function govV2(){ return global.tech['gov_v2'] ? true : false; }
 export function govTier(){ return global.tech['gov_v2'] ? global.tech.gov_v2 + 1 : 1; }
@@ -349,7 +404,8 @@ export const govV3Perk = {
     autocracy: ['army', 10], democracy: ['morale', 5], oligarchy: ['tax', 10], theocracy: ['morale', 5], republic: ['tax', 10],
     socialist: ['food', 10], corpocracy: ['tax', 15], technocracy: ['know', 5], federation: ['growth', 10], magocracy: ['know', 5],
     dictator: ['army', 10], tribal: ['food', 10], stratocracy: ['army', 10], meritocracy: ['know', 5], ecotopia: ['growth', 10],
-    concord: ['morale', 5]
+    concord: ['morale', 5], monarchy: ['morale', 5], plutocracy: ['tax', 15], seasonal: ['morale', 5], demarchy: ['morale', 5],
+    necrocracy: ['army', 10], algocracy: ['know', 5]
 };
 function govV3(kind){
     if (govTier() < 3 || !global.civic || !global.civic.govern){ return 0; }
@@ -363,7 +419,7 @@ Object.keys(govV2Kinds).forEach(function(k){
         if (!govV2()){ return r; }
         let kinds = govV2Kinds[k];
         let up = govTier() >= 3 ? 150 : 125, down = govTier() >= 3 ? 25 : 50;
-        return r.map(function(v, i){ return kinds[i] === 'd' ? Math.round(v * down) / 100 : Math.round(v * up) / 100; });
+        return r.map(function(v, i){ return kinds[i] === 'n' ? v : kinds[i] === 'd' ? Math.round(v * down) / 100 : Math.round(v * up) / 100; });
     };
 });
 
@@ -383,9 +439,106 @@ function govBonusBase(t, kind){
         case 'meritocracy': e = govEffect.meritocracy(); return kind === 'know' ? e[0] : (kind === 'food' ? -e[2] : 0);
         case 'ecotopia': e = govEffect.ecotopia(); return kind === 'food' ? e[0] : (kind === 'growth' ? e[1] : (kind === 'tax' ? -e[2] : 0));
         case 'concord': e = govEffect.concord(); return kind === 'army' ? e[3] : (kind === 'know' ? e[4] : 0);
+        case 'monarchy': return kind === 'tax' ? -govEffect.monarchy()[2] : 0;
+        case 'necrocracy': return kind === 'growth' ? -govEffect.necrocracy()[2] : 0;
+        case 'seasonal': {
+            let season = global.city.calendar ? global.city.calendar.season : -1;
+            return season >= 0 && govSeasons[season] === kind ? govEffect.seasonal()[season] : 0;
+        }
+        case 'demarchy': {
+            let c = govCouncils.indexOf(kind);
+            return c >= 0 && c === govCouncil() ? govEffect.demarchy()[c + 1] : 0;
+        }
     }
     return 0;
 };
+const govSeasons = ['growth','food','tax','know'];
+const govCouncils = ['army','tax','know','food','prod'];
+function govCouncil(){
+    let c = global.civic.govern['ex_council'];
+    return typeof c === 'number' && govCouncils[c] ? c : 0;
+}
+// Bonus to all production (percent) from the governments that depend on how the run is going
+export function exGovProd(type){
+    if (!global.civic || !global.civic.govern){ return 0; }
+    type = type || global.civic.govern.type;
+    let ruling = type === global.civic.govern.type;
+    let part = 0, max = 0;
+    switch (type){
+        case 'monarchy': {
+            let e = govEffect.monarchy();
+            max = e[0];
+            part = ruling && global.civic.govern['ex_type'] === type ? (global.civic.govern['ex_days'] || 0) / e[1] : 0;
+            break;
+        }
+        case 'plutocracy': {
+            let money = global.resource['Money'];
+            max = govEffect.plutocracy()[0];
+            part = money && money.max > 0 ? money.amount / money.max : 0;
+            break;
+        }
+        case 'demarchy':
+            max = govEffect.demarchy()[5];
+            part = ruling && govCouncils[govCouncil()] === 'prod' ? 1 : 0;
+            break;
+        case 'necrocracy': {
+            let e = govEffect.necrocracy();
+            max = e[0];
+            part = (global.stats.died || 0) / e[1];
+            break;
+        }
+        case 'algocracy': {
+            let e = govEffect.algocracy();
+            max = e[0];
+            part = (global.city['power'] || 0) / e[1];
+            break;
+        }
+    }
+    return +(max * Math.max(0, Math.min(1, part || 0))).toFixed(2);
+}
+// What a changing government gives right now, for its description
+function govNow(type){
+    let ruling = global.civic.govern.type === type;
+    switch (type){
+        case 'monarchy':
+        case 'plutocracy':
+        case 'necrocracy':
+        case 'algocracy':
+            return loc('govern_now_prod',[exGovProd(type)]);
+        case 'seasonal': {
+            let season = global.city.calendar ? global.city.calendar.season : -1;
+            return season >= 0 ? loc(`ex_bonus_${govSeasons[season]}`,[govEffect.seasonal()[season]]) : false;
+        }
+        case 'demarchy': {
+            if (!ruling){ return false; }
+            let c = govCouncil();
+            let val = govEffect.demarchy()[c + 1];
+            return govCouncils[c] === 'prod' ? loc('govern_now_prod',[val]) : loc(`ex_bonus_${govCouncils[c]}`,[val]);
+        }
+    }
+    return false;
+}
+// Runs once a day: counts how long the current government has ruled and draws the Demarchy's councils
+export function exGovDaily(){
+    let gov = global.civic && global.civic.govern;
+    if (!gov || !global.race || global.race.species === 'protoplasm'){ return; }
+    if (gov['ex_type'] !== gov.type){
+        gov['ex_type'] = gov.type;
+        gov['ex_days'] = 0;
+        delete gov['ex_council'];
+    }
+    else {
+        gov.ex_days = (gov.ex_days || 0) + 1;
+    }
+    if (gov.type === 'demarchy' && (typeof gov['ex_council'] !== 'number' || gov.ex_days % govEffect.demarchy()[0] === 0)){
+        // never the same council twice in a row
+        let last = typeof gov['ex_council'] === 'number' ? gov.ex_council : -1;
+        let pick = Math.floor(Math.random() * (last >= 0 ? govCouncils.length - 1 : govCouncils.length));
+        if (last >= 0 && pick >= last){ pick++; }
+        gov['ex_council'] = pick;
+        messageQueue(loc('govern_demarchy_council',[loc(`govern_demarchy_${govCouncils[pick]}`), govNow('demarchy')]),'info',false,['events','minor_events']);
+    }
+}
 export function exGovMorale(){
     if (!global.civic || !global.civic.govern){ return 0; }
     return govV3('morale') + exGovMoraleBase();
@@ -396,6 +549,8 @@ function exGovMoraleBase(){
         case 'stratocracy': return -govEffect.stratocracy()[1];
         case 'meritocracy': return govEffect.meritocracy()[1];
         case 'concord': return govEffect.concord()[2];
+        case 'plutocracy': return -govEffect.plutocracy()[1];
+        case 'algocracy': return -govEffect.algocracy()[2];
     }
     return 0;
 }
@@ -494,6 +649,7 @@ function govDescription(type){
     return loc(`govern_${type}_desc`);
 }
 
+const exGovTech = { monarchy: 'gov_mon', seasonal: 'gov_season', plutocracy: 'gov_pluto', necrocracy: 'gov_necro', demarchy: 'gov_demar', algocracy: 'gov_algo' };
 function drawGovModal(){
     $('#modalBox').append($(`<p id="modalBoxTitle" class="has-text-warning modalTitle">${loc('civics_government_type')}</p>`));
     let egg = easterEgg(6,10);
@@ -552,6 +708,12 @@ function drawGovModal(){
         if (global.tech['gov_merit'] && global.civic.govern.type !== 'meritocracy' && !global.race['warlord']){
             body.append($(`<button class="button gap" data-gov="meritocracy" @click="setGov('meritocracy')">${loc(`govern_meritocracy`)}</button>`));
         }
+        // governments whose bonus changes with the run
+        ['monarchy','seasonal','plutocracy','necrocracy','demarchy','algocracy'].forEach(function(g){
+            if (global.tech[exGovTech[g]] && global.civic.govern.type !== g && !global.race['warlord']){
+                body.append($(`<button class="button gap" data-gov="${g}" @click="setGov('${g}')">${loc(`govern_${g}`)}</button>`));
+            }
+        });
         // the Concord needs Federation researched first (and 1,000 Harmony the first time)
         // anyone who has ever been in the Concord keeps it unlocked
         if (global.civic.govern.type === 'concord'){

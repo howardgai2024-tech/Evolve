@@ -119,7 +119,11 @@ body.ex-lite .ex-lite-line, body.ex-noanim .ex-lite-line { display: block; }
 .achievement .ex-ach-pct { display: block; width: auto; font-size: .75rem; }
 .achievement .ex-ach-bar { display: block; width: 100%; max-width: 20rem; }
 .ex-ach-bar { display: block; height: .35rem; background: rgba(128,128,128,.35); border-radius: 3px; overflow: hidden; margin-top: .15rem; }
-.ex-ach-bar > span { display: block; height: 100%; background: #c9a43b; }
+.ex-ach-bar > span { display: block !important; margin: 0 !important; height: 100%; background: #c9a43b; }
+#perksPanel .achievement .ex-ach-bar { margin-left: .5rem; max-width: min(20rem, calc(100% - 1rem)); }
+#perksPanel .achievement .ex-ach-pct { margin-left: .5rem; }
+#resQueue.ex-autores-hide { display: none !important; }
+.ex-autores { margin: 0 0 .5rem 1rem; }
 `;
 function injectCss(){
     if (document.getElementById('ex3css')){ return; }

@@ -20,7 +20,7 @@ import { defineGovernor, govActive, removeTask, gov_tasks } from './governor.js'
 import { bioseed } from './resets.js';
 import { loadTab } from './index.js';
 import { perkRank } from './functions.js';
-import { exScenarioList, exScenarioUnlocked, exScenarioArt } from './expansion2.js';
+import { exScenarioList, exScenarioUnlocked, exScenarioArt, autoResOn } from './expansion2.js';
 
 export const actions = {
     evolution: {
@@ -6285,7 +6285,7 @@ export function checkCityRequirements(action){
     return isMet;
 }
 
-function checkTechPath(tech){
+export function checkTechPath(tech){
     let path = global.race['truepath'] ? 'truepath' : 'standard';
     if ((!techPath[path].includes(actions.tech[tech].era) && !actions.tech[tech].hasOwnProperty('path')) || (actions.tech[tech].hasOwnProperty('path') && !actions.tech[tech].path.includes(path))){
         return false;
@@ -6965,7 +6965,7 @@ function runAction(c_action,action,type){
                     }
                 }
                 else {
-                    if (!(c_action['no_queue'] && c_action['no_queue']()) && global.tech['r_queue']){
+                    if (!(c_action['no_queue'] && c_action['no_queue']()) && global.tech['r_queue'] && !autoResOn()){
                         if (global.r_queue.queue.length < global.r_queue.max){
                             let queued = false;
                             for (let tech in global.r_queue.queue){
@@ -10033,6 +10033,8 @@ export function resQueue(){
     }
     clearResDrag();
     clearElement($('#resQueue'));
+    // hidden while Auto Research is on; whatever was queued comes back when it is turned off
+    $('#resQueue').toggleClass('ex-autores-hide', autoResOn());
     $('#resQueue').append($(`
         <h2 class="has-text-success">${loc('research_queue')} ({{ queue.length }}/{{ max }})</h2>
         <span id="pauserqueue" class="${global.r_queue.pause ? 'pause' : 'play'}" role="button" @click="pauseRQueue()" :aria-label="pausedesc()"></span>

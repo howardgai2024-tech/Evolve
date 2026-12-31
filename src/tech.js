@@ -3301,6 +3301,127 @@ const techs = {
             return false;
         }
     },
+    // Governments whose bonus depends on how the run is going (src/civics.js, exGovProd)
+    ex_gov_mon: {
+        id: 'tech-ex_gov_mon',
+        title: loc('govern_monarchy'),
+        desc: loc('govern_monarchy'),
+        category: 'government',
+        era: 'civilized',
+        reqs: { govern: 1 },
+        not_trait: ['warlord'],
+        grant: ['gov_mon',1],
+        cost: {
+            Knowledge(){ return 2500; }
+        },
+        effect: loc('tech_ex_gov_effect',[loc('govern_monarchy')]),
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_gov_season: {
+        id: 'tech-ex_gov_season',
+        title: loc('govern_seasonal'),
+        desc: loc('govern_seasonal'),
+        category: 'government',
+        era: 'discovery',
+        reqs: { govern: 1, science: 4 },
+        not_trait: ['warlord', 'cataclysm', 'orbit_decayed'],
+        grant: ['gov_season',1],
+        cost: {
+            Knowledge(){ return 12000; }
+        },
+        effect: loc('tech_ex_gov_effect',[loc('govern_seasonal')]),
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_gov_pluto: {
+        id: 'tech-ex_gov_pluto',
+        title: loc('govern_plutocracy'),
+        desc: loc('govern_plutocracy'),
+        category: 'government',
+        era: 'industrialized',
+        reqs: { govern: 2, high_tech: 3 },
+        not_trait: ['warlord'],
+        grant: ['gov_pluto',1],
+        cost: {
+            Knowledge(){ return 29000; }
+        },
+        effect: loc('tech_ex_gov_effect',[loc('govern_plutocracy')]),
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_gov_necro: {
+        id: 'tech-ex_gov_necro',
+        title: loc('govern_necrocracy'),
+        desc: loc('govern_necrocracy'),
+        category: 'government',
+        era: 'globalized',
+        reqs: { govern: 2, high_tech: 4 },
+        not_trait: ['warlord'],
+        grant: ['gov_necro',1],
+        cost: {
+            Knowledge(){ return 58000; }
+        },
+        effect: loc('tech_ex_gov_effect',[loc('govern_necrocracy')]),
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_gov_demar: {
+        id: 'tech-ex_gov_demar',
+        title: loc('govern_demarchy'),
+        desc: loc('govern_demarchy'),
+        category: 'government',
+        era: 'early_space',
+        reqs: { govern: 3, high_tech: 7 },
+        not_trait: ['warlord'],
+        grant: ['gov_demar',1],
+        cost: {
+            Knowledge(){ return 95000; }
+        },
+        effect: loc('tech_ex_gov_effect',[loc('govern_demarchy')]),
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_gov_algo: {
+        id: 'tech-ex_gov_algo',
+        title: loc('govern_algocracy'),
+        desc: loc('govern_algocracy'),
+        category: 'government',
+        era: 'deep_space',
+        reqs: { govern: 3, high_tech: 10 },
+        not_trait: ['warlord'],
+        grant: ['gov_algo',1],
+        cost: {
+            Knowledge(){ return 340000; }
+        },
+        effect: loc('tech_ex_gov_effect',[loc('govern_algocracy')]),
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
     governor: {
         id: 'tech-governor',
         title: loc('tech_governor'),

@@ -3,6 +3,16 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.2.0`,
+        date: `12/31/2026`,
+        changes: [
+            `New: six governments whose bonus changes with your run. Monarchy (production grows the longer it rules), Seasonal Court (a different bonus each season), Plutocracy (production follows how full your treasury is), Necrocracy (production from soldiers lost this run), Demarchy (a new council drawn by lot every 100 days) and Algocracy (production from spare power). Each has its own research and works with both Government Reforms.`,
+            `New: the Autodidact perk, from completing an Ascension. It adds an Auto Research switch to the Research tab and Settings. While it is on, the research queue is hidden and any available research is bought as soon as you can afford it, cheapest first. Research that leads to a reset, makes you choose a path or costs prestige currency is left for you.`,
+            `Changes: the Perks tab lists the perks you do not have yet, greyed out, with how to get them and a progress bar. Milestones in progress are cards with progress bars.`,
+            `Changes: the Stats tab counts Final Silence (Oblivion) resets.`
+        ]
+    },
+    {
         version: `3.1.0`,
         date: `12/30/2026`,
         changes: [

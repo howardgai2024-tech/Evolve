@@ -1,6 +1,7 @@
 import { global } from './../vars.js';
 import { loc } from './../locale.js';
 import { govActive } from './../governor.js';
+import { govEffect } from './../civics.js';
 import { sideMenu, infoBoxBuilder, resourceName } from './functions.js';
 
 export function govPage(content){
@@ -225,6 +226,16 @@ export function govPage(content){
             }
         }
     };
+
+    // Fan fork governments: description plus the same effect text the game shows
+    ['monarchy','seasonal','plutocracy','necrocracy','demarchy','algocracy'].forEach(function (gov){
+        govs[gov] = {
+            paragraphs: 2,
+            break: [2],
+            text: { 1: `govern_${gov}_desc`, 2: `govern_${gov}_effect` },
+            para_data: { 2: govEffect[gov]() }
+        };
+    });
 
     Object.keys(govs).forEach(function (gov){
         infoBoxBuilder(mainContent,{ name: gov, template: 'government', label: loc(`govern_${gov}`), paragraphs: govs[gov].paragraphs, break: govs[gov].break, h_level: 2,

@@ -1321,7 +1321,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.1.0';
+global['version'] = '3.2.0';
 delete global['revision'];
 delete global['beta'];
 
@@ -1579,6 +1579,9 @@ if (typeof global.settings.sPackOn === 'undefined'){
 }
 if (typeof global.settings.qAny_res === 'undefined'){
     global.settings['qAny_res'] = false;
+}
+if (typeof global.settings.autoRes === 'undefined'){
+    global.settings['autoRes'] = false;
 }
 if (typeof global.settings.sPackMsg === 'undefined'){
     global.settings['sPackMsg'] = false;

@@ -418,6 +418,24 @@ const extraInformation = {
     magocracy: [
         loc(`wiki_tech_gov_unlock`,[loc(`govern_magocracy`)])
     ],
+    ex_gov_mon: [
+        loc(`wiki_tech_gov_unlock`,[loc(`govern_monarchy`)])
+    ],
+    ex_gov_season: [
+        loc(`wiki_tech_gov_unlock`,[loc(`govern_seasonal`)])
+    ],
+    ex_gov_pluto: [
+        loc(`wiki_tech_gov_unlock`,[loc(`govern_plutocracy`)])
+    ],
+    ex_gov_necro: [
+        loc(`wiki_tech_gov_unlock`,[loc(`govern_necrocracy`)])
+    ],
+    ex_gov_demar: [
+        loc(`wiki_tech_gov_unlock`,[loc(`govern_demarchy`)])
+    ],
+    ex_gov_algo: [
+        loc(`wiki_tech_gov_unlock`,[loc(`govern_algocracy`)])
+    ],
     governor: [
         loc(`wiki_tech_governor`)
     ],

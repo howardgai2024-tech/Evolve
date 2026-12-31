@@ -38,7 +38,9 @@ import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
 import { obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
 import { exCoreInit, exCoreDaily, exSaveHook } from './ex3.js';
-import { exGovMorale } from './civics.js';
+import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
+import { autoResTick } from './exautores.js';
+import { autoResOn } from './expansion2.js';
 godMigrate();
 scenarioClamp();
 trialSeal();
@@ -1036,6 +1038,11 @@ function fastLoop(){
         let concord = govEffect.concord()[1];
         breakdown.p['Global'][loc('govern_concord')] = `${concord}%`;
         global_multiplier *= 1 + (concord / 100);
+    }
+    let govProd = exGovProd();
+    if (govProd > 0){
+        breakdown.p['Global'][loc(`govern_${global.civic.govern.type}`)] = `${govProd}%`;
+        global_multiplier *= 1 + (govProd / 100);
     }
     if (global.genes['challenge'] && global.genes.challenge >= 2){
         let mastery = calc_mastery();
@@ -11264,7 +11271,11 @@ function midLoop(){
         }
 
         let blockGeneBuffer = false;
-        if (global.tech['r_queue'] && global.r_queue.display){
+        if (autoResOn()){
+            // Auto Research (Ascension perk) takes the place of the research queue
+            blockGeneBuffer = autoResTick();
+        }
+        else if (global.tech['r_queue'] && global.r_queue.display){
             let idx = -1;
             let c_action = false;
             let stop = false;
@@ -11729,6 +11740,7 @@ function longLoop(){
     exTowerDaily();
     exExpedTick();
     exCoreDaily();
+    exGovDaily();
     exDaily(messageQueue);
     exBattleTick();
     eventTick();
