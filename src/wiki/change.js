@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.2.3`,
+        date: `12/31/2026`,
+        changes: [
+            `Bug fixes: the page no longer slides up under the top bar and gets stuck there. The Events, Map and Trial tabs, the resource list and the message log all end above the bottom bar, and the Events scrollbar is no longer white.`,
+            `Bug fixes: Hell Sigils, Hell Embers, Abyss Shards and the other special currencies are at the end of the resource list, where they are no longer cut off.`,
+            `Bug fixes: "Update Available" only shows when this fork has a newer version. It was checking the original game's version, so it never went away.`
+        ]
+    },
+    {
         version: `3.2.2`,
         date: `12/31/2026`,
         changes: [

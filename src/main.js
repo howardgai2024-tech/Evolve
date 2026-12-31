@@ -13187,11 +13187,14 @@ function spyCaught(i){
 
 intervals['version_check'] = setInterval(function(){
     $.ajax({
-        url: 'https://pmotschmann.github.io/Evolve/package.json',
+        // the fork's own published version (sw.js names it), not the original game's
+        url: 'sw.js',
         type: 'GET',
-        dataType: 'json',
+        dataType: 'text',
+        cache: false,
         success: function(res){
-            if (res['version'] && res['version'] != global['version'] && !global['beta']){
+            let live = /evolve-fanfork-([\d.]+\d)/.exec(res);
+            if (live && live[1] !== global['version'] && !global['beta']){
                 $('#topBar .version > a').html(`<span class="has-text-warning">${loc(`update_avail`)}</span> v`+global.version+revision);
             }
         }

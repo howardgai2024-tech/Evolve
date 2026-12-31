@@ -102,7 +102,7 @@ const css = `
 #mainTabs > nav li.ex-hidden-tab { display: none !important; }
 #mainTabs .tabs ul { display: flex; flex-wrap: wrap; flex-shrink: 1; min-width: 0; }
 #mainTabs > nav.tabs li > a { padding-left: .75em; padding-right: .75em; }
-#mTabTrial, #mTabMap, #mTabEvent { height: calc(100vh - 7.5rem); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding-bottom: 3rem; }
+#mTabTrial, #mTabMap, #mTabEvent { height: calc(100vh - 7.5rem); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,.6) transparent; padding-right: .5rem; padding-bottom: 3rem; }
 #exEclipse, #arpaExVoid, #arpaExAltar { padding-bottom: 3rem; }
 .ex-card.ex-cant .button, .ex-card.ex-cant .button[disabled] { color: #d05555 !important; }
 .ex-card.ex-maxed .button { color: #d4af37 !important; }
@@ -138,16 +138,30 @@ function injectCss(){
 // extra lines: the end of the page is then below the window. Measure where each open tab starts and end it at the window's edge.
 function fitTabs(){
     if (document.hidden){ return; }
+    // leave room for the bar at the bottom, or the whole page becomes taller than the window and slides under the top bar
+    let bar = document.querySelector('.promoBar');
+    let below = (bar ? bar.offsetHeight : 20) + 4;
+    // the page itself has no scrollbar here, so if something scrolled it the player could never scroll it back
+    let page = document.scrollingElement;
+    if (page && page.scrollTop > 0 && window.innerWidth > 768 && getComputedStyle(document.documentElement).overflowY === 'hidden'){ page.scrollTop = 0; }
     let all = Array.from(document.querySelectorAll('.main .resTabs > section, #mTabTrial, #mTabMap, #mTabEvent')).filter(e => e.offsetParent !== null);
     all.forEach(function(el){
         // a tab that holds another row of tabs: the inner one gets the bottom padding
         el.classList.toggle('ex-outer', all.some(o => o !== el && el.contains(o)));
         let top = el.getBoundingClientRect().top + window.scrollY;
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement){ top += p.scrollTop; }
-        let room = Math.floor(window.innerHeight - top - 8);
+        let room = Math.floor(window.innerHeight - top - below);
         // very small or stacked (phone) layouts keep the stylesheet's height
         let h = room >= 200 ? `${room}px` : '';
         if (el.style.height !== h){ el.style.height = h; }
+    });
+    // the resource list and the message log also end above the bottom bar (max-height: the game sets their height itself)
+    ['resources','msgQueue'].forEach(function(id){
+        let el = document.getElementById(id);
+        if (!el){ return; }
+        let room = Math.floor(window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - below);
+        let h = window.innerWidth > 768 && room >= 100 ? `${room}px` : '';
+        if (el.style.maxHeight !== h){ el.style.maxHeight = h; }
     });
 }
 function startFitTabs(){
@@ -469,8 +483,9 @@ function sideCurrencies(){
         el = document.createElement('div');
         el.id = 'exSideCur';
         el.style.cssText = 'font-size:.8rem;padding:.2rem .4rem;border-top:1px solid rgba(255,255,255,.15)';
-        host.parentNode.insertBefore(el, host.nextSibling);
     }
+    // inside the scrolling list: below it, the column would be taller than the window
+    if (el.parentNode !== host || el.nextSibling){ host.appendChild(el); }
     let html = rows.map(r => `<div style="display:flex;justify-content:space-between;color:${r[1]}"><span>${loc(`ex3_cur_${r[0]}`)}</span><span>${Math.floor(e[r[0]]).toLocaleString()}</span></div>`).join('');
     if (el.dataset.h !== html){ el.dataset.h = html; el.innerHTML = html; }
 }
