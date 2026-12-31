@@ -183,11 +183,6 @@ window.EVOLVE_FORK_UPGRADES = [
     "max": 0
    },
    {
-    "k": "vp_hunger",
-    "name": "Void Hunger",
-    "max": 0
-   },
-   {
     "k": "vp_hollow",
     "name": "Hollow Space",
     "max": 0
@@ -210,6 +205,46 @@ window.EVOLVE_FORK_UPGRADES = [
    {
     "k": "vp_rift",
     "name": "Rift Echo",
+    "max": 0
+   },
+   {
+    "k": "cq_banner",
+    "name": "War Banners",
+    "max": 0
+   },
+   {
+    "k": "cq_tithe",
+    "name": "Conquered Tithes",
+    "max": 0
+   },
+   {
+    "k": "cq_fields",
+    "name": "Captured Fields",
+    "max": 0
+   },
+   {
+    "k": "cq_depots",
+    "name": "Captured Depots",
+    "max": 0
+   },
+   {
+    "k": "cq_cradles",
+    "name": "Settled Cradles",
+    "max": 0
+   },
+   {
+    "k": "cq_study",
+    "name": "Captured Libraries",
+    "max": 20
+   },
+   {
+    "k": "cq_glory",
+    "name": "Triumph Parades",
+    "max": 15
+   },
+   {
+    "k": "cq_spoils",
+    "name": "Spoils of War",
     "max": 0
    }
   ]
@@ -336,6 +371,26 @@ window.EVOLVE_FORK_UPGRADES = [
     "max": 3
    },
    {
+    "k": "ny_clover",
+    "name": "Four-Leaf Clover",
+    "max": 3
+   },
+   {
+    "k": "ny_calendar",
+    "name": "New Calendar",
+    "max": 3
+   },
+   {
+    "k": "ny_purse",
+    "name": "Lucky Purse",
+    "max": 3
+   },
+   {
+    "k": "ny_clock",
+    "name": "Midnight Clock",
+    "max": 3
+   },
+   {
     "k": "sp_seed",
     "name": "Golden Seed",
     "max": 3
@@ -397,16 +452,6 @@ window.EVOLVE_FORK_UPGRADES = [
    {
     "k": "ex_skyscraper",
     "name": "Skyscraper",
-    "max": 0
-   },
-   {
-    "k": "ex_shipyard",
-    "name": "Grand Shipyard",
-    "max": 0
-   },
-   {
-    "k": "ex_hotel",
-    "name": "Grand Hotel",
     "max": 0
    },
    {

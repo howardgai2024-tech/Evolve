@@ -1,6 +1,6 @@
 // Expansion 3.0 core: superusers, the Trial of the Gods seal, low-FPS lite mode, offline play (service worker),
 // the movable changelog, new random events (with temporary buffs) and pets.
-import { global, exTrialSeal, exIsSuper, exSuperMint } from './vars.js';
+import { global, exTrialSeal, exIsSuper, exSuperMint, webWorker, exTabClaim } from './vars.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
 import { messageQueue, vBind, drawPet } from './functions.js';
@@ -416,6 +416,19 @@ function eventTick(){
 }
 
 // ------------------------------------------------------------------ init / daily
+// this tab owns the save until the game is opened in another one; then it stops here and says so
+export function exTabStart(){
+    exTabClaim(function(){
+        webWorker.s = false;
+        if (webWorker.w){ webWorker.w.terminate(); }
+        let el = document.createElement('div');
+        el.id = 'exTabLost';
+        el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;text-align:center';
+        el.innerHTML = `<h2 class="has-text-warning" style="font-size:1.5rem">${loc('ex_tab_title')}</h2><p style="max-width:32rem">${loc('ex_tab_desc')}</p><button class="button">${loc('ex_tab_here')}</button>`;
+        el.querySelector('button').onclick = function(){ window.location.reload(); };
+        document.body.appendChild(el);
+    });
+}
 export function exCoreInit(){
     injectCss();
     startFitTabs();
@@ -443,34 +456,6 @@ function skStatus(){
     }
     el.textContent = t;
 }
-// Hell, Interstellar and Eden tabs: a bar of buttons that jump to each region, and room at the bottom so the last one can be reached
-function regionNav(){
-    ['space','interstellar','portal','eden','oblivion'].forEach(function(tab){
-        let host = document.getElementById(tab);
-        if (!host || host.offsetParent === null){ return; }
-        let regs = Array.from(host.querySelectorAll(':scope > .space')).filter(r => r.id && r.offsetParent !== null);
-        let navId = `exNav-${tab}`, nav = document.getElementById(navId);
-        if (regs.length < 3){ if (nav){ nav.remove(); } return; }
-        let sig = regs.map(r => r.id).join(',');
-        if (nav && nav.dataset.sig === sig){ return; }
-        if (!nav){
-            nav = document.createElement('div');
-            nav.id = navId;
-            nav.style.cssText = 'display:flex;flex-wrap:wrap;gap:.25rem;margin:.3rem 0';
-            host.insertBefore(nav, host.firstChild);
-        }
-        nav.dataset.sig = sig;
-        nav.innerHTML = '';
-        regs.forEach(function(r){
-            let h = r.querySelector('h3.name');
-            let b = document.createElement('button');
-            b.className = 'button is-small';
-            b.textContent = h ? h.textContent : r.id;
-            b.onclick = function(){ r.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-            nav.appendChild(b);
-        });
-    });
-}
 // sidebar: the permanent currencies you hold (only those you have earned)
 function sideCurrencies(){
     let e = global.stats && global.stats.ex3 ? global.stats.ex3 : null;
@@ -491,7 +476,6 @@ function sideCurrencies(){
 }
 export function exCoreDaily(){
     skStatus();
-    regionNav();
     sideCurrencies();
     eventTick();
     dayCount++;

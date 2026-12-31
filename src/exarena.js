@@ -483,7 +483,7 @@ export function arenaTerrain(theme, seed, opts){
     let list = [];
     let kinds = {
         tower: ['rock','lava','pillar'], abyss: ['void','rock','pillar'], eclipse: ['pillar','sand','rock'],
-        pyramid: ['wall','pillar','sand'], xmas: ['tree','snow','rock'], snow: ['tree','snow','rock'], spire: ['rock','pillar'], meadow: ['tree','water','rock'], beach: ['water','sand','rock'], harvest: ['tree','rock','pillar']
+        pyramid: ['wall','pillar','sand'], xmas: ['tree','snow','rock'], snow: ['tree','snow','rock'], spire: ['rock','pillar'], meadow: ['tree','water','rock'], beach: ['water','sand','rock'], harvest: ['tree','rock','pillar'], newyear: ['tree','rock','pillar']
     }[theme] || ['rock'];
     let n = opts.n || 7;
     for (let i = 0; i < n; i++){
@@ -508,7 +508,8 @@ const themes = {
     hellgate:{ bg: '#300404', bg2: '#4a0808', grid: 'rgba(255,90,30,.09)', title: '#ff7a3a' },
     meadow:  { bg: '#7cc05a', bg2: '#8fd06a', grid: 'rgba(255,255,255,.08)', title: '#1f4a12' },
     beach:   { bg: '#f0d890', bg2: '#e8cc7a', grid: 'rgba(120,90,30,.08)', title: '#6a4a10' },
-    harvest: { bg: '#2a1e10', bg2: '#3a2814', grid: 'rgba(255,150,40,.07)', title: '#ffb74d' }
+    harvest: { bg: '#2a1e10', bg2: '#3a2814', grid: 'rgba(255,150,40,.07)', title: '#ffb74d' },
+    newyear: { bg: '#141a3c', bg2: '#20264f', grid: 'rgba(255,220,120,.07)', title: '#ffd66b' }
 };
 const spireGround = {
     sand: '#5a4a2a', swamp: '#24391f', forest: '#1f3a1f', jungle: '#163a20', rocky: '#3c3a38', gravel: '#4a4640',
@@ -1025,7 +1026,7 @@ function drawEnemy(ctx, u, x, y, t, theme){
     let pal = {
         tower: ['#8b1a1a', '#ff4d2b', '#2a0505'], abyss: ['#4b1d6b', '#e07bff', '#12031c'],
         eclipse: ['#5a4a2a', '#ffd66b', '#1f1608'], pyramid: ['#6b5a3a', '#7cf2ff', '#1f1608'],
-        xmas: ['#1d4f8a', '#bfe9ff', '#0c2340'], hellgate: ['#6a0a0a', '#ffcc33', '#1a0000'], meadow: ['#7a4a2a', '#ffd23a', '#2a1a0a'], beach: ['#c0392b', '#fff', '#5a1a10'], harvest: ['#4a7a2a', '#ffb300', '#1a2a0a'], snow: ['#c0392b', '#ffffff', '#5a1010'], spire: ['#5a1f4a', '#ff9adf', '#1a0612']
+        xmas: ['#1d4f8a', '#bfe9ff', '#0c2340'], hellgate: ['#6a0a0a', '#ffcc33', '#1a0000'], meadow: ['#7a4a2a', '#ffd23a', '#2a1a0a'], beach: ['#c0392b', '#fff', '#5a1a10'], harvest: ['#4a7a2a', '#ffb300', '#1a2a0a'], newyear: ['#5b34c4', '#ffd23a', '#170b3a'], snow: ['#c0392b', '#ffffff', '#5a1010'], spire: ['#5a1f4a', '#ff9adf', '#1a0612']
     }[theme] || ['#8b1a1a', '#ff4d2b', '#2a0505'];
     let body = u.color || pal[0], eye = pal[1], dark = pal[2];
     ctx.save();

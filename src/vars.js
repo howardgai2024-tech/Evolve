@@ -1,4 +1,26 @@
-export var save = window.localStorage;
+// Two open tabs used to overwrite each other's save. Now the tab opened last owns it: older tabs stop and can't write.
+// (Pages that never claim the save, like the wiki, are not affected.)
+export const exTab = { id: '', lost: false, onLost: false };
+function exTabOwner(){ try { return window.localStorage.getItem('evolve-tab'); } catch (e){ return exTab.id; } }
+export function exTabCheck(){
+    if (exTab.id && !exTab.lost && exTabOwner() !== exTab.id){
+        exTab.lost = true;
+        if (exTab.onLost){ exTab.onLost(); }
+    }
+    return !exTab.lost;
+}
+export function exTabClaim(onLost){
+    exTab.id = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
+    exTab.onLost = onLost;
+    try { window.localStorage.setItem('evolve-tab', exTab.id); } catch (e){ exTab.id = ''; return; }
+    window.addEventListener('storage', function(e){ if (e.key === 'evolve-tab'){ exTabCheck(); } });
+    window.addEventListener('pageshow', exTabCheck);
+}
+export var save = {
+    getItem(k){ return window.localStorage.getItem(k); },
+    setItem(k, v){ if (exTabCheck()){ window.localStorage.setItem(k, v); } },
+    removeItem(k){ if (exTabCheck()){ window.localStorage.removeItem(k); } }
+};
 export var global = {
     seed: 1,
     warseed: 1,
@@ -1321,7 +1343,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.2.3';
+global['version'] = '3.3.0';
 delete global['revision'];
 delete global['beta'];
 

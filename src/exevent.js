@@ -1,6 +1,6 @@
 // Event tab: seasonal events that need a network connection. The real date comes from the Date header of
 // this game's own web server, so changing the computer clock does not start or extend an event.
-// Seasonal events: Spring Bloom (April), Summer Festival (July), Halloween (October) and Christmas (December).
+// Seasonal events: New Year Festival (January), Spring Bloom (April), Summer Festival (July), Halloween (October) and Christmas (December).
 // Each has its own currency, prizes, worldwide boss and fort game; quests and the rest of the tab are shared.
 import { global } from './vars.js';
 import { loc } from './locale.js';
@@ -50,6 +50,9 @@ function season(key, month, o){
     }, o);
 }
 export const exEvents = {
+    newyear:   season('newyear', 0, { cur: 'coin', theme: 'newyear', big: 1,
+        boss: { key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
+        game: { foe: 'imp', color: '#2f8f6a' } }),
     spring:    season('spring', 3, { cur: 'blossom', theme: 'meadow', big: 22,
         boss: { key: 'thorn-wyrm', tok: 'c69bd32b-1b70-4803-ae2e-0abaed22bc3c', look: 'plant', color: '#3f8a3a', minion: 'scarab', minionColor: '#7a5a2a' },
         game: { foe: 'hound', color: '#c86a2a' } }),
@@ -96,6 +99,15 @@ export const xmasPrizes = {
     north_star:  { cost: 350, kind: 'food',      val: 3, max: 3, perm: true, icon: 'nstar' },
     candy_forge: { cost: 400, kind: 'army',      val: 2, max: 3, perm: true, icon: 'forge' },
     frost_crown: { cost: 600, kind: 'morale',    val: 1, max: 3, perm: true, icon: 'crown' },
+    // New Year Festival
+    ny_resolve:   { cost: 250, kind: 'know',     val: 10, limited: true, icon: 'scroll', season: 'newyear' },
+    ny_toast:     { cost: 150, kind: 'morale',   val: 5,  limited: true, icon: 'toast', season: 'newyear' },
+    ny_rockets:   { cost: 200, kind: 'army',     val: 15, limited: true, icon: 'rocket', season: 'newyear' },
+    ny_feast:     { cost: 150, kind: 'growth',   val: 15, limited: true, icon: 'feast', season: 'newyear' },
+    ny_clover:    { cost: 350, kind: 'food',     val: 3, max: 3, perm: true, icon: 'clover', season: 'newyear' },
+    ny_calendar:  { cost: 400, kind: 'storage',  val: 2, max: 3, perm: true, icon: 'calendar', season: 'newyear' },
+    ny_purse:     { cost: 450, kind: 'tax',      val: 2, max: 3, perm: true, icon: 'purse', season: 'newyear' },
+    ny_clock:     { cost: 600, kind: 'morale',   val: 1, max: 3, perm: true, icon: 'clock', season: 'newyear' },
     // Spring Bloom
     sp_rain:      { cost: 150, kind: 'food',     val: 15, limited: true, icon: 'rain', season: 'spring' },
     sp_bees:      { cost: 150, kind: 'growth',   val: 15, limited: true, icon: 'bee', season: 'spring' },
@@ -501,7 +513,7 @@ function snowEnd(a, won){
     if (global.civic && global.civic.garrison){ global.civic.garrison.workers += snowFight.sent; }
     snowFight.sent = 0;
     let ev = current();
-    let msg = loc(won ? 'ex3_snow_won' : 'ex3_snow_lost');
+    let msg = sl(won ? 'ex3_snow_won' : 'ex3_snow_lost');
     if (won && ev){
         let day = ev.now.toISOString().slice(0, 10);
         if (ev.s.snow.day !== day){ ev.s.snow = { day: day, won: {} }; }
@@ -578,6 +590,16 @@ const art = {
     blossom: '<g fill="#f8a5c2">' + [0,72,144,216,288].map(a => `<ellipse cx="32" cy="18" rx="9" ry="13" transform="rotate(${a} 32 32)"/>`).join('') + '</g><circle cx="32" cy="32" r="7" fill="#ffd66b"/>',
     sunstone: '<path d="M32 6 L48 24 L32 58 L16 24z" fill="#ffb02e" stroke="#ffe27a" stroke-width="2"/><path d="M16 24 H48 M32 6 L26 24 L32 58 L38 24z" stroke="#ffe27a" stroke-width="1.5" fill="none"/>',
     candycorn: '<path d="M32 6 C44 20 50 40 48 56 H16 C14 40 20 20 32 6z" fill="#fff8e0"/><path d="M19 32 H45 C47 40 48 48 48 56 H16 C16 48 17 40 19 32z" fill="#ff9a1a"/><path d="M17 46 H47 C48 50 48 53 48 56 H16 C16 53 16 50 17 46z" fill="#ffd23a"/>',
+    coin: '<circle cx="32" cy="32" r="24" fill="#ffc83a" stroke="#c98a12" stroke-width="3"/><circle cx="32" cy="32" r="18" fill="none" stroke="#c98a12" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M32 18l4.2 8.8 9.6 1.2-7 6.7 1.8 9.6L32 39.6l-8.6 4.7 1.8-9.6-7-6.7 9.6-1.2z" fill="#fff3c0"/>',
+    // new year
+    scroll: '<rect x="16" y="10" width="32" height="44" rx="3" fill="#fff3d6"/><rect x="12" y="8" width="40" height="7" rx="3.5" fill="#d9b382"/><rect x="12" y="49" width="40" height="7" rx="3.5" fill="#d9b382"/><path d="M21 23 l2.5 3 4-5 M21 33 l2.5 3 4-5" stroke="#2e7d32" stroke-width="2.5" fill="none"/><path d="M31 24 h12 M31 34 h12 M22 43 h21" stroke="#8a6d3b" stroke-width="2"/>',
+    toast: '<g transform="rotate(-14 22 34)"><path d="M15 12 h12 l-2 20 a4 4 0 0 1 -8 0z" fill="#ffe27a" stroke="#fff" stroke-width="1.5"/><path d="M21 36 V52 M15 53 h12" stroke="#fff" stroke-width="2.5"/></g><g transform="rotate(14 42 34)"><path d="M37 12 h12 l-2 20 a4 4 0 0 1 -8 0z" fill="#ffe27a" stroke="#fff" stroke-width="1.5"/><path d="M43 36 V52 M37 53 h12" stroke="#fff" stroke-width="2.5"/></g><path d="M32 4 v6 M24 5 l3 5 M40 5 l-3 5" stroke="#ffd23a" stroke-width="2" stroke-linecap="round"/>',
+    rocket: '<path d="M32 4 L42 18 H22z" fill="#ffd23a"/><rect x="24" y="18" width="16" height="24" fill="#e53935"/><path d="M24 26 l16 -6 M24 36 l16 -6" stroke="#fff" stroke-width="3"/><path d="M27 42 h10 l-5 12z" fill="#ff9a1a"/><path d="M40 40 V60" stroke="#a0784a" stroke-width="2.5"/>',
+    feast: '<ellipse cx="32" cy="48" rx="26" ry="7" fill="#eceff1"/><path d="M14 46 a18 16 0 0 1 36 0z" fill="#b5651d"/><path d="M20 38 q12 -10 24 0" stroke="#d98a3d" stroke-width="3" fill="none"/><circle cx="14" cy="47" r="3" fill="#43a047"/><circle cx="50" cy="47" r="3" fill="#e53935"/><path d="M26 24 q3-5 0-10 M38 24 q3-5 0-10" stroke="#ddd" stroke-width="2" fill="none"/>',
+    clover: '<path d="M32 34 q2 14 10 24" stroke="#2e7d32" stroke-width="3.5" fill="none"/><g fill="#43a047" stroke="#2e7d32" stroke-width="1.5">' + [45,135,225,315].map(a => `<path d="M32 32 C22 24 22 10 28 10 Q32 10 32 15 Q32 10 36 10 C42 10 42 24 32 32z" transform="rotate(${a} 32 32)"/>`).join('') + '</g>',
+    calendar: '<rect x="10" y="14" width="44" height="42" rx="4" fill="#fff"/><path d="M10 26 V18 a4 4 0 0 1 4 -4 H50 a4 4 0 0 1 4 4 V26z" fill="#e53935"/><path d="M20 8 v10 M44 8 v10" stroke="#90a4ae" stroke-width="4" stroke-linecap="round"/><path d="M27 36 l6 -4 V50 M27 50 h12" stroke="#263238" stroke-width="3.5" fill="none"/>',
+    purse: '<path d="M22 20 Q32 26 42 20 C56 32 56 56 32 56 C8 56 8 32 22 20z" fill="#c62828"/><path d="M22 20 L18 10 Q32 16 46 10 L42 20 Q32 26 22 20z" fill="#e53935"/><path d="M21 21 Q32 27 43 21" stroke="#ffd23a" stroke-width="3" fill="none"/><circle cx="32" cy="41" r="8" fill="#ffc83a" stroke="#c98a12" stroke-width="2"/>',
+    clock: '<circle cx="32" cy="32" r="25" fill="#5b34c4" stroke="#ffd23a" stroke-width="3"/><circle cx="32" cy="32" r="19" fill="#f5f0ff"/>' + [0,30,60,90,120,150,180,210,240,270,300,330].map(a => `<path d="M32 15 v3" stroke="#5b34c4" stroke-width="2" transform="rotate(${a} 32 32)"/>`).join('') + '<path d="M32 32 V18 M32 32 L28.5 21" stroke="#263238" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="2.5" fill="#e53935"/>',
     // spring
     rain: '<path d="M14 30 a10 10 0 0 1 10 -12 a12 12 0 0 1 22 2 a8 8 0 0 1 4 16 H18 a8 8 0 0 1 -4 -6z" fill="#cfd8dc"/><path d="M20 44 l-3 8 M32 44 l-3 8 M44 44 l-3 8" stroke="#4fc3f7" stroke-width="3" stroke-linecap="round"/>',
     bee: '<ellipse cx="32" cy="36" rx="14" ry="10" fill="#ffd23a"/><path d="M26 27 v18 M34 26 v20" stroke="#222" stroke-width="4"/><ellipse cx="26" cy="22" rx="7" ry="5" fill="#e3f2fd" opacity=".9"/><ellipse cx="38" cy="22" rx="7" ry="5" fill="#e3f2fd" opacity=".9"/><circle cx="46" cy="36" r="2" fill="#222"/>',
@@ -631,8 +653,8 @@ function banner(){
 
 function seasonBanner(){
     let k = seasonKey, extra = '';
-    let sky = { spring: ['#7ec8f0','#d8f3ff'], summer: ['#2196f3','#bde8ff'], halloween: ['#120a2a','#3a1d4a'] }[k];
-    let ground = { spring: '#6fbf4a', summer: '#f3d58a', halloween: '#2e2410' }[k];
+    let sky = { spring: ['#7ec8f0','#d8f3ff'], summer: ['#2196f3','#bde8ff'], halloween: ['#120a2a','#3a1d4a'], newyear: ['#0a0f2e','#2b2260'] }[k];
+    let ground = { spring: '#6fbf4a', summer: '#f3d58a', halloween: '#2e2410', newyear: '#dfe8fb' }[k];
     if (k === 'spring'){
         for (let i = 0; i < 16; i++){ let x = 20 + i * 37, c = ['#f8a5c2','#ffd23a','#fff','#ce93d8'][i % 4]; extra += `<circle cx="${x}" cy="${104 + (i % 3) * 4}" r="4" fill="${c}"/><path d="M${x} 108 v8" stroke="#2e7d32" stroke-width="1.5"/>`; }
         for (let i = 0; i < 10; i++){ let x = (i * 61) % 600, d = 6 + i % 4; extra += `<ellipse cx="${x}" cy="0" rx="3" ry="2" fill="#f8bbd0"><animate attributeName="cy" from="-5" to="120" dur="${d}s" begin="-${i * 0.7}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${x + 30};${x}" dur="${d}s" repeatCount="indefinite"/></ellipse>`; }
@@ -641,6 +663,19 @@ function seasonBanner(){
     else if (k === 'summer'){
         extra += `<circle cx="520" cy="30" r="20" fill="#ffca28"/><path d="M0 92 Q75 84 150 92 T300 92 T450 92 T600 92 V102 H0z" fill="#29b6f6"><animate attributeName="d" values="M0 92 Q75 84 150 92 T300 92 T450 92 T600 92 V102 H0z;M0 92 Q75 100 150 92 T300 92 T450 92 T600 92 V102 H0z;M0 92 Q75 84 150 92 T300 92 T450 92 T600 92 V102 H0z" dur="3s" repeatCount="indefinite"/></path>
             <g transform="translate(40 40) scale(.9)">${art.sunstone}</g><g transform="translate(96 46) scale(.7)">${art.shell}</g><g transform="translate(440 40) scale(.8)">${art.boat}</g>`;
+    }
+    else if (k === 'newyear'){
+        // a snowy town at midnight under fireworks
+        for (let i = 0; i < 24; i++){ extra += `<circle cx="${(i * 97) % 600}" cy="${4 + (i * 31) % 60}" r="${0.6 + (i % 3) * 0.3}" fill="#fff" opacity=".7"/>`; }
+        for (let i = 0; i < 18; i++){
+            let x = i * 34, h = 16 + (i * 13) % 26;
+            extra += `<rect x="${x}" y="${100 - h}" width="26" height="${h}" fill="#141233"/><rect x="${x + 5}" y="${105 - h}" width="4" height="4" fill="#ffd66b"/><rect x="${x + 16}" y="${105 - h}" width="4" height="4" fill="${i % 3 ? '#ffd66b' : '#3a3568'}"/>`;
+        }
+        [[150,30,'#ff5a7a'],[235,18,'#ffd23a'],[390,24,'#5ad1ff'],[455,40,'#9cff7a'],[570,26,'#ff9df0']].forEach(function(f, i){
+            let rays = [0,45,90,135,180,225,270,315].map(a => `<path d="M0 -4 V-15" transform="rotate(${a})"/>`).join('');
+            extra += `<g transform="translate(${f[0]} ${f[1]})"><g stroke="${f[2]}" stroke-width="2" stroke-linecap="round">${rays}<animateTransform attributeName="transform" type="scale" values="0.1;1.2;1.4" dur="2.4s" begin="-${i * 0.5}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" dur="2.4s" begin="-${i * 0.5}s" repeatCount="indefinite"/></g></g>`;
+        });
+        extra += `<path d="M0 100 Q150 90 300 100 T600 96 V120 H0z" fill="${ground}"/><g transform="translate(36 44) scale(.9)">${art.coin}</g><g transform="translate(96 54) scale(.7)">${art.rocket}</g><g transform="translate(490 42) scale(1)">${art.clock}</g>`;
     }
     else {
         extra += `<circle cx="510" cy="32" r="18" fill="#fff8e1"/><circle cx="502" cy="28" r="18" fill="#120a2a"/>`;

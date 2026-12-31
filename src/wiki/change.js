@@ -3,6 +3,16 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.0`,
+        date: `12/31/2026`,
+        changes: [
+            `New: the New Year Festival, every January. Collect Lucky Coins, fight the Midnight Dragon (a worldwide boss with a shared online health bar), capture the firework stands in the Firework Show, finish daily quests and open a gift every day (extra big on January 1). It has four limited perks (New Year's Resolutions, Midnight Toast, Rocket Battery, New Year's Feast) and four permanent prizes (Four-Leaf Clover, New Calendar, Lucky Purse, Midnight Clock).`,
+            `Changes: the region buttons at the top of the space, Interstellar, Hell, Eden and Oblivion tabs are gone. They kept disappearing and coming back, which made the page jump up and down.`,
+            `Bug fixes: having the game open in two tabs no longer loses progress. The tab opened last keeps the save, and older tabs stop and say so.`,
+            `Bug fixes: the fort games of every season now end with their own message instead of the Christmas one.`
+        ]
+    },
+    {
         version: `3.2.3`,
         date: `12/31/2026`,
         changes: [

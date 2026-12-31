@@ -37,7 +37,7 @@ import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
 import { obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
-import { exCoreInit, exCoreDaily, exSaveHook } from './ex3.js';
+import { exCoreInit, exTabStart, exCoreDaily, exSaveHook } from './ex3.js';
 import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
 import { autoResTick } from './exautores.js';
 import { autoResOn } from './expansion2.js';
@@ -926,6 +926,7 @@ if (window.Worker){
         }
     }, false);
 }
+exTabStart();
 gameLoop('start');
 ex3();
 exBattleLoad();
