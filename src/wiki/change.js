@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.1`,
+        date: `12/31/2026`,
+        changes: [
+            `Changes: the New Year Festival has started early, on December 31. Everything you earn today carries on into January.`
+        ]
+    },
+    {
         version: `3.3.0`,
         date: `12/31/2026`,
         changes: [

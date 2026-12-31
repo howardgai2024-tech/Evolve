@@ -49,10 +49,15 @@ function season(key, month, o){
         end(now){ return Date.UTC(now.getUTCFullYear(), month + 1, 1); }
     }, o);
 }
+function newYearEarly(now){ return now.getTime() >= Date.UTC(2026, 11, 31, 22) && now.getTime() < Date.UTC(2027, 0, 1); }
 export const exEvents = {
     newyear:   season('newyear', 0, { cur: 'coin', theme: 'newyear', big: 1,
         boss: { key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
-        game: { foe: 'imp', color: '#2f8f6a' } }),
+        game: { foe: 'imp', color: '#2f8f6a' },
+        // the first festival opened early, on December 31, 2026; it is the same event as January 2027
+        active(now){ return now.getUTCMonth() === 0 || newYearEarly(now); },
+        id(now){ return `newyear${now.getUTCFullYear() + (newYearEarly(now) ? 1 : 0)}`; },
+        end(now){ return Date.UTC(now.getUTCFullYear() + (newYearEarly(now) ? 1 : 0), 1, 1); } }),
     spring:    season('spring', 3, { cur: 'blossom', theme: 'meadow', big: 22,
         boss: { key: 'thorn-wyrm', tok: 'c69bd32b-1b70-4803-ae2e-0abaed22bc3c', look: 'plant', color: '#3f8a3a', minion: 'scarab', minionColor: '#7a5a2a' },
         game: { foe: 'hound', color: '#c86a2a' } }),
