@@ -261,6 +261,52 @@ window.EVOLVE_FORK_UPGRADES = [
   ]
  },
  {
+  "title": "Divine Favor",
+  "note": "Permanent (stats.ex3.up_gods)",
+  "path": [
+   "stats",
+   "ex3",
+   "up_gods"
+  ],
+  "items": [
+   {
+    "k": "gd_memory",
+    "name": "Memory of Glory",
+    "max": 10
+   },
+   {
+    "k": "gd_keep",
+    "name": "Smuggled Treasures",
+    "max": 15
+   },
+   {
+    "k": "gd_echo",
+    "name": "Plasmid Echo",
+    "max": 10
+   },
+   {
+    "k": "gd_verse",
+    "name": "Across the Universes",
+    "max": 10
+   },
+   {
+    "k": "gd_mercy",
+    "name": "Mercy of the Gods",
+    "max": 10
+   },
+   {
+    "k": "gd_grace",
+    "name": "Divine Grace",
+    "max": 10
+   },
+   {
+    "k": "gd_gift",
+    "name": "Gift of Stone",
+    "max": 3
+   }
+  ]
+ },
+ {
   "title": "Leviathan Scales",
   "note": "Permanent (stats.ex3.up_lev)",
   "path": [

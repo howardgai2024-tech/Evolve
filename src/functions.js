@@ -1479,7 +1479,7 @@ export const calc_mastery = (function(){
             return mastery;
         }
         else if (global.genes['challenge'] && global.genes.challenge >= 2){
-            mastery = masteryType(global.race.universe);
+            mastery = masteryType(global.race.universe) + favorMastery();
             return mastery;
         }
         return 0;
@@ -1487,11 +1487,26 @@ export const calc_mastery = (function(){
 })();
 
 exHooks.mastery = function(){ return calc_mastery(); };
+exHooks.masteryRecalc = function(){ calc_mastery(true); };
+// Divine Favor: a share of the Mastery that normally doesn't count here. Achievements sealed away by a Trial are included.
+function favorMastery(){
+    let total = 0, verse = exHooks.favor('gods_verse') / 100, own = exHooks.favor('gods_mastery') / 100;
+    if (verse > 0){
+        ['standard','evil','antimatter','heavy','micro','magic'].forEach(function(u){
+            // only each universe's own part: the general part already counts everywhere
+            if (u !== global.race.universe){ total += masteryType(u, true, true, true).u * verse; }
+        });
+    }
+    if (own > 0 && global.race['divine_trial']){
+        total += Math.max(0, masteryType(global.race.universe, false, true, true) - masteryType(global.race.universe, false, true)) * own;
+    }
+    return total;
+}
 
-export function masteryType(universe,detailed,unmodified){
+export function masteryType(universe,detailed,unmodified,sealed){
     if (global.genes['challenge'] && global.genes.challenge >= 2){
         universe = universe || global.race.universe;
-        let ua_level = universeLevel(universe);
+        let ua_level = universeLevel(universe,sealed);
         let m_rate = universe === 'standard' ? 0.25 : 0.15;
         let u_rate = global.genes.challenge >= 3 ? 0.15 : 0.1;
         if (global.genes.challenge >= 4 && universe !== 'standard'){

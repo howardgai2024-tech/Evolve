@@ -224,7 +224,7 @@ export function eventBonus(kind){
     return total;
 }
 exHooks.eventBonus = function(kind){
-    return global.race && global.race['divine_trial'] ? 0 : eventBonus(kind);
+    return eventBonus(kind) * (global.race && global.race['divine_trial'] ? exHooks.favor('gods_perm') / 100 : 1);
 };
 
 // Once per long game loop: earn Candy Canes and resync the clock.

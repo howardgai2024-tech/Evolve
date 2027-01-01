@@ -7,7 +7,7 @@ import { loc } from './locale.js';
 
 // Late-bound helpers (set by functions.js once it has loaded) so this file never imports it.
 export const exHooks = {
-    obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
+    obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, favor(){ return 0; }, masteryRecalc(){}, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
 
 // Expansion 3.0: hooks for extower.js (kept here because this file always loads first)
 export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){}, renderSpace(){}, oceanGone(){} };
@@ -212,14 +212,16 @@ export const exMilestones = [
 export function exMilestoneDone(m){
     return m.get() >= m.need;
 }
-// Milestone perks are permanent, but like every other perk they are switched off during Trial of the Gods
+// Milestone perks are permanent, but like every other perk they are switched off during Trial of the Gods (except for the
+// share bought with Divine Favor)
 function milestoneBonus(kind){
-    if (global.race && global.race['divine_trial']){ return 0; }
+    let share = global.race && global.race['divine_trial'] ? exHooks.favor('gods_perm') / 100 : 1;
+    if (share <= 0){ return 0; }
     let total = 0;
     exMilestones.forEach(function(m){
         if (m.b[kind] && exMilestoneDone(m)){ total += m.b[kind]; }
     });
-    return total;
+    return total * share;
 }
 
 // ---------------------------------------------------------------- totals used by the game
@@ -234,7 +236,7 @@ export function exBonus(kind){
         });
     }
     let arpa = exHooks.arpaBonus(kind);
-    let pct = perk + (trial ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind);
+    let pct = perk + (trial && !global.race['divine_trial'] ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind);
     if (kind === 'know'){
         // the -1% Permanent Upgrades compound on top, past the usual 50% floor, and so does the Grand Observatory once
         // the floor is reached (it used to do nothing for anyone already at 50%)
@@ -249,7 +251,7 @@ export function exBonusParts(kind){
     if (!trial){ Object.keys(exPerkData).forEach(function(a){ if (exPerkData[a].t === kind){ perk += lvl(a) * exPerkData[a].v; } }); }
     return [
         [loc('tab_perks'), perk],
-        [loc('ex_milestones_title'), trial ? 0 : milestoneBonus(kind)],
+        [loc('ex_milestones_title'), trial && !global.race['divine_trial'] ? 0 : milestoneBonus(kind)],
         [loc('ex6_mod_buildings'), buildingBonus(kind)],
         [loc('ex6_mod_modes'), exHooks.modeBonus(kind)],
         [loc('ex6_mod_event'), exHooks.eventBonus(kind)],

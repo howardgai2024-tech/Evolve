@@ -1,5 +1,5 @@
 import { global, save, seededRandom, webWorker, clearSavedMessages, clearStates } from './vars.js';
-import { tagEvent, calcPrestige, updateResetStats } from './functions.js';
+import { tagEvent, calcPrestige, updateResetStats, messageQueue } from './functions.js';
 import { races, planetTraits } from './races.js';
 import { unlockAchieve, unlockFeat, checkAchievements, universeAffix, alevel } from './achieve.js';
 import { trialUnseal } from './functions.js';
@@ -8,6 +8,7 @@ import { skRecord } from './exskilled.js';
 import { exStarGain, exHooks, towerHooks } from './expansion2.js';
 import { levScales } from './extower.js';
 import { ex3 } from './experm.js';
+import { loc } from './locale.js';
 
 // Mutual Assured Destruction
 export function warhead(){
@@ -1559,7 +1560,22 @@ const expansionResetTier = {
     'mad': 1, 'bioseed': 2, 'cataclysm': 2, 'blackhole': 3, 'vacuum': 3, 'terraform': 3,
     'ascend': 4, 'ai apocalypse': 4, 'matrix': 4, 'retired': 4, 'descension': 5, 'eden': 5, 'apotheosis': 6, 'extinction': 6, 'abyssal': 5, 'transcend': 6, 'leviathan': 6
 };
+// Divine Favor for ending a Trial of the Gods run with this reset: the bigger the reset the more, plus 1 for every 2 God
+// Stones earned. A soft reset gives nothing, and neither does a save that was changed outside the game.
+export function trialFavor(type){
+    if (!global.race['divine_trial'] || global.race['ex_tainted']){ return 0; }
+    let tier = type === 'pharaoh' ? 5 : (expansionResetTier[type] || 1);
+    let stones = global.race['godstones'] && typeof global.race.godstones === 'object' ? global.race.godstones.earned || 0 : 0;
+    let n = [0, 1, 3, 6, 10, 16, 25][tier] + Math.floor(stones / 2);
+    return global.race.universe === 'micro' ? Math.max(1, Math.round(n / 4)) : n;
+}
 function expansionChallengeCheck(type){
+    let favor = trialFavor(type);
+    if (favor > 0){
+        ex3().favor += favor;
+        ex3().trials++;
+        messageQueue(loc('ex9_favor_won',[favor]),'special',false,['progress']);
+    }
     // Expansion: every Ascension and Apotheosis gives one permanent extra gene for the race lab (no cap)
     if (type === 'ascend' || type === 'apotheosis'){
         global.stats['ex_genes'] = (global.stats['ex_genes'] || 0) + 1;

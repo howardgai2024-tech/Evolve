@@ -11,6 +11,7 @@ import { highPopAdjust, production, teamster } from './prod.js';
 import { loc } from './locale.js';
 import { expMod } from './functions.js';
 import { perkRank } from './functions.js';
+import { exHooks } from './expansion2.js';
 
 export const resource_values = {
     Food: 5,
@@ -3022,6 +3023,11 @@ export function loadAlchemy(name,color,basic){
     }
 }
 
+// Plasmids that raise storage in a No Plasmids run: what your mutations allow, plus the share bought with Divine Favor
+function favorPlasmids(active, all){
+    return Math.min(all, (active || 0) + Math.floor(all * exHooks.favor('gods_plasmid') / 100));
+}
+
 export const spatialReasoning = (function(){
     var spatial = {};
     return function (value,type,recalc){
@@ -3036,6 +3042,7 @@ export const spatialReasoning = (function(){
             global.race['nerfed'] || '0',
             global.genes['store'] || '0',
             global.genes['bleed'] || '0',
+            exHooks.favor('gods_plasmid'),
             templeCount(false) || '0',
             templeCount(true) || '0',
             global.race['cataclysm'] ? global.race.cataclysm : '0',
@@ -3057,7 +3064,7 @@ export const spatialReasoning = (function(){
                     let raw = plasmids;
                     if (global.race['no_plasmid']){
                         let active = global.race.p_mutation + (global.race['wish'] && global.race['wishStats'] ? global.race.wishStats.plas : 0);
-                        raw = Math.min(active, plasmids);
+                        raw = favorPlasmids(active, plasmids);
                     }
                     else if (global.race['nerfed']){
                         raw = Math.floor(plasmids / (global.race.universe === 'antimatter' ? 2 : 5));
@@ -3212,6 +3219,7 @@ export const plasmidBonus = (function (){
             global.civic.govern.type,
             global.civic.professor.assigned,
             global.genes['bleed'] || '0',
+            exHooks.favor('gods_plasmid'),
             global.race['decayed'] || '0',
             global.race['gene_fortify'] || '0',
             global.tech['anthropology'] || '0',
@@ -3280,6 +3288,17 @@ export const plasmidBonus = (function (){
                     anti *= 2;
                 }
                 anti /= 3;
+            }
+
+            // Divine Favor: a share of the bonus all your Plasmids would give, where they don't (fully) work
+            let favor = exHooks.favor('gods_plasmid') / 100;
+            if (favor > 0){
+                let full = function(n){
+                    let cap = 250 + global.prestige.Phage.count;
+                    return n > cap ? (Math.log(cap + 50) - 3.91202) / 2.888 + Math.log(n + 1 - cap) / Math.LN2 / 250 : Math.max(0, (Math.log(Math.max(0, n) + 50) - 3.91202) / 2.888);
+                };
+                if (global.race['no_plasmid'] || global.race.universe === 'antimatter'){ standard += full(global.prestige.Plasmid.count) * favor; }
+                if (global.race.universe !== 'antimatter'){ anti += full(global.prestige.AntiPlasmid.count) / 3 * favor; }
             }
 
             if (global.race['nerfed']){

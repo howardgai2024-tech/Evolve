@@ -299,13 +299,20 @@ export const feats = {
     set_ulevel(al.uLvl);
 }
 
-export function universeLevel(universe){
+// sealed: also count what a Trial of the Gods has put away (stats.achieve_sealed)
+export function universeLevel(universe,sealed){
     universe = universe || global.race.universe;
     let affix = universeAffix(universe);
     let lvl = 0;
     let ulvl = 0;
+    let away = sealed && global.stats['achieve_sealed'] ? global.stats.achieve_sealed : false;
     Object.keys(achievements).forEach(function (achievement){
-        if (global.stats.achieve[achievement]){
+        if (away && away[achievement]){
+            let a = global.stats.achieve[achievement] || {}, b = away[achievement];
+            lvl += Math.min(10, Math.max(a.l || 0, b.l || 0));
+            ulvl += Math.min(10, Math.max(a[affix] || 0, b[affix] || 0));
+        }
+        else if (global.stats.achieve[achievement]){
             lvl += global.stats.achieve[achievement].l > 10 ? 10 : global.stats.achieve[achievement].l;
             if (global.stats.achieve[achievement][affix]){
                 ulvl += global.stats.achieve[achievement][affix] > 10 ? 10 : global.stats.achieve[achievement][affix];

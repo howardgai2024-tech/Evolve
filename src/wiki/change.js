@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.7.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New: Divine Favor, a prestige currency from the Trial of the Gods. End a Trial with any reset but a soft reset to earn it. Bigger resets and more God Stones give more.`,
+            `New: 7 Divine Favor perks in the CRISPR tab that bend the rules, such as a share of your Plasmids working where they normally don't, a share of the other universes' Mastery, and a share of your Mastery and permanent upgrades during a Trial.`
+        ]
+    },
+    {
         version: `3.6.4`,
         date: `1/1/2027`,
         changes: [

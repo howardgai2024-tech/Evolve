@@ -4,6 +4,7 @@
 // Everything lives in global.race.godstones, so it belongs to the current run and resets with it.
 import { global } from './vars.js';
 import { loc } from './locale.js';
+import { exHooks } from './expansion2.js';
 import { vBind, clearElement, messageQueue } from './functions.js';
 
 // Each Blessing has 5 levels; each level costs one God Stone.
@@ -98,7 +99,7 @@ export function godMigrate(){
 
 export function godState(){
     if (!global.race['godstones'] || typeof global.race.godstones !== 'object'){
-        global.race['godstones'] = { unlocked: false, stones: 0, earned: 0, set: 0, up: {} };
+        global.race['godstones'] = { unlocked: false, stones: exHooks.favor('gods_stone'), earned: 0, set: 0, up: {} };
     }
     Object.keys(godBlessings).forEach(function(b){
         if (typeof global.race.godstones.up[b] !== 'number'){
@@ -112,7 +113,10 @@ export function godState(){
 export function godPenalty(blessing){
     let b = godBlessings[blessing];
     let lvl = global.race['godstones'] && global.race.godstones.up ? (global.race.godstones.up[blessing] || 0) : 0;
-    return +(b.base + b.step * Math.min(lvl, godMaxLevel)).toFixed(4);
+    let v = b.base + b.step * Math.min(lvl, godMaxLevel);
+    // Divine Favor makes every penalty a little weaker (towards 1, or 0 for morale)
+    let none = blessing === 'spirit' ? 0 : 1;
+    return +(none + (v - none) * (1 - exHooks.favor('gods_mercy') / 100)).toFixed(4);
 }
 
 // Called every game tick: keeps the tab visible during a Trial and hands out stones for finished quest sets
@@ -155,6 +159,7 @@ export function drawTrialTab(){
         <h2 class="has-text-warning" style="font-size: 1.25rem;">${godArt.stone(30)}${loc('gods_title')}</h2>
         <div v-if="g.unlocked">${godArt.banner(true)}</div><div v-else>${godArt.banner(false)}</div>
         <p style="margin: 0.25rem 0 0.75rem 0;">${loc('gods_intro')}</p>
+        <p class="has-text-success" style="margin: 0 0 0.75rem 0;">${loc('ex9_favor_info')}</p>
         <div v-if="!g.unlocked">
             <p class="has-text-caution">${loc('gods_locked')}</p>
             <button class="button" style="margin-top: 0.5rem;" @click="awaken()" :disabled="!canAwaken()">${loc('gods_awaken',[fmt(godAltarCost.Knowledge), fmt(godAltarCost.Money)])}</button>
