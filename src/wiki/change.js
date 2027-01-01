@@ -3,6 +3,16 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.13.1`,
+        date: `1/1/2027`,
+        changes: [
+            `Fixed: a Trial of the Gods could be voided by the game itself, for example when starting as a slow, hyper or Junker race, or when changing an icon. A run that was voided before this update counts again.`,
+            `Fixed: dropping a scenario after picking the Trial of the Gods could remove genes it needs, so nothing you earned was Divine.`,
+            `Scenario achievements (such as Joyless and Steelen), Iron Will, What Is Best and Enlightenment can now be Divine in a Trial. Their perks keep their 5-star strength.`,
+            `Fixed: Divine stars earned in the Micro universe disappeared until the end of the Trial.`
+        ]
+    },
+    {
         version: `3.13.0`,
         date: `1/1/2027`,
         changes: [

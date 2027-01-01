@@ -136,17 +136,27 @@ export function exTrialSeal(state){
     state.race['ex_tgv'] = 1;
     state.race['ex_tg'] = exHash(JSON.stringify(state) + exSalt);
 }
+// The one way to save the running game. Anything that saves without sealing would void a Trial at the next page load
+export function saveGlobal(){
+    exTrialSeal(global);
+    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+}
 export function exTrialVerify(state){
-    if (!state || !state.race || !state.race['divine_trial'] || state.race['ex_tainted'] || exIsSuper()){ return true; }
+    if (!state || !state.race || !state.race['divine_trial'] || state.race['ex_tainted'] === 2 || exIsSuper()){ return true; }
     let tag = state.race['ex_tg'];
     if (!tag){
-        if (state.race['ex_tgv']){ state.race['ex_tainted'] = 1; state.race['ex_tainted_msg'] = 1; return false; }
+        if (state.race['ex_tgv']){ state.race['ex_tainted'] = 2; state.race['ex_tainted_msg'] = 1; return false; }
         return true;
     }
     delete state.race['ex_tg'];
     let ok = exHash(JSON.stringify(state) + exSalt) === tag;
     state.race['ex_tg'] = tag;
-    if (!ok){ state.race['ex_tainted'] = 1; state.race['ex_tainted_msg'] = 1; }
+    if (!ok){ state.race['ex_tainted'] = 2; state.race['ex_tainted_msg'] = 1; }
+    else if (state.race['ex_tainted'] === 1){
+        // before 3.13.1 the game could void a Trial by itself (see saveGlobal): those count again
+        delete state.race['ex_tainted'];
+        state.race['ex_tainted_msg'] = 2;
+    }
     return ok;
 }
 
@@ -1343,7 +1353,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.13.0';
+global['version'] = '3.13.1';
 delete global['revision'];
 delete global['beta'];
 
@@ -2365,7 +2375,7 @@ window.soft_reset = function reset(source){
     global.warseed = Math.rand(0,10000);
 
     global.stats['current'] = Date.now();
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 

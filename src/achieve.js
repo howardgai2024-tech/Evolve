@@ -5,7 +5,7 @@ import { actions } from './actions.js';
 import { universe_affixes, universe_types, piracy } from './space.js';
 import { monsters } from './portal.js';
 import { loc } from './locale.js'
-import { perkRank, scenarioAchieves } from './functions.js';
+import { perkRank, scenarioAchieves, scenRank } from './functions.js';
 import { exPerkData, exMilestoneHTML, towerHooks, exProgressBar, autoResUnlocked } from './expansion2.js';
 import { exOwnedUpgrades } from './experm.js';
 
@@ -340,6 +340,9 @@ export function universeAffix(universe){
     }
 }
 
+// these are earned in 5 steps instead of by stars: all 5 steps in a Trial of the Gods is Divine
+const fullRank = ['iron_will','what_is_best','enlightenment','equilibrium','planned_obsolescence'];
+function trialDivine(){ return global.race['divine_trial'] && !global.race['ex_tainted'] && alevel() >= 10 ? true : false; }
 export function unlockAchieve(achievement,small,rank,universe){
     if (global.race.universe !== 'micro' && small === true){
         return false;
@@ -348,7 +351,9 @@ export function unlockAchieve(achievement,small,rank,universe){
         global.settings.msgFilters.achievements.unlocked = true;
         global.settings.msgFilters.achievements.vis = true;
     }
-    let a_level = scenarioAchieves.includes(achievement) ? origAlevel() : alevel();
+    let divine = trialDivine();
+    let a_level = scenarioAchieves.includes(achievement) && !divine ? origAlevel() : alevel();
+    if (divine && rank === 5 && fullRank.includes(achievement)){ rank = 10; }
     let unlock = false;
     let redraw = false;
     if (typeof rank === "undefined" || rank > a_level){
@@ -396,6 +401,7 @@ export function unlockFeat(feat,small,rank){
         global.settings.msgFilters.achievements.vis = true;
     }
     let a_level = alevel();
+    if (rank === 5 && fullRank.includes(feat) && trialDivine()){ rank = 10; }
     if (typeof rank === "undefined" || rank > a_level){
         rank = a_level;
     }
@@ -1263,7 +1269,7 @@ export const perkList = {
     joyless: {
         name: loc(`achieve_joyless_name`),
         desc(wiki){
-            let bonus = wiki ? "2/4/6/8/10" : global.stats.achieve['joyless'] ? global.stats.achieve['joyless'].l * 2 : 2;
+            let bonus = wiki ? "2/4/6/8/10" : global.stats.achieve['joyless'] ? scenRank('joyless') * 2 : 2;
             return loc("achieve_perks_joyless",[bonus]);
         },
         active(){
@@ -1277,7 +1283,7 @@ export const perkList = {
     steelen: {
         name: loc(`achieve_steelen_name`),
         desc(wiki){
-            let bonus = wiki ? "2/4/6/8/10" : global.stats.achieve['steelen'] ? global.stats.achieve['steelen'].l * 2 : 2;
+            let bonus = wiki ? "2/4/6/8/10" : global.stats.achieve['steelen'] ? scenRank('steelen') * 2 : 2;
             return loc("achieve_perks_steelen",[bonus]);
         },
         active(){
@@ -1291,7 +1297,7 @@ export const perkList = {
     wheelbarrow: {
         name: loc(`achieve_wheelbarrow_name`),
         desc(wiki){
-            let bonus = wiki ? "2/4/6/8/10" : global.stats.achieve['wheelbarrow'] ? global.stats.achieve['wheelbarrow'].l * 2 : 2;
+            let bonus = wiki ? "2/4/6/8/10" : global.stats.achieve['wheelbarrow'] ? scenRank('wheelbarrow') * 2 : 2;
             return loc("achieve_perks_wheelbarrow",[bonus]);
         },
         active(){
@@ -1638,7 +1644,7 @@ export const perkList = {
             },
             {
                 desc(wiki){
-                    let bonus = wiki ? "4/8/12/16/20" : global.stats.achieve['technophobe'] ? global.stats.achieve.technophobe.l : 0;
+                    let bonus = wiki ? "4/8/12/16/20" : global.stats.achieve['technophobe'] ? scenRank('technophobe') : 0;
                     return loc("achieve_perks_technophobe5",[bonus]);
                 },
                 active(){
@@ -1798,7 +1804,7 @@ export const perkList = {
     escape_velocity: {
         name: loc(`achieve_escape_velocity_name`),
         desc(wiki){
-            let ev = wiki ? "2/4/6/8/10" : global.stats.achieve['escape_velocity'] ? global.stats.achieve.escape_velocity.h * 2 : 2;
+            let ev = wiki ? "2/4/6/8/10" : global.stats.achieve['escape_velocity'] ? scenRank('escape_velocity','h') * 2 : 2;
             return loc("achieve_perks_escape_velocity",[ev]);
         },
         active(){

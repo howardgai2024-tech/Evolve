@@ -1,4 +1,4 @@
-import { global, save, seededRandom, webWorker, keyMultiplier, keyMap, srSpeak, sizeApproximation, p_on, support_on, int_on, gal_on, spire_on, tmp_vars, setupStats, callback_queue } from './vars.js';
+import { global, save, seededRandom, webWorker, keyMultiplier, keyMap, srSpeak, sizeApproximation, p_on, support_on, int_on, gal_on, spire_on, tmp_vars, setupStats, callback_queue, saveGlobal } from './vars.js';
 import { loc } from './locale.js';
 import { skStart, skCanBuild, skPaid } from './exskilled.js';
 import { expPrestigeReq, expPrestige, landInfo, landWarMax, landRegionUnlocked, infLevel, isLandBuilding, landWeight, landSpaceRegion } from './functions.js';
@@ -22,6 +22,7 @@ import { loadTab } from './index.js';
 import { perkRank } from './functions.js';
 import { exScenarioList, exScenarioUnlocked, exScenarioArt, autoResOn } from './expansion2.js';
 import { towerHooks } from './expansion2.js';
+import { scenRank } from './functions.js';
 
 export const actions = {
     evolution: {
@@ -6129,6 +6130,8 @@ function setChallenge(challenge){
             }
         }
     }
+    // the Trial of the Gods needs all of its genes, whatever was picked or dropped after it
+    if (global.race['divine_trial']){ trialForceGenes(); }
     setChallengeScreen();
     challengeIcon();
 }
@@ -6225,6 +6228,8 @@ function setScenario(scenario){
             }
         }
     }
+    // the Trial of the Gods needs all of its genes, whatever was picked or dropped after it
+    if (global.race['divine_trial']){ trialForceGenes(); }
     setChallengeScreen();
     challengeIcon();
 }
@@ -9444,7 +9449,7 @@ function sentience(){
     }
 
     if (global.race['slow'] || global.race['hyper'] || global.race.species === 'junker'){
-        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+        saveGlobal();
         if (webWorker.w){
             webWorker.w.terminate();
         }
@@ -9502,7 +9507,7 @@ function exitSim(){
         global.race.species = 'protoplasm';
         delete global.race['simulation'];
 
-        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+        saveGlobal();
         if (webWorker.w){
             webWorker.w.terminate();
         }
@@ -10190,7 +10195,7 @@ export function bank_vault(){
         vault *= 1 + (global.blood.greed / 100);
     }
     if (global.stats.achieve['wheelbarrow']){
-        vault *= 1 + (global.stats.achieve.wheelbarrow.l / 50);
+        vault *= 1 + (scenRank('wheelbarrow') / 50);
     }
     if (global.race['inflation']){
         vault *= 1 + (global.race.inflation / 125);

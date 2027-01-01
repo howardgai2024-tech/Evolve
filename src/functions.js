@@ -263,7 +263,14 @@ window.exportGame = function exportGame(){
     addATime(Date.now());
     exTrialSeal(global);
     // Expansion 3.0: superusers get their token added to the end of the code (outside the save data)
-    return LZString.compressToBase64(ownScrub(global)) + (exHooks.exportSuffix ? exHooks.exportSuffix() : '');
+    let text = ownScrub(global);
+    if (global.race['divine_trial']){
+        // leaving your own names out changes the save: seal what is really exported
+        let copy = JSON.parse(text);
+        exTrialSeal(copy);
+        text = JSON.stringify(copy);
+    }
+    return LZString.compressToBase64(text) + (exHooks.exportSuffix ? exHooks.exportSuffix() : '');
 }
 
 function exRepairJson(text){
@@ -371,6 +378,7 @@ window.importGame = function importGame(data,utf16){
                 }
             }
         }
+        exTrialSeal(saveState);
         save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(saveState)));
         window.location.reload();
     }
@@ -2957,7 +2965,7 @@ export function calcGenomeScore(genome,wiki,tRanks){
         genes += wiki.technophobe * 4;
     }
     else if (global.stats.achieve['technophobe'] && global.stats.achieve.technophobe.l >= 1){
-        genes += global.stats.achieve.technophobe.l * 4;
+        genes += scenRank('technophobe') * 4;
     }
 
     let max_complexity = 1;
@@ -3791,8 +3799,14 @@ export function perkRank(a){
     return l >= 10 ? divinePerkRank : Math.min(l, 5);
 }
 
-// Scenario achievements only count the original challenge genes (max 5 stars), like the original game
+// Scenario achievements only count the original challenge genes (max 5 stars), like the original game. In a Trial of the
+// Gods they are Divine (10) like any other, but their perks stay at 5-star strength (scenRank)
 export const scenarioAchieves = ['joyless','steelen','wheelbarrow','dissipated','technophobe','lamentis','escape_velocity','failed_history','iron_will'];
+
+export function scenRank(a, affix){
+    let e = global.stats.achieve[a];
+    return e ? Math.min(e[affix || 'l'] || 0, 5) : 0;
+}
 
 // Expansion 3.0: the old City -> Science infinite upgrades became Permanent Upgrades (ARPA -> CRISPR, experm.js).
 // Their bonuses now come through exBonus, so this always returns 0.
@@ -4117,16 +4131,19 @@ export function trialSeal(){
     Object.keys(global.stats.achieve).forEach(function(name){
         let entry = global.stats.achieve[name];
         if (!entry || typeof entry !== 'object'){ return; }
-        if (!(entry.l >= 10)){
+        // in the micro universe the stars are only in the universe part, and l stays 0
+        let divine = Object.keys(entry).some(k => entry[k] >= 10);
+        if (!divine){
             trialMerge(global.stats.achieve_sealed, name, entry);
             delete global.stats.achieve[name];
             changed = true;
             return;
         }
         Object.keys(entry).forEach(function(k){
-            if (k !== 'l' && typeof entry[k] === 'number' && entry[k] < 10){
+            if (typeof entry[k] === 'number' && entry[k] < 10 && !(k === 'l' && entry.l === 0)){
                 trialMerge(global.stats.achieve_sealed, name, { [k]: entry[k] });
-                delete entry[k];
+                if (k === 'l'){ entry.l = 0; }
+                else { delete entry[k]; }
                 changed = true;
             }
         });
@@ -4208,7 +4225,7 @@ export function expSafety(){
     return expPrestige() >= expPrestigeNeed();
 }
 
-// Scenario achievements never go above 5 stars (original genes only). Trims any extra stars a
+// Scenario achievements never have 6 to 9 stars (original genes only; 10 is from a Trial). Trims any extra stars a
 // 2.0.1 save may have recorded, including ones set aside during Trial of the Gods.
 export function scenarioClamp(){
     [global.stats.achieve, global.stats['achieve_sealed']].forEach(function(store){
@@ -4216,7 +4233,7 @@ export function scenarioClamp(){
         scenarioAchieves.forEach(function(a){
             if (store[a] && typeof store[a] === 'object'){
                 Object.keys(store[a]).forEach(function(k){
-                    if (typeof store[a][k] === 'number' && store[a][k] > 5){
+                    if (typeof store[a][k] === 'number' && store[a][k] > 5 && store[a][k] < 10){
                         store[a][k] = 5;
                     }
                 });

@@ -1,4 +1,4 @@
-import { global, tmp_vars, save, message_logs, message_filters, webWorker, exIsSuper, exTrialSeal } from './vars.js';
+import { global, tmp_vars, save, message_logs, message_filters, webWorker, exIsSuper, saveGlobal } from './vars.js';
 import { exNamesMount } from './exnames.js';
 import { loc, locales } from './locale.js';
 import { setupStats, alevel } from './achieve.js';
@@ -129,8 +129,7 @@ export function mainVue(){
                         save.setItem('string_pack_name',fileName); save.setItem('string_pack',LZString.compressToUTF16(evt.target.result));
                         if (global.settings.sPackOn){
                             global.queue.rename = true;
-                            exTrialSeal(global);
-                            save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                            saveGlobal();
                             if (webWorker.w){
                                 webWorker.w.terminate();
                             }
@@ -150,8 +149,7 @@ export function mainVue(){
                     save.removeItem('string_pack');
                     if (global.settings.sPackOn){
                         global.queue.rename = true;
-                        exTrialSeal(global);
-                        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                        saveGlobal();
                         if (webWorker.w){
                             webWorker.w.terminate();
                         }
@@ -162,8 +160,7 @@ export function mainVue(){
             stringPackOn(){
                 if (save.getItem('string_pack')){
                     global.queue.rename = true;
-                    exTrialSeal(global);
-                    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                    saveGlobal();
                     if (webWorker.w){
                         webWorker.w.terminate();
                     }
@@ -187,8 +184,7 @@ export function mainVue(){
             lChange(locale){
                 global.settings.locale = locale;
                 global.queue.rename = true;
-                exTrialSeal(global);
-                save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                saveGlobal();
                 if (webWorker.w){
                     webWorker.w.terminate();
                 }
@@ -256,7 +252,7 @@ export function mainVue(){
             },
             icon(icon){
                 global.settings.icon = icon;
-                save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                saveGlobal();
                 if (webWorker.w){
                     webWorker.w.terminate();
                 }

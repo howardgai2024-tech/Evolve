@@ -393,8 +393,9 @@ export function exCoreInit(){
     applyLite(global.settings['exLite'] === 'on');
     requestAnimationFrame(fpsWatch);
     if (global.race && global.race['ex_tainted_msg']){
+        let back = global.race['ex_tainted_msg'] === 2;
         delete global.race['ex_tainted_msg'];
-        setTimeout(function(){ messageQueue(loc('ex3_trial_voided'),'danger',true,['progress']); }, 1500);
+        setTimeout(function(){ messageQueue(loc(back ? 'ex12_trial_back' : 'ex3_trial_voided'),back ? 'success' : 'danger',true,['progress']); }, 1500);
     }
 }
 let dayCount = 0;

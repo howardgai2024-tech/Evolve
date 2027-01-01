@@ -1,6 +1,6 @@
 // Name Editor (Settings): rename buildings, or any other text, for yourself. The names are kept in this browser only: they
 // are left out of save codes and save slots (see ownText and ownScrub in locale.js).
-import { global, save, webWorker, exTrialSeal } from './vars.js';
+import { global, save, webWorker, saveGlobal } from './vars.js';
 import { loc, locTrace, locEntries, ownText, ownClean, ownStoreKey } from './locale.js';
 import { actions } from './actions.js';
 
@@ -46,8 +46,7 @@ function store(names){
     if (Object.keys(names).length){ save.setItem(ownStoreKey, JSON.stringify(names)); }
     else { save.removeItem(ownStoreKey); }
     global.queue.rename = true;
-    exTrialSeal(global);
-    save.setItem('evolved', LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     if (webWorker.w){ webWorker.w.terminate(); }
     window.location.reload();
 }

@@ -1,4 +1,4 @@
-import { global, save, webWorker, p_on } from './vars.js';
+import { global, save, webWorker, p_on, saveGlobal } from './vars.js';
 import { loc } from './locale.js';
 import { vBind, clearElement, calcQueueMax, calcRQueueMax, calcPrestige, messageQueue, clearPopper, popCost } from './functions.js';
 import { unlockAchieve, alevel, universeAffix, unlockFeat } from './achieve.js';
@@ -5083,7 +5083,7 @@ const techs = {
             if (payCosts($(this)[0])){
                 if (global.race.universe === 'antimatter' && global.race['amexplode']){
                     unlockFeat('annihilation');
-                    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                    saveGlobal();
                     $('body').addClass('nuke');
                     let nuke = $('<div class="nuke"></div>');
                     $('body').append(nuke);

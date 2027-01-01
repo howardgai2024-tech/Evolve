@@ -17,6 +17,7 @@ import { perkRank } from './functions.js';
 import { exO, exProject } from './edenic.js';
 import { exBanner, towerHooks } from './expansion2.js';
 import { levPanel, levRetreat } from './extower.js';
+import { scenRank } from './functions.js';
 
 towerHooks.renderSpace = function(){ renderSpace(); };
 towerHooks.oceanGone = function(){ levRetreat(); };
@@ -4197,7 +4198,7 @@ const interstellarProjects = {
                 if (global.tech['roid_eject']){
                     r_mass += 0.225 * global.tech['roid_eject'] * (1 + (global.tech['roid_eject'] / 12));
                 }
-                let gWell = 1 + (global.stats.achieve['escape_velocity'] && global.stats.achieve.escape_velocity['h'] ? global.stats.achieve.escape_velocity['h'] * 0.02 : 0);
+                let gWell = 1 + (global.stats.achieve['escape_velocity'] && global.stats.achieve.escape_velocity['h'] ? scenRank('escape_velocity','h') * 0.02 : 0);
                 let output = powerModifier((20 + (r_mass - 8 + exotic * 10) * waves) * gWell);
                 if (output > 10000){
                     output = 10000 + (output - 10000) ** 0.975;
@@ -7612,7 +7613,7 @@ export function ascendLab(hybrid,wiki){
 
     let wikiVars = {
         ascended: {},
-        technophobe: global.stats.achieve['technophobe'] && global.stats.achieve.technophobe.l ? global.stats.achieve.technophobe.l : 0
+        technophobe: global.stats.achieve['technophobe'] && global.stats.achieve.technophobe.l ? scenRank('technophobe') : 0
     };
 
     if (isWiki){
@@ -8511,7 +8512,7 @@ export function terraformLab(wiki){
 
     let wikiVars = {
         ascended: {},
-        lamentis: global.stats.achieve['lamentis'] && global.stats.achieve.lamentis.l ? global.stats.achieve.lamentis.l : 0
+        lamentis: global.stats.achieve['lamentis'] && global.stats.achieve.lamentis.l ? scenRank('lamentis') : 0
     };
 
     if (wiki){
@@ -8681,7 +8682,7 @@ export function terraformLab(wiki){
 }
 
 function terraformScore(planet,wiki){
-    let pts = (planet.biome === 'eden' ? 0 : 10) + (global.stats.achieve['lamentis'] ? global.stats.achieve.lamentis.l * 10 : 0);
+    let pts = (planet.biome === 'eden' ? 0 : 10) + (global.stats.achieve['lamentis'] ? scenRank('lamentis') * 10 : 0);
     if (global.race['truepath']){ pts *= 2; }
     pts -= planet.traitlist.length ** 3;
     let ts = 0;

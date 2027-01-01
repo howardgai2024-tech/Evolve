@@ -1,4 +1,4 @@
-import { global, save, seededRandom, webWorker, intervals, keyMap, atrack, resizeGame, breakdown, sizeApproximation, keyMultiplier, power_generated, p_on, support_on, int_on, gal_on, spire_on, set_qlevel, quantum_level, callback_queue, active_rituals } from './vars.js';
+import { global, save, seededRandom, webWorker, intervals, keyMap, atrack, resizeGame, breakdown, sizeApproximation, keyMultiplier, power_generated, p_on, support_on, int_on, gal_on, spire_on, set_qlevel, quantum_level, callback_queue, active_rituals, saveGlobal } from './vars.js';
 import { loc } from './locale.js';
 import { unlockAchieve, checkAchievements, drawAchieve, alevel, universeAffix, challengeIcon, unlockFeat, checkAdept } from './achieve.js';
 import { gameLoop, vBind, popover, clearPopper, flib, tagEvent, timeCheck, arpaTimeCheck, timeFormat, powerModifier, resetResBuffer, modRes, initMessageQueue, messageQueue, calc_mastery, calcPillar, darkEffect, calcQueueMax, calcRQueueMax, buildQueue, shrineBonusActive, getShrineBonus, eventActive, easterEggBind, trickOrTreatBind, powerGrid, deepClone, addATime, exceededATimeThreshold, loopTimers, calcQuantumLevel, drawPet } from './functions.js';
@@ -36,10 +36,11 @@ import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
 import { obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
-import { exCoreInit, exTabStart, exCoreDaily, exSaveHook } from './ex3.js';
+import { exCoreInit, exTabStart, exCoreDaily } from './ex3.js';
 import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
 import { autoResTick } from './exautores.js';
 import { autoResOn } from './expansion2.js';
+import { scenRank } from './functions.js';
 godMigrate();
 scenarioClamp();
 trialSeal();
@@ -3305,7 +3306,7 @@ function fastLoop(){
         }
 
         if (global.stats.achieve['joyless']){
-            moraleCap += global.stats.achieve['joyless'].l * 2;
+            moraleCap += scenRank('joyless') * 2;
         }
 
         if (global.race['motivated']){
@@ -5207,7 +5208,7 @@ function fastLoop(){
 
                 let steel_base = 1;
                 if (global.stats.achieve['steelen'] && global.stats.achieve['steelen'].l >= 1){
-                    let steelen_bonus = (global.stats.achieve['steelen'].l * 2) / 100;
+                    let steelen_bonus = (scenRank('steelen') * 2) / 100;
                     steel_base *= (1 + steelen_bonus);
                 }
                 if (global.stats.achieve['lamentis'] && global.stats.achieve.lamentis.l >= 2){
@@ -11919,7 +11920,7 @@ function longLoop(){
                 hc = global.city.boot_camp.count;
             }
             if (global.race['rejuvenated'] && global.stats.achieve['lamentis']){
-                let bonus = global.stats.achieve.lamentis.l;
+                let bonus = scenRank('lamentis');
                 if (bonus > 5){ bonus = 5; }
                 hc += bonus;
             }
@@ -13047,8 +13048,7 @@ function longLoop(){
     global.stats['current'] = currentTimestamp;
     if (!global.race.hasOwnProperty('geck') && currentTimestamp - lastSaveTime >= 4000){
         lastSaveTime = currentTimestamp;
-        exSaveHook();
-        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+        saveGlobal();
     }
 
     if (global.race.species !== 'protoplasm' && (global.stats.days + global.stats.tdays) % 100000 === 99999){

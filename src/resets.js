@@ -1,4 +1,4 @@
-import { global, save, seededRandom, webWorker, clearSavedMessages, clearStates } from './vars.js';
+import { global, save, seededRandom, webWorker, clearSavedMessages, clearStates, saveGlobal } from './vars.js';
 import { tagEvent, calcPrestige, updateResetStats, messageQueue } from './functions.js';
 import { races, planetTraits } from './races.js';
 import { unlockAchieve, unlockFeat, checkAchievements, universeAffix, alevel } from './achieve.js';
@@ -86,7 +86,7 @@ export function warhead(){
             geology: geo
         });
         
-        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+        saveGlobal();
         window.location.reload();
     }
 }
@@ -228,7 +228,7 @@ export function bioseed(){
         geology: false
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -321,7 +321,7 @@ export function cataclysm_end(){
 
         global.race['start_cataclysm'] = 1;
         global.race['cataclysm'] = 1;
-        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+        saveGlobal();
         window.location.reload();
     }
 }
@@ -435,7 +435,7 @@ export function big_bang(){
         geology: false
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -535,7 +535,7 @@ export function vacuumCollapse(){
             geology: false
         });
 
-        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+        saveGlobal();
         window.location.reload();
     }
 }
@@ -638,7 +638,7 @@ export function ascend(){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -754,7 +754,7 @@ export function descension(){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -856,7 +856,7 @@ export function apotheosis(){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -1027,7 +1027,7 @@ function exReset(type){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -1118,7 +1118,7 @@ export function terraform(planet){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -1195,7 +1195,7 @@ export function aiApocalypse(){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -1281,7 +1281,7 @@ export function matrix(){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -1367,7 +1367,7 @@ export function retirement(){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
@@ -1453,7 +1453,7 @@ export function gardenOfEden(){
         geology: geo
     });
 
-    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+    saveGlobal();
     window.location.reload();
 }
 
