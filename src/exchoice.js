@@ -78,10 +78,9 @@ export function choiceTick(){
     if (!pool.length){ return; }
     s.id = pool[Math.floor(Math.random() * pool.length)];
     messageQueue(loc('ex7_choice_new',[loc(`ex7_${s.id}_title`)]),'caution',false,['events','major_events']);
-    if (global.settings['exChoiceQuiet']){ button(); }
-    else { choiceOpen(); }
+    button();
 }
-// the small button that brings a waiting question back
+// the small button that says a question is waiting; clicking it opens the question (it never opens by itself)
 function button(){
     if (document.getElementById('exChoice') || document.getElementById('exChoiceBtn')){ return; }
     let el = $(`<button id="exChoiceBtn" class="button is-warning" style="position:fixed;left:1rem;bottom:3.5rem;z-index:50">${loc('ex7_choice_button')}</button>`);
@@ -94,7 +93,9 @@ export function choiceOpen(){
     clean();
     let can = k => !c[`need${k}`] || affords(...c[`need${k}`]);
     let opt = k => `<div style="margin-top:.75rem"><button class="button is-fullwidth" data-pick="${k.toLowerCase()}" disabled style="height:auto;white-space:normal">${loc(`ex7_${s.id}_${k.toLowerCase()}`)}</button><div class="has-text-advanced">${loc(`ex7_${s.id}_${k.toLowerCase()}_info`)}</div><div class="has-text-danger" data-need="${k.toLowerCase()}"></div></div>`;
-    let el = $(`<div id="exChoice" class="modal is-active" role="dialog" aria-modal="true" aria-labelledby="exChoiceTitle" style="z-index:9990"><div class="modal-background"></div><div class="animation-content modal-content"><div class="modalBox"><p id="exChoiceTitle" class="has-text-warning modalTitle">${loc(`ex7_${s.id}_title`)}</p><div class="modalBody"><p>${loc(`ex7_${s.id}_text`)}</p>${opt('A')}${opt('B')}<div style="margin-top:1rem"><button class="button is-small" data-later="1">${loc('ex7_choice_later')}</button></div><label style="display:block;margin-top:.75rem"><input type="checkbox" data-quiet="1"${global.settings['exChoiceQuiet'] ? ' checked' : ''}> ${loc('ex7_choice_quiet')}</label></div></div></div></div>`);
+    // a small card in the corner, in the colours of the theme; it never opens by itself and the game stays usable
+    let bg = [document.body, document.documentElement].map(e => getComputedStyle(e).backgroundColor).find(x => x && x !== 'transparent' && !/, 0\)$/.test(x)) || '#222';
+    let el = $(`<div id="exChoice" role="dialog" aria-labelledby="exChoiceTitle" style="position:fixed;left:1rem;bottom:3.5rem;z-index:50;width:min(24rem,calc(100vw - 2rem));max-height:calc(100vh - 6rem);overflow-y:auto;padding:.9rem;border:.0625rem solid rgba(160,160,160,.6);border-radius:6px;background:${bg}"><p id="exChoiceTitle" class="has-text-warning" style="font-size:1.1rem">${loc(`ex7_${s.id}_title`)}</p><p>${loc(`ex7_${s.id}_text`)}</p>${opt('A')}${opt('B')}<div style="margin-top:.75rem"><button class="button is-small" data-later="1">${loc('ex7_choice_later')}</button></div></div>`);
     let refresh = function(){
         ['A','B'].forEach(function(k){
             let ok = can(k), n = c[`need${k}`], low = k.toLowerCase();
@@ -116,8 +117,7 @@ export function choiceOpen(){
         close();
         messageQueue(loc(`ex7_${id}_${k}_done${luck}`, luck ? out[0] : out),'info',false,['events','major_events']);
     });
-    el.find('[data-quiet]').on('change', function(){ global.settings['exChoiceQuiet'] = this.checked; });
-    el.find('[data-later], .modal-background').on('click', later);
+    el.find('[data-later]').on('click', later);
     $(document).on('keydown.exChoice', function(e){ if (e.key === 'Escape'){ later(); } });
     $('body').append(el);
 }

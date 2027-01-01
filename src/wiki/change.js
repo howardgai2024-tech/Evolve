@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.6.1`,
+        date: `1/1/2027`,
+        changes: [
+            `Decisions no longer pop up. You get a message and a small button in the corner, and the question only opens when you click it.`
+        ]
+    },
+    {
         version: `3.6.0`,
         date: `1/1/2027`,
         changes: [
