@@ -3,6 +3,17 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.9.0`,
+        date: `1/1/2027`,
+        changes: [
+            `Trial of the Gods: every reset now gives its own mix of Trial resources. Ascension also gives some Divine Ichor, and Apotheosis some Ascendant Sparks. The Trial tab lists what each reset gives.`,
+            `New: Cursed Stones, mostly from ending a Trial with a Demonic Infusion.`,
+            `New: Echoes of Oblivion, only from ending a Trial with the Oblivion reset, which also gives a lot of every other Trial resource.`,
+            `New: just holding Trial resources gives bonuses. The more you have, the less each one adds.`,
+            `Removed the Trial perks that gave more prestige resources (Divine Grace, Celestial Choir, Divine Fame and Crown of Ichor). What you spent on them is refunded.`
+        ]
+    },
+    {
         version: `3.8.0`,
         date: `1/1/2027`,
         changes: [

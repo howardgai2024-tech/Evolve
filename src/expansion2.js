@@ -7,7 +7,7 @@ import { loc } from './locale.js';
 
 // Late-bound helpers (set by functions.js once it has loaded) so this file never imports it.
 export const exHooks = {
-    obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, favor(){ return 0; }, masteryRecalc(){}, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
+    obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, favor(){ return 0; }, holdBonus(){ return 0; }, masteryRecalc(){}, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
 
 // Expansion 3.0: hooks for extower.js (kept here because this file always loads first)
 export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){}, renderSpace(){}, oceanGone(){} };
@@ -224,6 +224,40 @@ function milestoneBonus(kind){
     return total * share;
 }
 
+// ---------------------------------------------------------------- Trial of the Gods resources
+// What each reset gives when it ends a Trial. Every God Stone earned in the run adds 5% to all of it.
+export const trialResets = {
+    'mad':           { favor: 1 },
+    'bioseed':       { favor: 3 },
+    'cataclysm':     { favor: 4 },
+    'blackhole':     { favor: 6 },
+    'vacuum':        { favor: 7 },
+    'terraform':     { favor: 8 },
+    'ai apocalypse': { favor: 9, spark: 2 },
+    'matrix':        { favor: 10, spark: 2 },
+    'retired':       { favor: 10, spark: 3 },
+    'ascend':        { favor: 10, spark: 8, ichor: 2 },
+    'descension':    { favor: 12, curse: 8 },
+    'eden':          { favor: 14, ichor: 3 },
+    'abyssal':       { favor: 16, curse: 4 },
+    'pharaoh':       { favor: 16, curse: 3, spark: 2 },
+    'apotheosis':    { favor: 20, ichor: 8, spark: 3 },
+    'transcend':     { favor: 20, ichor: 4, spark: 4 },
+    'leviathan':     { favor: 20, spark: 3, ichor: 3, curse: 3 },
+    'extinction':    { favor: 40, spark: 14, ichor: 14, curse: 14, echo: 5 }
+};
+// {resource: amount} for ending the current run with this reset; empty outside a Trial and for saves changed outside the game
+export function trialGains(type){
+    let out = {};
+    if (!global.race['divine_trial'] || global.race['ex_tainted']){ return out; }
+    let base = trialResets[type] || { favor: 1 };
+    let stones = global.race['godstones'] && typeof global.race.godstones === 'object' ? global.race.godstones.earned || 0 : 0;
+    Object.keys(base).forEach(function(c){
+        out[c] = Math.max(1, Math.round(base[c] * (1 + stones * 0.05) * (global.race.universe === 'micro' ? 0.25 : 1)));
+    });
+    return out;
+}
+
 // ---------------------------------------------------------------- totals used by the game
 // perks from scenario achievements: off in Rationed Stars, Skilled Runs and the Trial (except for the share from Ascendant Sparks)
 function achievePerk(kind){
@@ -244,7 +278,7 @@ export function exBonus(kind){
     let trial = global.race && (global.race['divine_trial'] || global.race['rationed'] || skActive());
     let perk = achievePerk(kind);
     let arpa = exHooks.arpaBonus(kind);
-    let pct = perk + (trial && !global.race['divine_trial'] ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind);
+    let pct = perk + (trial && !global.race['divine_trial'] ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.holdBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind);
     if (kind === 'know'){
         // the -1% Permanent Upgrades compound on top, past the usual 50% floor, and so does the Grand Observatory once
         // the floor is reached (it used to do nothing for anyone already at 50%)
@@ -263,6 +297,7 @@ export function exBonusParts(kind){
         [loc('ex6_mod_modes'), exHooks.modeBonus(kind)],
         [loc('ex6_mod_event'), exHooks.eventBonus(kind)],
         [loc('ex6_mod_perm'), exHooks.permBonus(kind) + (kind === 'know' ? (1 - exHooks.permKnowMult()) * 100 : 0)],
+        [loc('ex9_hold_head'), exHooks.holdBonus(kind)],
         [loc('ex6_mod_pets'), exHooks.petBonus(kind)],
         [global.civic && global.civic.govern ? loc(`govern_${global.civic.govern.type}`) : '', exHooks.govBonus(kind)],
         [project ? loc(`arpa_projects_${project}_title`) : '', exHooks.arpaBonus(kind)]

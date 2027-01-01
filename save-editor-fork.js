@@ -295,11 +295,6 @@ window.EVOLVE_FORK_UPGRADES = [
     "max": 10
    },
    {
-    "k": "gd_grace",
-    "name": "Divine Grace",
-    "max": 10
-   },
-   {
     "k": "gd_gift",
     "name": "Gift of Stone",
     "max": 3
@@ -324,11 +319,6 @@ window.EVOLVE_FORK_UPGRADES = [
     "k": "as_quest",
     "name": "Easier Tasks",
     "max": 10
-   },
-   {
-    "k": "as_choir",
-    "name": "Celestial Choir",
-    "max": 15
    },
    {
     "k": "as_insight",
@@ -357,11 +347,6 @@ window.EVOLVE_FORK_UPGRADES = [
     "max": 2
    },
    {
-    "k": "ap_fame",
-    "name": "Divine Fame",
-    "max": 10
-   },
-   {
     "k": "ap_might",
     "name": "Might of a God",
     "max": 0
@@ -375,11 +360,6 @@ window.EVOLVE_FORK_UPGRADES = [
     "k": "ap_feast",
     "name": "Feast of the Gods",
     "max": 0
-   },
-   {
-    "k": "ap_crown",
-    "name": "Crown of Ichor",
-    "max": 10
    }
   ]
  },

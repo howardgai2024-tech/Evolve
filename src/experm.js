@@ -12,14 +12,26 @@ import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
 import { vBind, messageQueue } from './functions.js';
 
+const gonePerks = {
+    gd_grace: { store: 'up_gods',  cur: 'favor', base: 6 },
+    as_choir: { store: 'up_spark', cur: 'spark', base: 4 },
+    ap_fame:  { store: 'up_ichor', cur: 'ichor', base: 4 },
+    ap_crown: { store: 'up_ichor', cur: 'ichor', base: 5 }
+};
 export function ex3(){
     if (!global.stats['ex3'] || typeof global.stats.ex3 !== 'object'){ global.stats['ex3'] = {}; }
     let s = global.stats.ex3;
     ['perm','hg','up_tower','up_void','up_altar','up_conq','up_lev','up_gods','up_spark','up_ichor'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
-    ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord','scales','leviathan','lev_species','favor','trials','spark','ichor'].forEach(function(k){
+    ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord','scales','leviathan','lev_species','favor','trials','spark','ichor','curse','echo'].forEach(function(k){
         if (typeof s[k] !== 'number' || !isFinite(s[k])){ s[k] = 0; }
     });
     if (!s.toh_perk || typeof s.toh_perk !== 'object'){ s.toh_perk = {}; }
+    // perks that gave more prestige resources were removed in 3.9.0: give back what they cost
+    Object.keys(gonePerks).forEach(function(k){
+        let g = gonePerks[k], n = s[g.store][k] || 0;
+        for (let i = 0; i < n; i++){ s[g.cur] += Math.round(g.base * 1.6 ** i); }
+        delete s[g.store][k];
+    });
     // one-time move of the old City -> Science infinite upgrades into the permanent ones
     if (!s.migrated && global.city){
         Object.keys(exShops.perm.items).forEach(function(k){
@@ -102,7 +114,7 @@ export const exShops = {
             cq_spoils:  { kind: 'reward',    val: 2, base: 25 }
         }
     },
-    // Divine Favor, earned by ending a Trial of the Gods run with a reset (see trialFavor in resets.js). These work where
+    // Divine Favor, earned by ending a Trial of the Gods run with a reset (see trialGains in expansion2.js). These work where
     // nothing else does, also during the Trial itself
     gods: {
         store: 'up_gods', cur: 'favor',
@@ -112,7 +124,6 @@ export const exShops = {
             gd_echo:   { kind: 'gods_plasmid', val: 1, base: 4, max: 10 },
             gd_verse:  { kind: 'gods_verse',   val: 1, base: 4, max: 10 },
             gd_mercy:  { kind: 'gods_mercy',   val: 1, base: 5, max: 10 },
-            gd_grace:  { kind: 'reward',       val: 1, base: 6, max: 10 },
             gd_gift:   { kind: 'gods_stone',   val: 1, base: 10, max: 3 }
         }
     },
@@ -122,7 +133,6 @@ export const exShops = {
         items: {
             as_legacy:  { kind: 'gods_perk',    val: 1, base: 3, max: 15 },
             as_quest:   { kind: 'gods_quest',   val: 2, base: 3, max: 10 },
-            as_choir:   { kind: 'gods_harmony', val: 2, base: 4, max: 15 },
             as_insight: { kind: 'know',         val: 1, base: 4, max: 15 },
             as_bloom:   { kind: 'growth',       val: 3, base: 3 }
         }
@@ -132,11 +142,9 @@ export const exShops = {
         store: 'up_ichor', cur: 'ichor',
         items: {
             ap_birth:  { kind: 'gods_bless', val: 1,  base: 12, max: 2 },
-            ap_fame:   { kind: 'gods_favor', val: 10, base: 4, max: 10 },
             ap_might:  { kind: 'army',       val: 3,  base: 3 },
             ap_vault:  { kind: 'storage',    val: 3,  base: 4 },
-            ap_feast:  { kind: 'food',       val: 4,  base: 3 },
-            ap_crown:  { kind: 'reward',     val: 2,  base: 5, max: 10 }
+            ap_feast:  { kind: 'food',       val: 4,  base: 3 }
         }
     },
     leviathan: {
@@ -247,6 +255,26 @@ export function godFavor(kind){
     return total;
 }
 exHooks.favor = godFavor;
+// Just holding a Trial resource gives a bonus: mult x ln(1 + amount / div), so each one adds less than the one before.
+// Works during a Trial too. Echoes of Oblivion raise everything at once.
+export const trialHold = {
+    favor: { kinds: ['food'],    mult: 4,   div: 10 },
+    spark: { kinds: ['know'],    mult: 2,   div: 5 },
+    ichor: { kinds: ['storage'], mult: 4,   div: 5 },
+    curse: { kinds: ['army'],    mult: 5,   div: 5 },
+    echo:  { kinds: ['food','storage','army','tax','growth'], mult: 3, div: 3 }
+};
+export function holdValue(cur, n){
+    let h = trialHold[cur];
+    return n > 0 ? +(h.mult * Math.log(1 + n / h.div)).toFixed(2) : 0;
+}
+export function holdBonus(kind){
+    if (shopsOff()){ return 0; }
+    let s = ex3(), total = 0;
+    Object.keys(trialHold).forEach(function(c){ if (trialHold[c].kinds.includes(kind)){ total += holdValue(c, s[c]); } });
+    return total;
+}
+exHooks.holdBonus = holdBonus;
 // how much of the other permanent bonuses is left: nothing during a Trial, except for the share bought with Divine Favor
 function trialShare(){ return trial() ? godFavor('gods_perm') / 100 : 1; }
 
@@ -522,6 +550,35 @@ export function shopIcon(kind, size){
     return `<svg class="ex-art" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#232323" stroke="${k[0]}" stroke-width="3"/>${k[1]}</svg>`;
 }
 
+// every Trial resource you hold and the bonus it gives
+function trialPanel(parent){
+    let id = `exTrialRes${++uid}`;
+    parent.append(`<div id="${id}" style="margin:.6rem 0 1rem 0;max-width:62rem">
+        <h3 class="has-text-warning">${loc('ex9_hold_head')}</h3>
+        <div class="has-text-advanced" style="margin-bottom:.3rem">${loc('ex9_hold_desc')}</div>
+        <div v-for="r in list()" :key="r.key"><span class="has-text-warning">{{ r.name }}: {{ r.n }}</span> <span class="has-text-success">{{ r.now }}</span> <span class="has-text-advanced">{{ r.from }}</span></div>
+    </div>`);
+    let tick = { n: 0 };
+    vBind({
+        el: `#${id}`,
+        data: { t: tick },
+        methods: {
+            list(){
+                this.t.n;
+                let s = ex3();
+                return Object.keys(trialHold).map(function(c){
+                    let v = holdValue(c, s[c]);
+                    return { key: c, name: loc(`ex3_cur_${c}`), n: Math.floor(s[c]).toLocaleString(), now: loc(c === 'echo' ? 'ex9_hold_all' : `ex3_kind_${trialHold[c].kinds[0]}`,[v]), from: loc(`ex9_from_${c}`) };
+                });
+            }
+        }
+    });
+    let timer = setInterval(function(){
+        if (!document.getElementById(id)){ clearInterval(timer); return; }
+        tick.n++;
+    }, 1000);
+}
+
 // ---------------------------------------------------------------- ARPA hooks
 exHooks.crispr = function(parent){
     if (!parent || !parent.length){ return; }
@@ -532,7 +589,8 @@ exHooks.crispr = function(parent){
     if (global.tech['hell_tower'] || s.toh_best > 0 || s.sigils > 0){
         exShopPanel('tower', parent);
     }
-    if (trial() || s.trials > 0 || s.favor > 0 || s.spark > 0 || s.ichor > 0){
+    if (trial() || s.trials > 0 || Object.keys(trialHold).some(c => s[c] > 0)){
+        trialPanel(parent);
         exShopPanel('gods', parent);
         exShopPanel('spark', parent);
         exShopPanel('ichor', parent);
