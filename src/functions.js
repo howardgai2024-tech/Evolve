@@ -1,5 +1,5 @@
 import { global, save, message_logs, message_filters, webWorker, keyMultiplier, intervals, resizeGame, atrack, p_on, quantum_level, tmp_vars, exTrialSeal, exTrialVerify, exSuperValid, exIsSuper } from './vars.js';
-import { loc } from './locale.js';
+import { loc, ownScrub } from './locale.js';
 import { races, traits, genus_def, traitSkin, fathomCheck } from './races.js';
 import { actions, actionDesc } from './actions.js';
 import { jobScale } from './jobs.js';
@@ -263,7 +263,7 @@ window.exportGame = function exportGame(){
     addATime(Date.now());
     exTrialSeal(global);
     // Expansion 3.0: superusers get their token added to the end of the code (outside the save data)
-    return LZString.compressToBase64(JSON.stringify(global)) + (exHooks.exportSuffix ? exHooks.exportSuffix() : '');
+    return LZString.compressToBase64(ownScrub(global)) + (exHooks.exportSuffix ? exHooks.exportSuffix() : '');
 }
 
 function exRepairJson(text){

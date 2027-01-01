@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.12.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New: Name Editor in Settings. Rename buildings (or any other plain text) just for yourself, from a list or as code. The names stay in your browser and are left out of save codes.`
+        ]
+    },
+    {
         version: `3.11.2`,
         date: `1/1/2027`,
         changes: [

@@ -1,6 +1,59 @@
 import { global, save } from './vars.js';
 
 let strings;
+// names the player chose in the Name Editor (exnames.js): {key: text}, kept in this browser only and put on top of everything
+export const ownStoreKey = 'evolve-own-names';
+let originals = {};
+let trace = false;
+// plain text only: no tags, quotes that end an attribute, or template code
+export function ownClean(text){
+    return String(text).replace(/[<>]/g, '').replace(/"/g, '\u201d').replace(/\{\{|\}\}/g, '').replace(/[\r\n\t]+/g, ' ').trim();
+}
+export function ownText(){
+    let out = {};
+    try {
+        let data = JSON.parse(save.getItem(ownStoreKey) || '{}');
+        Object.keys(data || {}).forEach(function(k){ if (typeof data[k] === 'string' && ownClean(data[k])){ out[k] = ownClean(data[k]); } });
+    } catch (e){}
+    return out;
+}
+// The save as text for a save code, without your own names. They can only get into it through the labels of queued things,
+// job and resource names, and the message log.
+export function ownScrub(state){
+    let text = JSON.stringify(state), own = Object.keys(originals).map(k => [strings[k], originals[k]]);
+    if (!own.length){ return text; }
+    let copy = JSON.parse(text);
+    own.sort((a, b) => b[0].length - a[0].length);
+    ['queue','r_queue'].forEach(function(q){
+        if (!copy[q] || !Array.isArray(copy[q].queue)){ return; }
+        copy[q].queue.forEach(function(item){
+            let hit = typeof item.label === 'string' && own.find(o => item.label === o[0]) || own.find(o => String(item.label).includes(o[0]));
+            if (hit){ item.label = item.label.split(hit[0]).join(hit[1]); }
+        });
+    });
+    if (copy.queue){ copy.queue.rename = true; }
+    ['civic','resource'].forEach(function(part){
+        Object.keys(copy[part] || {}).forEach(function(k){
+            let item = copy[part][k], hit = item && typeof item === 'object' && own.find(o => item.name === o[0]);
+            if (hit){ item.name = hit[1]; }
+        });
+    });
+    Object.keys(copy.lastMsg || {}).forEach(function(tag){
+        if (Array.isArray(copy.lastMsg[tag])){ copy.lastMsg[tag] = copy.lastMsg[tag].filter(msg => !own.some(o => String(msg && msg.m).includes(o[0]))); }
+    });
+    return JSON.stringify(copy);
+}
+// every text in the game: what it says now, and what it says without your own names
+export function locEntries(){
+    return Object.keys(strings).filter(k => typeof strings[k] === 'string').map(k => ({ key: k, now: strings[k], original: k in originals ? originals[k] : strings[k] }));
+}
+// runs fn and tells which texts it used
+export function locTrace(fn){
+    trace = [];
+    try { let value = fn(); return { value: value, keys: trace }; }
+    finally { trace = false; }
+}
+
 getString(global.settings.locale);
 
 export function loc(key, variables) {
@@ -12,6 +65,7 @@ export function loc(key, variables) {
         }
         return key;
     }
+    if (trace){ trace.push({ key: key, text: string }); }
     if (variables) {
         if(variables instanceof Array) {
             for (let i = 0; i < variables.length; i++){
@@ -84,6 +138,10 @@ function getString(locale) {
     }
 
     $.ajaxSetup({ async: true });
+    let own = ownText();
+    Object.keys(own).forEach(function(k){
+        if (typeof defaultString[k] === 'string'){ originals[k] = defaultString[k]; defaultString[k] = own[k]; }
+    });
     strings = defaultString;
 }
 
