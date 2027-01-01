@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.6.2`,
+        date: `1/1/2027`,
+        changes: [
+            `Removed the decision events completely.`
+        ]
+    },
+    {
         version: `3.6.1`,
         date: `1/1/2027`,
         changes: [

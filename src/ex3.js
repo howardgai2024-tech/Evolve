@@ -7,7 +7,6 @@ import { messageQueue, vBind, drawPet } from './functions.js';
 import { arenaOpts } from './exarena.js';
 import { skStatusText } from './exskilled.js';
 import { obSum } from './exobuild.js';
-import { choiceTick } from './exchoice.js';
 
 // ------------------------------------------------------------------ save hook (called right before every save)
 export function exSaveHook(){
@@ -192,9 +191,6 @@ function evState(){
 function buff(kind, val, days){
     evState().buffs.push({ k: kind, v: val, d: days });
 }
-export function exBuff(kind, val, days){ buff(kind, val, days); }
-export function exRes(name, amount){ return res(name, amount); }
-export function exResPct(name, pct){ return resPct(name, pct); }
 function buffBonus(kind){
     let e = global.race && global.race['ex_ev'];
     if (!e || !Array.isArray(e.buffs)){ return 0; }
@@ -482,7 +478,8 @@ export function exCoreDaily(){
     skStatus();
     sideCurrencies();
     eventTick();
-    choiceTick();
+    // the decision events of 3.4.0 were removed in 3.6.2
+    if (global.race['ex_choice']){ delete global.race['ex_choice']; }
     dayCount++;
     pets().forEach(function(p){ if (p.cool > 0){ p.cool--; } });
     if (dayCount % 120 === 0){ superCheck(); }
