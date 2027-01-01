@@ -7414,6 +7414,7 @@ function fastLoop(){
                     let whole = Math.floor(part);
                     global.race['ex_gem_part'] = part - whole;
                     global.resource.Soul_Gem.amount += whole;
+                    if (whole > 0){ global.resource.Soul_Gem.display = true; }
                     return;
                 }
                 breakdown.p[res][title] = +made.toFixed(3) + 'v';

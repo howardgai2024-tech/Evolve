@@ -4486,7 +4486,7 @@ export function bloodwar(){
         global.portal.fortress['pity'] = 0;
     }
 
-    let game_base = global.stats.achieve['technophobe'] && global.stats.achieve.technophobe.l >= 5 ? 9000 : 10000;
+    let game_base = global.stats.achieve['technophobe'] && global.stats.achieve.technophobe.l >= 5 ? 5400 : 6000; // was 9000 : 10000
     let gem_chance = game_base - global.portal.fortress.pity;
     
     if (global.tech['portal'] >= 4 && p_on['attractor']){

@@ -20,6 +20,8 @@ const baseStore = 2500;
 // seg: a project that only works once every segment is built
 const all = v => ({ '@obl': v });
 export const obBuildings = {
+    // The Hell planet: Soul Gems long before the fortress, so there are some saved up for the Black Hole reset
+    soul_sifter:     { s: 'space', zone: 'early', reqs: { hell: 1 }, cost: { Money: 90000, Steel: 20000, Polymer: 10000 }, mult: 1.3, use: 5, make: { Soul_Gem: 0.0005 } },
     // Hell: the Abyss (Abyssal Path)
     abyss_forge:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }, mult: 1.25, troops: 10 },
     maw_cistern:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 1800000000, Infernite: 120000, Stanene: 6000000 }, mult: 1.25, store: { Infernite: 50000, Adamantite: 2000000, Stanene: 2000000 } },
@@ -138,6 +140,7 @@ function tech(k){ return global.tech && global.tech[k] ? global.tech[k] : 0; }
 // research and finished projects raise what a zone makes; shelter raises Oblivion housing, vaults raise its storage
 export function obMakeMult(k){
     let z = obBuildings[k].zone;
+    if (z === 'early'){ return 1; }
     if (z === 'hell'){ return (1 + 0.5 * tech('hell_tools')) * (count('black_forge') ? 2 : 1); }
     if (z === 'heaven' || z === 'gardens'){ return (1 + 0.5 * tech('heaven_tools')) * (count('world_tree') ? 2 : 1); }
     return 1 + 0.5 * tech('obl_tools');
@@ -145,7 +148,7 @@ export function obMakeMult(k){
 // Seraphic Hymns, Void Harmonics and the alternative paths make everything a building does stronger
 function strong(k){
     let b = obBuildings[k], r = global.race || {};
-    if (b.seg || b.zone === 'hell' || b.zone === 'heaven'){ return 1; }
+    if (b.seg || b.zone === 'early' || b.zone === 'hell' || b.zone === 'heaven'){ return 1; }
     if (b.zone === 'gardens'){ return (tech('garden_up') ? 1.5 : 1) * (r['pilgrim_path'] ? 2 : 1); }
     if (b.zone === 'abyss'){ return (tech('abyss_up') ? 1.5 : 1) * (r['abyssal_path'] ? 2 : 1); }
     return tech('obl_up') ? 1.5 : 1;

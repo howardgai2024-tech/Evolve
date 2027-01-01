@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.8`,
+        date: `1/1/2027`,
+        changes: [
+            `New: the Soul Sifter, a powered building on the Hell planet, slowly makes Soul Gems from the space age on, so you can have enough for the Black Hole reset sooner.`,
+            `Changes: demons at the Hell fortress drop Soul Gems more often.`
+        ]
+    },
+    {
         version: `3.3.7`,
         date: `1/1/2027`,
         changes: [

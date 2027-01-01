@@ -14,6 +14,7 @@ import { ascend, terraform, apotheosis } from './resets.js';
 import { loadTab } from './index.js';
 import { loc } from './locale.js';
 import { perkRank } from './functions.js';
+import { exO } from './edenic.js';
 
 const spaceProjects = {
     spc_home: {
@@ -1580,6 +1581,7 @@ const spaceProjects = {
                 };
             }
         },
+        soul_sifter: Object.assign(exO('soul_sifter'), { path: ['standard'] }),
         spc_casino: {
             id: 'space-spc_casino',
             title(){ return structName('casino'); },
