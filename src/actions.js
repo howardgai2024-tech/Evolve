@@ -2101,6 +2101,8 @@ export const actions = {
         },
         geo_tap: {
             id: 'city-geo_tap',
+            // only for cold, dark worlds; runs that already have some keep them
+            condition(){ return ['endless_night','last_light'].some(s => global.race[s]) || (global.city['geo_tap'] && global.city['geo_tap'].count > 0) ? true : false; },
             title: loc('city_geo_tap'),
             desc: loc('city_geo_tap'),
             category: 'utility',
@@ -2133,6 +2135,8 @@ export const actions = {
         },
         solar_roof: {
             id: 'city-solar_roof',
+            // only for runs short on room; runs that already have some keep them
+            condition(){ return ['land_limit','rationed'].some(s => global.race[s]) || (global.city['solar_roof'] && global.city['solar_roof'].count > 0) ? true : false; },
             title: loc('city_solar_roof'),
             desc: loc('city_solar_roof'),
             category: 'utility',

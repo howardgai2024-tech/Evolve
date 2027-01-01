@@ -3,6 +3,18 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.4`,
+        date: `1/1/2027`,
+        changes: [
+            `New: modifiers have names. The soldier, Food and Money tooltips say what each bonus or penalty comes from (Trial of the Gods, Colosseum, Skyscraper, Permanent Upgrades...) instead of "Expansion Modifiers", and the Perks tab lists all of them for this run.`,
+            `New: soldiers sent to the world boss keep fighting while the game is closed. Their damage and losses are added the next time you open the game online.`,
+            `Changes: the Midnight Dragon is much easier. Its first tier has 2.5 million health instead of 1 billion, and later tiers grow more slowly.`,
+            `Changes: the Concord costs 25 Harmony Crystals to unlock instead of 1,000.`,
+            `Changes: Geothermal Taps can only be built in Endless Night and Last Light, and Solar Roofs only in Land Limit and Rationed Stars. Runs that already have some keep them. Wind Farms are still in every run.`,
+            `Bug fixes: the Grand Observatory lowers Knowledge costs even if your other bonuses already reached the 50% limit, and the Business District appears as soon as the first Skyscraper is done.`
+        ]
+    },
+    {
         version: `3.3.3`,
         date: `12/31/2026`,
         changes: [

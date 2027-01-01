@@ -22,7 +22,7 @@ import { index, mainVue, initTabs, loadTab } from './index.js';
 import { setWeather, seasonDesc, astrologySign, astroVal } from './seasons.js';
 import { getTopChange } from './wiki/change.js';
 import { enableDebug, updateDebugData } from './debug.js';
-import { expMod, infLevel, perkLvl, trialSeal, expSafety, scenarioClamp } from './functions.js';
+import { expMod, expModParts, infLevel, perkLvl, trialSeal, expSafety, scenarioClamp } from './functions.js';
 import { godTick, godPenalty, godMigrate } from './godstones.js';
 import { perkRank, tspeedSel, exSpeed } from './functions.js';
 import { mapTick } from './civmap.js';
@@ -3897,7 +3897,7 @@ function fastLoop(){
                 generated *= 0;
             }
             if (expMod('food') !== 1){
-                breakdown.p['Food'][`${loc('evo_challenge_food_penalty')}`] = `${Math.round((expMod('food') - 1) * 100)}%`;
+                expModParts('food').forEach(p => { breakdown.p['Food'][p.n] = `${+(p.v * 100).toFixed(1)}%`; });
                 let fneed = consume + ravenous;
                 if (expMod('food') > 1 || generated <= fneed || !expSafety()){
                     generated *= expMod('food') > 1 || !expSafety() ? expMod('food') : 1;
@@ -7815,8 +7815,10 @@ function fastLoop(){
             let delta = (income_base - upkeep) * temple_mult * hunger * getShrineResult.mult;
             delta *= global_multiplier;
 
-            breakdown.p['Money'][loc('morale_tax')] = (income_base) + 'v';
+            // the named modifiers are listed under the taxes, so the taxes are shown without them
+            breakdown.p['Money'][loc('morale_tax')] = (income_base / (expMod('tax') || 1)) + 'v';
             if (income_base > 0){
+                expModParts('tax').forEach(p => { breakdown.p['Money'][`ᄂ${p.n}`] = `${+(p.v * 100).toFixed(1)}%`; });
                 breakdown.p['Money'][`ᄂ${loc('civics_spy_purchase_bd')}`] = -(upkeep) + 'v';
                 breakdown.p['Money'][global.race['cataclysm'] || global.race['orbit_decayed'] ? `ᄂ${loc('space_red_ziggurat_title')}` : `ᄂ${structName('temple')}`] = ((temple_mult - 1) * 100) + '%';
                 breakdown.p['Money'][`ᄂ${loc('city_shrine')}`] = ((getShrineResult.mult - 1) * 100) + '%';

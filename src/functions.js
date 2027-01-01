@@ -15,7 +15,7 @@ import { shipCosts, TPShipDesc } from './truepath.js';
 import { mechCost, mechDesc } from './portal.js';
 import { godPenalty } from './godstones.js';
 import { skActive } from './exskilled.js';
-import { exHooks, exBonus, exPenalty, exRewardMult, exStarGain, exCapStars, exBuildCostMult, exScenarios, exPathCostMult } from './expansion2.js';
+import { exHooks, exBonus, exBonusParts, exPenalty, exPenaltyList, exRewardMult, exStarGain, exCapStars, exBuildCostMult, exScenarios, exPathCostMult } from './expansion2.js';
 
 var popperRef = false;
 export function popover(id,content,opts){
@@ -3770,41 +3770,7 @@ export function expMod(kind){
     }
     m *= exBonus(kind);
     let p = exPenalty(kind);
-    switch (kind){
-        case 'food':
-            if (global.race['barren_soil']){ p *= 0.6; }
-            if (global.race['total_collapse']){ p *= 0.5; }
-            if (global.race['divine_trial']){ p *= godPenalty('harvest'); }
-            break;
-        case 'know':
-            if (global.race['red_tape']){ p *= 1.6; }
-            if (global.race['dark_ages']){ p *= 2.5; }
-            if (global.race['eden_gate']){ p *= 2; }
-            if (global.race['dull_minds']){ p *= 1.25; }
-            if (global.race['divine_trial']){ p *= godPenalty('wisdom'); }
-            break;
-        case 'storage':
-            if (global.race['cramped']){ p *= 0.6; }
-            if (global.race['dark_ages']){ p *= 0.75; }
-            if (global.race['total_collapse']){ p *= 0.6; }
-            if (global.race['divine_trial']){ p *= godPenalty('granary'); }
-            break;
-        case 'army':
-            if (global.race['weak_army']){ p *= 0.75; }
-            if (global.race['hell_siege']){ p *= 0.6; }
-            if (global.race['divine_trial']){ p *= godPenalty('valor'); }
-            break;
-        case 'tax':
-            if (global.race['poor_taxes']){ p *= 0.7; }
-            if (global.race['total_collapse']){ p *= 0.6; }
-            if (global.race['divine_trial']){ p *= godPenalty('tribute'); }
-            break;
-        case 'growth':
-            if (global.race['slow_growth']){ p *= 0.5; }
-            if (global.race['eden_gate']){ p *= 0.5; }
-            if (global.race['divine_trial']){ p *= godPenalty('fertility'); }
-            break;
-    }
+    expPenaltyList(kind).forEach(function(x){ p *= x[1]; });
     // Floors keep stacked challenges possible (Trial of the Gods alone never reaches them)
     let floor = { food: 0.35, storage: 0.3, army: 0.4, tax: 0.3, growth: 0.3 };
     if (!expSafety() || skActive()){
@@ -3819,6 +3785,39 @@ export function expMod(kind){
     m *= p;
     return m;
 }
+
+// what each active challenge multiplies this kind by: [name, multiplier]
+function expPenaltyList(kind){
+    let list = {
+        food: { barren_soil: 0.6, total_collapse: 0.5 },
+        know: { red_tape: 1.6, dark_ages: 2.5, eden_gate: 2, dull_minds: 1.25 },
+        storage: { cramped: 0.6, dark_ages: 0.75, total_collapse: 0.6 },
+        army: { weak_army: 0.75, hell_siege: 0.6 },
+        tax: { poor_taxes: 0.7, total_collapse: 0.6 },
+        growth: { slow_growth: 0.5, eden_gate: 0.5 }
+    }[kind] || {};
+    let out = Object.keys(list).filter(k => global.race[k]).map(k => [k, list[k]]);
+    let blessing = { food: 'harvest', know: 'wisdom', storage: 'granary', army: 'valor', tax: 'tribute', growth: 'fertility' }[kind];
+    if (global.race['divine_trial'] && blessing){ out.push(['divine_trial', godPenalty(blessing)]); }
+    return out;
+}
+// Where a modifier comes from, for the tooltips: [{ n: name, v: change (0.1 is +10%) }]
+export function expModParts(kind){
+    let star = expMod(kind), pen = exPenaltyList(kind).concat(expPenaltyList(kind));
+    let raw = pen.reduce((t, x) => t * x[1], 1);
+    let bonus = exBonusParts(kind), parts = {};
+    bonus.forEach(function(b){ parts[b[0]] = (parts[b[0]] || 0) + (kind === 'know' ? -b[1] : b[1]) / 100; });
+    pen.forEach(function(x){ let n = loc(`evo_challenge_${x[0]}`); parts[n] = (1 + (parts[n] || 0)) * x[1] - 1; });
+    // the stars of the challenge perks are the part of the total nothing else explains
+    let limited = raw;
+    let floor = { food: 0.35, storage: 0.3, army: 0.4, tax: 0.3, growth: 0.3 };
+    if (expSafety() && !skActive()){ limited = kind === 'know' ? Math.min(raw, 5) : Math.max(raw, floor[kind] || 0); }
+    let perks = star / limited / exBonus(kind) - 1;
+    if (Math.abs(perks) > 0.0005){ let n = loc('tab_perks'); parts[n] = (1 + (parts[n] || 0)) * (1 + perks) - 1; }
+    if (Math.abs(limited / raw - 1) > 0.0005){ parts[loc('ex6_mod_safety')] = limited / raw - 1; }
+    return Object.keys(parts).filter(n => Math.abs(parts[n]) > 0.0005).map(n => ({ n: n, v: parts[n] }));
+}
+exHooks.modParts = function(kind){ return { total: expMod(kind) - 1, parts: expModParts(kind) }; };
 
 // ---- Land Limit challenge ----
 export const landWarMax = 500;

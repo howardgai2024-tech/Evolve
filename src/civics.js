@@ -2,7 +2,7 @@ import { global, seededRandom, keyMultiplier, sizeApproximation, p_on } from './
 import { skCampaign } from './exskilled.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
-import { landWarGain, expMod } from './functions.js';
+import { landWarGain, expMod, expModParts } from './functions.js';
 import { calcPrestige, clearElement, popover, clearPopper, vBind, timeFormat, modRes, messageQueue, genCivName, darkEffect, eventActive, easterEgg, trickOrTreat } from './functions.js';
 import { universeAffix } from './achieve.js';
 import { races, racialTrait, traits, planetTraits, biomes, fathomCheck, blubberFill } from './races.js';
@@ -73,6 +73,9 @@ export function defineGovernment(define){
 
     defineGovernor();
 }
+
+// Harmony Crystals to unlock the Concord forever (a reset that pays Harmony gives about 1 to 8)
+const concordPrice = 25;
 
 // Sets up garrison in civics tab
 export function defineGarrison(){
@@ -319,7 +322,7 @@ export const govEffect = {
         let tax = 8;
         return [food, growth, tax];
     },
-    // The Concord: bought once with 1,000 Harmony Crystals (forever). Better than a fully unified Federation.
+    // The Concord: bought once with Harmony Crystals (forever). Better than a fully unified Federation.
     concord(){
         let unified = 55;
         let global_prod = 20;
@@ -712,7 +715,7 @@ function drawGovModal(){
                 body.append($(`<button class="button gap" data-gov="${g}" @click="setGov('${g}')">${loc(`govern_${g}`)}</button>`));
             }
         });
-        // the Concord needs Federation researched first (and 1,000 Harmony the first time)
+        // the Concord needs Federation researched first (and concordPrice Harmony the first time)
         // anyone who has ever been in the Concord keeps it unlocked
         if (global.civic.govern.type === 'concord'){
             if (!global.stats['ex3'] || typeof global.stats.ex3 !== 'object'){ global.stats['ex3'] = {}; }
@@ -723,7 +726,7 @@ function drawGovModal(){
                 body.append($(`<button class="button gap" data-gov="concord" @click="setGov('concord')">${loc(`govern_concord`)}</button>`));
             }
             else if (!(global.race && global.race['divine_trial'])){
-                body.append($(`<button class="button gap" data-gov="concord" @click="buyConcord()">${loc(`govern_concord_unlock`,[1000])}</button>`));
+                body.append($(`<button class="button gap" data-gov="concord" @click="buyConcord()">${loc(`govern_concord_unlock`,[concordPrice])}</button>`));
             }
         }
         if (global.race['wish'] && global.race['wishStats'] && global.race.wishStats.gov && global.civic.govern.type !== 'dictator'){
@@ -743,15 +746,15 @@ function drawGovModal(){
                     this.setGov('concord');
                     return;
                 }
-                if (global.prestige.Harmony && global.prestige.Harmony.count >= 1000){
-                    global.prestige.Harmony.count = +(global.prestige.Harmony.count - 1000).toFixed(2);
+                if (global.prestige.Harmony && global.prestige.Harmony.count >= concordPrice){
+                    global.prestige.Harmony.count = +(global.prestige.Harmony.count - concordPrice).toFixed(2);
                     if (!global.stats['ex3'] || typeof global.stats.ex3 !== 'object'){ global.stats['ex3'] = {}; }
                     global.stats.ex3.gov_concord = 1;
                     messageQueue(loc('govern_concord_bought'),'special',false,['progress']);
                     this.setGov('concord');
                 }
                 else {
-                    messageQueue(loc('govern_concord_need',[1000]),'warning',false,['progress']);
+                    messageQueue(loc('govern_concord_need',[concordPrice]),'warning',false,['progress']);
                 }
             },
             setGov(g){
@@ -1791,7 +1794,7 @@ function soldierBreakdown(type){
             }
             else {
                 let val = typeof d.v === 'string' ? parseInt(d.v) : +(d.v * 100).toFixed(1);
-                desc += `<div><span>${loc(d.k)}</span> <span class="has-text-${d.v >= 0 ? 'success' : 'danger'}">${d.v < 0 ? '' : '+'}${val}${typeof d.v === 'string' ? '' : '%'}</span></div>`;
+                desc += `<div><span>${d.n || loc(d.k)}</span> <span class="has-text-${d.v >= 0 ? 'success' : 'danger'}">${d.v < 0 ? '' : '+'}${val}${typeof d.v === 'string' ? '' : '%'}</span></div>`;
             }
         }
     });
@@ -2725,7 +2728,7 @@ export function armyRating(val,type,wound,analysis){
     
     if (expMod('army') !== 1){
         army *= expMod('army');
-        data.push({ k: 'evo_challenge_army_penalty', v: expMod('army') - 1 });
+        expModParts('army').forEach(p => data.push({ n: p.n, v: p.v }));
     }
 
     if (analysis){ return data; }

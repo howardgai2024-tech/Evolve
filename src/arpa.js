@@ -2685,6 +2685,10 @@ export function buildArpa(pro,num,update,queue){
                     renderSpace();
                     messageQueue(loc('arpa_projects_launch_facility_msg'),'info',false,['progress']);
                 }
+                // the first Skyscraper opens the Business District, the last Observatory goes away: redraw the list
+                if ((pro === 'ex_skyscraper' && global.arpa[pro].rank === 1) || (pro === 'ex_observatory' && global.arpa[pro].rank >= 20)){
+                    physics();
+                }
                 if (global.race['inflation']){
                     global.race.inflation += 10;
                 }

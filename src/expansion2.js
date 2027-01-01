@@ -39,35 +39,22 @@ export function exScenarioUnlocked(s){
 
 // Penalties from the new scenarios (multiplied into expMod's penalty)
 export function exPenalty(kind){
-    let p = 1;
+    return exPenaltyList(kind).reduce((p, x) => p * x[1], 1);
+}
+// what each active scenario multiplies this kind by: [name, multiplier]
+export function exPenaltyList(kind){
+    let list = {
+        food: { plague: 0.8, endless_night: 0.5 },
+        know: { iron_rule: 1.5, last_light: 2 },
+        storage: { rationed: 0.5, endless_night: 0.8, last_light: 0.6 },
+        army: { iron_rule: 0.7 },
+        tax: { iron_rule: 0.5 },
+        growth: { plague: 0.4, last_light: 0.6 }
+    }[kind] || {};
     let r = global.race || {};
-    switch (kind){
-        case 'food':
-            if (r['plague']){ p *= 0.8; }
-            if (r['endless_night']){ p *= 0.5; }
-            break;
-        case 'know':
-            if (r['iron_rule']){ p *= 1.5; }
-            if (r['last_light']){ p *= 2; }
-            break;
-        case 'storage':
-            if (r['rationed']){ p *= 0.5; }
-            p *= skStorageMult();
-            if (r['endless_night']){ p *= 0.8; }
-            if (r['last_light']){ p *= 0.6; }
-            break;
-        case 'army':
-            if (r['iron_rule']){ p *= 0.7; }
-            break;
-        case 'tax':
-            if (r['iron_rule']){ p *= 0.5; }
-            break;
-        case 'growth':
-            if (r['plague']){ p *= 0.4; }
-            if (r['last_light']){ p *= 0.6; }
-            break;
-    }
-    return p;
+    let out = Object.keys(list).filter(k => r[k]).map(k => [k, list[k]]);
+    if (kind === 'storage' && skStorageMult() !== 1){ out.push(['sk_storage', skStorageMult()]); }
+    return out;
 }
 
 export function exMoralePenalty(){
@@ -246,12 +233,44 @@ export function exBonus(kind){
             if (exPerkData[a].t === kind){ perk += lvl(a) * exPerkData[a].v; }
         });
     }
-    let pct = perk + (trial ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind) + exHooks.arpaBonus(kind);
+    let arpa = exHooks.arpaBonus(kind);
+    let pct = perk + (trial ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind);
     if (kind === 'know'){
-        // the -1% Permanent Upgrades compound on top, past the usual 50% floor
-        return Math.max(0.5, 1 - pct / 100) * exHooks.permKnowMult();
+        // the -1% Permanent Upgrades compound on top, past the usual 50% floor, and so does the Grand Observatory once
+        // the floor is reached (it used to do nothing for anyone already at 50%)
+        return Math.min(Math.max(0.5, 1 - (pct + arpa) / 100), Math.max(0.5, 1 - pct / 100) * (1 - arpa / 100)) * exHooks.permKnowMult();
     }
-    return 1 + pct / 100;
+    return 1 + (pct + arpa) / 100;
+}
+// the same bonuses one by one, for the tooltips: [[name, percent]]
+export function exBonusParts(kind){
+    let trial = global.race && (global.race['divine_trial'] || global.race['rationed'] || skActive());
+    let perk = 0, project = { army: 'ex_colosseum', tax: 'ex_skyscraper', storage: 'ex_skyscraper', know: 'ex_observatory' }[kind];
+    if (!trial){ Object.keys(exPerkData).forEach(function(a){ if (exPerkData[a].t === kind){ perk += lvl(a) * exPerkData[a].v; } }); }
+    return [
+        [loc('tab_perks'), perk],
+        [loc('ex_milestones_title'), trial ? 0 : milestoneBonus(kind)],
+        [loc('ex6_mod_buildings'), buildingBonus(kind)],
+        [loc('ex6_mod_modes'), exHooks.modeBonus(kind)],
+        [loc('ex6_mod_event'), exHooks.eventBonus(kind)],
+        [loc('ex6_mod_perm'), exHooks.permBonus(kind) + (kind === 'know' ? (1 - exHooks.permKnowMult()) * 100 : 0)],
+        [loc('ex6_mod_pets'), exHooks.petBonus(kind)],
+        [global.civic && global.civic.govern ? loc(`govern_${global.civic.govern.type}`) : '', exHooks.govBonus(kind)],
+        [project ? loc(`arpa_projects_${project}_title`) : '', exHooks.arpaBonus(kind)]
+    ].filter(x => x[1]);
+}
+// Perks tab: every modifier of this run with the name of what causes it
+function exModifierHTML(){
+    if (!exHooks.modParts || !global.race || global.race.species === 'protoplasm'){ return ''; }
+    let pc = v => `<span class="has-text-${v > 0 ? 'success' : 'danger'}">${v > 0 ? '+' : ''}${+(v * 100).toFixed(1)}%</span>`;
+    let rows = ['food','tax','storage','army','growth','know'].map(function(kind){
+        let m = exHooks.modParts(kind);
+        if (!m.parts.length){ return ''; }
+        // lower Knowledge costs are good, so the colors are the other way round
+        let show = kind === 'know' ? v => pc(-v).replace(/>.*%/, `>${v > 0 ? '+' : ''}${+(v * 100).toFixed(1)}%`) : pc;
+        return `<div><span class="has-text-warning">${loc(`ex6_mod_${kind}`)}</span> ${show(m.total)}: ${m.parts.map(p => `${p.n} ${show(p.v)}`).join(', ')}</div>`;
+    }).join('');
+    return rows ? `<div class="ex-modifiers"><h3 class="has-text-warning" style="margin-top:1rem">${loc('ex6_mod_title')}</h3><div class="has-text-advanced">${loc('ex6_mod_desc')}</div>${rows}</div>` : '';
 }
 export function exMoraleBonus(){
     return milestoneBonus('morale') + buildingBonus('morale') + exHooks.eventBonus('morale') + exHooks.permBonus('morale') + exHooks.petBonus('morale') + exHooks.arpaBonus('morale');
@@ -365,7 +384,7 @@ export function autoResOn(){
 
 // ---------------------------------------------------------------- Milestones panel (Perks tab and wiki)
 export function exMilestoneHTML(wiki){
-    let html = `<div class="ex-milestones"><h3 class="has-text-warning" style="margin-top:1rem">${loc('ex_milestones_title')}</h3><div class="has-text-advanced" style="margin-bottom:.5rem">${loc('ex_milestones_desc')}</div>`;
+    let html = (wiki ? '' : exModifierHTML()) + `<div class="ex-milestones"><h3 class="has-text-warning" style="margin-top:1rem">${loc('ex_milestones_title')}</h3><div class="has-text-advanced" style="margin-bottom:.5rem">${loc('ex_milestones_desc')}</div>`;
     if (!wiki && global.race && global.race['divine_trial']){
         html += `<div class="has-text-danger">${loc('ex_milestones_trial')}</div>`;
     }

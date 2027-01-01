@@ -52,7 +52,7 @@ function season(key, month, o){
 function newYearEarly(now){ return now.getTime() >= Date.UTC(2026, 11, 31, 22) && now.getTime() < Date.UTC(2027, 0, 1); }
 export const exEvents = {
     newyear:   season('newyear', 0, { cur: 'coin', theme: 'newyear', big: 1,
-        boss: { key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
+        boss: { hp: 2.5e6, grow: 1.8, key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
         game: { foe: 'imp', color: '#2f8f6a' },
         // the first festival opened early, on December 31, 2026; it is the same event as January 2027
         active(now){ return now.getUTCMonth() === 0 || newYearEarly(now); },
@@ -236,7 +236,12 @@ export function eventTick(){
     if (!net.checked || Date.now() - net.checked > 600000){ eventSync(); }
     let ev = current();
     // the event ended (or the game went offline for good): troops at the Frost Tyrant come home
-    if (!ev && net.offset !== null && global.stats.ex_event && global.stats.ex_event.boss && global.stats.ex_event.boss.sent > 0){ bossRecall(); }
+    if (!ev && net.offset !== null && global.stats.ex_event && global.stats.ex_event.boss && global.stats.ex_event.boss.sent > 0){
+        // they fought until the event's last second
+        let eb = bossState(global.stats.ex_event);
+        worldFight(eb, Math.max(eb.at, Math.min(eventNow().getTime(), global.stats.ex_event.end || 0)));
+        bossRecall();
+    }
     if (!ev || !global.race || global.race.species === 'protoplasm'){ return; }
     let tnow = Date.now();
     let secs = lastWorld ? Math.min(5, (tnow - lastWorld) / 1000) : 0;
@@ -348,7 +353,11 @@ function worldOthers(dmg, secs){
 }
 function othersNow(){ return Date.now() - world.synced > 90000 ? 0 : Math.round(world.others); }
 function soldierPower(){ return global.civic && global.civic.garrison ? Math.max(1, armyRating(100, 'army', 0) / 100) : 1; }
-export function tyrantTierHp(t){ return 1e9 * (2.6 ** (t - 1)) * (1 + (t - 1) * 0.05); }
+// health of a tier; a boss can have its own first tier (hp) and growth (grow)
+export function tyrantTierHp(t){
+    let bo = (exEvents[seasonKey] && exEvents[seasonKey].boss) || {};
+    return (bo.hp || 1e9) * ((bo.grow || 2.6) ** (t - 1)) * (1 + (t - 1) * 0.05);
+}
 // which tier the world is on, and how much of it is left
 export function tyrantTier(total){
     let t = 1, left = total || 0;
@@ -357,7 +366,7 @@ export function tyrantTier(total){
 }
 function bossState(s){
     let b = s.boss;
-    ['best','sent','pending','dealt','lastTier','share','shareTier'].forEach(function(k){ if (typeof b[k] !== 'number' || !isFinite(b[k])){ b[k] = 0; } });
+    ['best','sent','pending','dealt','lastTier','share','shareTier','at'].forEach(function(k){ if (typeof b[k] !== 'number' || !isFinite(b[k])){ b[k] = 0; } });
     if (typeof b.day !== 'string'){ b.day = ''; }
     return b;
 }
@@ -417,6 +426,21 @@ function worldRewards(ev){
     }
     if (b.shareTier !== w.tier){ b.shareTier = w.tier; b.share = 0; }
 }
+// The fight goes on in real time, even while the game is closed: b.at is the (verified) time it was last worked out, and
+// everything since then is settled in one go. Soldiers fall at a steady rate, so one long wait or many short ticks
+// give the same result.
+function worldFight(b, until){
+    let secs = b.at > 0 ? Math.max(0, (until - b.at) / 1000) : 0;
+    b.at = until;
+    if (!(b.sent > 0) || secs <= 0){ return { dmg: 0, dead: 0, secs: 0 }; }
+    let f = 1 - Math.exp(-bossLoss * secs);
+    let dmg = b.sent * soldierPower() * f / bossLoss;
+    b.lossAcc = (b.lossAcc || 0) + b.sent * f;
+    let dead = Math.min(b.sent, Math.floor(b.lossAcc));
+    b.lossAcc -= dead; b.sent -= dead; b.fallen = (b.fallen || 0) + dead;
+    if (b.sent === 0){ b.lossAcc = 0; }
+    return { dmg: dmg, dead: dead, secs: secs };
+}
 // your damage this tick (called from eventTick with real seconds)
 function worldTick(ev, secs){
     // a new season's boss: start from its own counter, and look it up right away
@@ -424,15 +448,14 @@ function worldTick(ev, secs){
     let b = bossState(ev.s);
     let loss = 1 - Math.exp(-bossLoss * secs);
     world.others *= 1 - loss;
-    if (b.sent > 0 && world.total !== null){
+    if (world.total !== null){
         // the fight is hard: soldiers fall in battle however strong the army is
-        b.lossAcc = (b.lossAcc || 0) + b.sent * loss;
-        if (b.lossAcc >= 1){ let dead = Math.min(b.sent, Math.floor(b.lossAcc)); b.lossAcc -= dead; b.sent -= dead; b.fallen = (b.fallen || 0) + dead; }
-        let dmg = b.sent * soldierPower() * secs;
+        let r = worldFight(b, ev.now.getTime()), dmg = r.dmg;
+        if (r.secs > 120 && dmg > 0){ messageQueue(loc('ex6_wboss_away',[fmtBig(dmg), r.dead.toLocaleString()]),'info',false,['events']); }
         b.pending += dmg;
         // every 10% of the tier you deal yourself gives 10 Candy Canes (up to 10 times per tier)
         let w = tyrantTier(world.total);
-        if (b.shareTier === w.tier){
+        if (dmg > 0 && b.shareTier === w.tier){
             let before = Math.floor(b.share / (w.hp * 0.1));
             b.share += dmg;
             let after = Math.min(10, Math.floor(b.share / (w.hp * 0.1)));
