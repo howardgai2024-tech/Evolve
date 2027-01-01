@@ -364,6 +364,83 @@ window.EVOLVE_FORK_UPGRADES = [
   ]
  },
  {
+  "title": "Cursed Stones",
+  "note": "Permanent (stats.ex3.up_curse)",
+  "path": [
+   "stats",
+   "ex3",
+   "up_curse"
+  ],
+  "items": [
+   {
+    "k": "cs_pact",
+    "name": "Demonic Pact",
+    "max": 0
+   },
+   {
+    "k": "cs_tithe",
+    "name": "Cursed Tithe",
+    "max": 0
+   },
+   {
+    "k": "cs_hex",
+    "name": "Hex on the Gods",
+    "max": 10
+   },
+   {
+    "k": "cs_dread",
+    "name": "Numb to Dread",
+    "max": 10
+   },
+   {
+    "k": "cs_undying",
+    "name": "Undying Curse",
+    "max": 10
+   },
+   {
+    "k": "cs_blade",
+    "name": "Cursed Blades",
+    "max": 0
+   }
+  ]
+ },
+ {
+  "title": "Echoes of Oblivion",
+  "note": "Permanent (stats.ex3.up_echo)",
+  "path": [
+   "stats",
+   "ex3",
+   "up_echo"
+  ],
+  "items": [
+   {
+    "k": "eo_all",
+    "name": "Echo of Everything",
+    "max": 0
+   },
+   {
+    "k": "eo_hold",
+    "name": "Resonating Hoard",
+    "max": 10
+   },
+   {
+    "k": "eo_recall",
+    "name": "Echo of Mastery",
+    "max": 10
+   },
+   {
+    "k": "eo_relic",
+    "name": "Echo of the Past",
+    "max": 10
+   },
+   {
+    "k": "eo_calm",
+    "name": "Calm of the Void",
+    "max": 10
+   }
+  ]
+ },
+ {
   "title": "Leviathan Scales",
   "note": "Permanent (stats.ex3.up_lev)",
   "path": [

@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.10.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New: Cursed Stones and Echoes of Oblivion now have their own shops in the CRISPR tab (6 and 5 perks), so every Trial resource can be spent.`
+        ]
+    },
+    {
         version: `3.9.0`,
         date: `1/1/2027`,
         changes: [

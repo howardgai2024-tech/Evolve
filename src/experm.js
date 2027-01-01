@@ -21,7 +21,7 @@ const gonePerks = {
 export function ex3(){
     if (!global.stats['ex3'] || typeof global.stats.ex3 !== 'object'){ global.stats['ex3'] = {}; }
     let s = global.stats.ex3;
-    ['perm','hg','up_tower','up_void','up_altar','up_conq','up_lev','up_gods','up_spark','up_ichor'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
+    ['perm','hg','up_tower','up_void','up_altar','up_conq','up_lev','up_gods','up_spark','up_ichor','up_curse','up_echo'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
     ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord','scales','leviathan','lev_species','favor','trials','spark','ichor','curse','echo'].forEach(function(k){
         if (typeof s[k] !== 'number' || !isFinite(s[k])){ s[k] = 0; }
     });
@@ -147,6 +147,29 @@ export const exShops = {
             ap_feast:  { kind: 'food',       val: 4,  base: 3 }
         }
     },
+    // mostly from ending a Trial with a Demonic Infusion
+    curse: {
+        store: 'up_curse', cur: 'curse',
+        items: {
+            cs_pact:   { kind: 'army',       val: 3, base: 3 },
+            cs_tithe:  { kind: 'tax',        val: 3, base: 3 },
+            cs_hex:    { kind: 'gods_mercy', val: 1, base: 4, max: 10 },
+            cs_dread:  { kind: 'minmorale',  val: 1, base: 4, max: 10 },
+            cs_undying:{ kind: 'tower_save', val: 2, base: 3, max: 10 },
+            cs_blade:  { kind: 'tower_dmg',  val: 5, base: 3 }
+        }
+    },
+    // only from ending a Trial with the Oblivion reset: rare, so strong
+    echo: {
+        store: 'up_echo', cur: 'echo',
+        items: {
+            eo_all:    { kind: 'gods_every',   val: 2,  base: 3 },
+            eo_hold:   { kind: 'gods_hold',    val: 10, base: 3, max: 10 },
+            eo_recall: { kind: 'gods_mastery', val: 2,  base: 2, max: 10 },
+            eo_relic:  { kind: 'gods_perm',    val: 2,  base: 2, max: 10 },
+            eo_calm:   { kind: 'morale',       val: 2,  base: 2, max: 10 }
+        }
+    },
     leviathan: {
         store: 'up_lev', cur: 'scales',
         items: {
@@ -201,18 +224,18 @@ export function exShopCost(shop, key){
 function have(cur){
     let s = ex3();
     if (cur === 'Harmony'){ return global.prestige.Harmony ? global.prestige.Harmony.count : 0; }
-    if (['sigils','shards','relics','marks','scales','favor','spark','ichor'].includes(cur)){ return s[cur]; }
+    if (['sigils','shards','relics','marks','scales','favor','spark','ichor','curse','echo'].includes(cur)){ return s[cur]; }
     return global.resource[cur] ? global.resource[cur].amount : 0;
 }
 function spend(cur, n){
     let s = ex3();
     if (cur === 'Harmony'){ global.prestige.Harmony.count -= n; }
-    else if (['sigils','shards','relics','marks','scales','favor','spark','ichor'].includes(cur)){ s[cur] -= n; }
+    else if (['sigils','shards','relics','marks','scales','favor','spark','ichor','curse','echo'].includes(cur)){ s[cur] -= n; }
     else { global.resource[cur].amount -= n; }
 }
 export function exCurName(cur){
     if (cur === 'Harmony'){ return loc('resource_Harmony_name'); }
-    if (['sigils','shards','relics','embers','marks','scales','favor','spark','ichor'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
+    if (['sigils','shards','relics','embers','marks','scales','favor','spark','ichor','curse','echo'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
     return global.resource[cur] ? global.resource[cur].name : cur;
 }
 
@@ -243,7 +266,7 @@ function trial(){ return global.race && global.race['divine_trial'] ? true : fal
 // Rationed Stars and Skilled Runs allow no permanent upgrades at all
 function shopsOff(){ return global.race && (global.race['rationed'] || global.race['sk_storage'] || global.race['sk_architect'] || global.race['sk_campaign']) ? true : false; }
 // the shops paid with resources from the Trial: all of their perks work during a Trial, in full
-const godShops = ['gods','spark','ichor'];
+const godShops = ['gods','spark','ichor','curse','echo'];
 // one of their special perks in percent (or how many, for God Stones and Blessings)
 export function godFavor(kind){
     if (shopsOff()){ return 0; }
@@ -266,7 +289,7 @@ export const trialHold = {
 };
 export function holdValue(cur, n){
     let h = trialHold[cur];
-    return n > 0 ? +(h.mult * Math.log(1 + n / h.div)).toFixed(2) : 0;
+    return n > 0 ? +(h.mult * Math.log(1 + n / h.div) * (1 + godFavor('gods_hold') / 100)).toFixed(2) : 0;
 }
 export function holdBonus(kind){
     if (shopsOff()){ return 0; }
@@ -311,7 +334,7 @@ export function exPermBonus(kind){
         let per = towerPerk(Number(d));
         if (per.kind === kind){ total += per.val * (1 + stars * 0.15); }
     });
-    return total * trialShare() + godFavor(kind);
+    return total * trialShare() + godFavor(kind) + (trialHold.echo.kinds.includes(kind) ? godFavor('gods_every') : 0);
 }
 // Hellfire Embers: carried like Plasmids, the more you have the less each one adds
 export function emberBonus(n){
@@ -594,6 +617,8 @@ exHooks.crispr = function(parent){
         exShopPanel('gods', parent);
         exShopPanel('spark', parent);
         exShopPanel('ichor', parent);
+        exShopPanel('curse', parent);
+        exShopPanel('echo', parent);
     }
     if (s.leviathan > 0 || s.scales > 0){
         exShopPanel('leviathan', parent);
