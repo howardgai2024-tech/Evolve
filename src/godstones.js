@@ -4,7 +4,7 @@
 // Everything lives in global.race.godstones, so it belongs to the current run and resets with it.
 import { global } from './vars.js';
 import { loc } from './locale.js';
-import { exHooks, trialResets, trialGains } from './expansion2.js';
+import { exHooks, trialResets, trialGains, trialRelics, relicMax, relicKey, relicLevel } from './expansion2.js';
 import { vBind, clearElement, messageQueue } from './functions.js';
 
 // Each Blessing has 5 levels; each level costs one God Stone.
@@ -164,7 +164,7 @@ export function drawTrialTab(){
         <p style="margin: 0.25rem 0 0.75rem 0;">${loc('gods_intro')}</p>
         <p class="has-text-success" style="margin: 0 0 0.75rem 0;">${loc('ex9_favor_info')}</p>
         <details style="margin: 0 0 0.75rem 0;"><summary class="has-text-warning" style="cursor:pointer">${loc('ex9_gain_head')}</summary>
-            <div v-for="x in gains()" :key="x.key"><span class="has-text-warning">{{ x.name }}:</span> {{ x.list }}</div>
+            <div v-for="x in gains()" :key="x.key"><span class="has-text-warning">{{ x.name }}:</span> {{ x.list }} <span class="has-text-success">+ {{ x.relic }}</span></div>
         </details>
         <div v-if="!g.unlocked">
             <p class="has-text-caution">${loc('gods_locked')}</p>
@@ -202,7 +202,8 @@ export function drawTrialTab(){
                 this.g.earned;
                 return Object.keys(trialResets).map(function(t){
                     let g = trialGains(t);
-                    return { key: t, name: loc(`ex9_reset_${t.replace(' ', '_')}`), list: Object.keys(g).map(c => `${g[c]} ${loc(`ex3_cur_${c}`)}`).join(', ') };
+                    return { key: t, name: loc(`ex9_reset_${t.replace(' ', '_')}`), list: Object.keys(g).map(c => `${g[c]} ${loc(`ex3_cur_${c}`)}`).join(', '),
+                        relic: `${loc(`ex11_relic_${relicKey(t)}`)} (${loc('ex3_lvl_max',[relicLevel(t), relicMax])}): ${loc(`ex3_kind_${trialRelics[t].kind}`,[trialRelics[t].val])}` };
                 });
             },
             canAwaken(){

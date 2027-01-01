@@ -246,6 +246,34 @@ export const trialResets = {
     'leviathan':     { favor: 20, spark: 3, ichor: 3, curse: 3 },
     'extinction':    { favor: 40, spark: 14, ichor: 14, curse: 14, echo: 5 }
 };
+// A relic only that reset gives: one level every time you end a Trial with it. They are kept, never spent, and work during a
+// Trial too. kind and val work like the shop perks in experm.js (val per level)
+export const relicMax = 10;
+export const trialRelics = {
+    'mad':           { kind: 'army',         val: 1 },
+    'bioseed':       { kind: 'growth',       val: 2 },
+    'cataclysm':     { kind: 'minmorale',    val: 0.5 },
+    'blackhole':     { kind: 'know',         val: 1 },
+    'vacuum':        { kind: 'storage',      val: 2 },
+    'terraform':     { kind: 'food',         val: 2 },
+    'ai apocalypse': { kind: 'gods_quest',   val: 1 },
+    'matrix':        { kind: 'gods_mastery', val: 1 },
+    'retired':       { kind: 'morale',       val: 1 },
+    'ascend':        { kind: 'gods_perk',    val: 1 },
+    'descension':    { kind: 'tower_dmg',    val: 3 },
+    'eden':          { kind: 'gods_plasmid', val: 1 },
+    'abyssal':       { kind: 'abyss_dmg',    val: 3 },
+    'pharaoh':       { kind: 'tax',          val: 2 },
+    'apotheosis':    { kind: 'gods_mercy',   val: 1 },
+    'transcend':     { kind: 'gods_verse',   val: 1 },
+    'leviathan':     { kind: 'ocean',        val: 3 },
+    'extinction':    { kind: 'gods_every',   val: 1 }
+};
+export function relicKey(type){ return type.replace(' ', '_'); }
+export function relicLevel(type){
+    let r = global.stats && global.stats['ex3'] && global.stats.ex3['relic'];
+    return r && r[type] > 0 ? Math.min(relicMax, Math.floor(r[type])) : 0;
+}
 // {resource: amount} for ending the current run with this reset; empty outside a Trial and for saves changed outside the game
 export function trialGains(type){
     let out = {};

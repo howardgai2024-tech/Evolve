@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.13.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New: Trial Relics. Every one of the 18 resets has a relic that only comes from ending a Trial of the Gods with that reset. Doing it again raises its level, up to 10.`,
+            `New in the New Year Festival: Lantern Wishes (a memory game), Light the Town (a new puzzle every day) and the Time Capsule (bury coins and let them grow), with two new daily quests.`
+        ]
+    },
+    {
         version: `3.12.1`,
         date: `1/1/2027`,
         changes: [

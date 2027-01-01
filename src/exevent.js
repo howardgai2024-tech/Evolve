@@ -161,6 +161,9 @@ function state(){
     if (!s.snow || typeof s.snow !== 'object'){ s.snow = { day: '', won: {} }; }
     if (!s.bell || typeof s.bell !== 'object'){ s.bell = { day: '', best: 0, top: 0 }; }
     if (!s.reso || typeof s.reso !== 'object'){ s.reso = { k: '', n: 0, day: '' }; }
+    if (!s.lan || typeof s.lan !== 'object'){ s.lan = { day: '', best: 0, top: 0 }; }
+    if (!s.town || typeof s.town !== 'object'){ s.town = { day: '', lit: 0, moves: 0, done: 0 }; }
+    if (!s.cap || typeof s.cap !== 'object'){ s.cap = { n: 0, at: 0 }; }
     ['boss_best','realT'].forEach(function(k){ if (typeof s[k] !== 'number'){ s[k] = 0; } });
     return s;
 }
@@ -179,6 +182,7 @@ function current(){
             s.id = id; s.canes = 50; s.earned = 50; s.spent = 0; s.perks = {}; s.bought = {}; s.gift = ''; s.frac = 0;
             s.q = { day: '', list: [] }; s.boss = { best: 0, day: '', paid: 0 }; s.snow = { day: '', won: {} };
             s.bell = { day: '', best: 0, top: s.bell.top || 0 }; s.reso = { k: '', n: 0, day: '' };
+            s.lan = { day: '', best: 0, top: s.lan.top || 0 }; s.town = { day: '', lit: 0, moves: 0, done: 0 }; s.cap = { n: 0, at: 0 };
             s.end = sea.end(now);
             messageQueue(sl('ex_xmas_start'),'special',false,['events']);
         }
@@ -266,6 +270,7 @@ export function eventTick(){
 
 // ------------------------------------------------------------------ daily quests (3 new ones every real day)
 const questPool = ['build','citizens','research','knowledge','days','snowball','boss','spend','soldiers'];
+const questExtra = { newyear: ['lantern','town'] };     // quests only one season has
 function cityCount(){
     let n = 0;
     Object.keys(global.city || {}).forEach(function(k){ if (global.city[k] && typeof global.city[k].count === 'number'){ n += global.city[k].count; } });
@@ -284,6 +289,8 @@ function questValue(type, s){
             return Object.keys(s.snow.won || {}).length && s.snow.day === s.q.day ? 1 : 0;
         case 'boss': return s.boss.day === s.q.day ? 1 : 0;   // sent troops to the Frost Tyrant today
         case 'spend': return s.spent;
+        case 'lantern': return s.lan.day === s.q.day ? s.lan.best : 0;
+        case 'town': return s.town.day === s.q.day && s.town.done ? 1 : 0;
         case 'soldiers': return global.civic && global.civic.garrison ? global.civic.garrison.workers : 0;
     }
     return 0;
@@ -300,6 +307,8 @@ function questMake(type, s){
         case 'snowball': return { type, base: 0, need: 1, reward: 60 };
         case 'boss': return { type, base: 0, need: 1, reward: 50 };
         case 'spend': return { type, base, need: 100, reward: 40 };
+        case 'lantern': return { type, base: 0, need: 5, reward: 50 };
+        case 'town': return { type, base: 0, need: 1, reward: 50 };
         case 'soldiers': return { type, base: 0, need: Math.max(5, Math.round(base * 1.05) + 2), reward: 40 };
     }
 }
@@ -312,7 +321,7 @@ function questTick(ev){
         let seed = Number(day.replace(/-/g, '')) % 233280;
         // quests that need an army are swapped out for players who don't have one yet
         let army = global.civic && global.civic.garrison && global.civic.garrison.display && global.civic.garrison.max >= 5;
-        let pool = questPool.filter(k => army || !['boss','soldiers'].concat(ev.sea.game ? ['snowball'] : []).includes(k));
+        let pool = questPool.concat(questExtra[ev.key] || []).filter(k => army || !['boss','soldiers'].concat(ev.sea.game ? ['snowball'] : []).includes(k));
         let list = [];
         for (let i = 0; i < 3; i++){
             seed = (seed * 9301 + 49297) % 233280;
@@ -762,6 +771,159 @@ function resoList(){
     });
 }
 
+// ------------------------------------------------------------------ New Year: Lantern Wishes (a memory game)
+// The lanterns light up in an order, one more every round: repeat it. One mistake ends the game. Every round above your best
+// of the day pays coins.
+export const lanMax = 10, lanPay = 6;
+const lan = { on: false, seq: [], at: 0, show: false, msg: '' };
+export function lanState(){ return lan; }
+export function lanStart(){
+    let ev = current();
+    if (!ev || ev.key !== 'newyear' || lan.on){ return false; }
+    lan.on = true; lan.seq = []; lan.msg = '';
+    lanNext();
+    return true;
+}
+function lanNext(){ lan.seq.push(Math.floor(Math.random() * 5)); lan.at = 0; lan.show = true; }
+export function lanPress(i){
+    if (!lan.on || lan.show){ return false; }
+    if (lan.seq[lan.at] !== i){ lanOver(loc('ex11_lan_wrong'), lan.seq.length - 1); return false; }
+    lan.at++;
+    if (lan.at >= lan.seq.length){
+        if (lan.seq.length >= lanMax){ lanOver(loc('ex11_lan_all'), lanMax); }
+        else { lanNext(); }
+    }
+    return true;
+}
+function lanOver(why, n){
+    lan.on = false; lan.show = false;
+    lan.msg = `${why} ${loc('ex11_lan_score',[n])}`;
+    let ev = current();
+    if (!ev || ev.key !== 'newyear'){ return; }
+    let l = ev.s.lan, day = today(ev.now);
+    if (l.day !== day){ l.day = day; l.best = 0; }
+    l.top = Math.max(l.top || 0, n);
+    if (n > l.best){
+        let coins = (n - l.best) * lanPay;
+        l.best = n;
+        reward(ev, coins, loc('ex11_lan_best',[n]));
+        lan.msg += ` ${sl('ex3_canes_won',[coins])}`;
+    }
+}
+const lanColors = ['#ff5a5a','#ffb02e','#5fd068','#4aa8ff','#c77dff'];
+function lanMount(el){
+    el.innerHTML = `<div style="display:flex;gap:.5rem;flex-wrap:wrap">${lanColors.map((c, i) => `<button class="exLan" data-i="${i}" aria-label="${loc('ex11_lan_one',[i + 1])}" style="width:3.6rem;height:5rem;padding:0;border:.125rem solid rgba(128,128,128,.6);border-radius:.5rem;background:#141a3c;cursor:pointer;touch-action:manipulation">
+            <svg viewBox="0 0 40 56" width="44" height="62" aria-hidden="true"><path d="M20 2 v8" stroke="#ffd66b" stroke-width="2"/><rect x="12" y="9" width="16" height="4" fill="#c9a43b"/><ellipse class="glow" cx="20" cy="28" rx="15" ry="15" fill="${c}"/><rect x="12" y="43" width="16" height="4" fill="#c9a43b"/><text x="20" y="33" text-anchor="middle" font-size="14" fill="#fff">${i + 1}</text></svg></button>`).join('')}</div>
+        <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.4rem"><button class="button is-warning exLanGo">${loc('ex11_lan_start')}</button><span class="has-text-warning count"></span><span class="has-text-advanced msg" role="status"></span></div>`;
+    let lamps = [...el.querySelectorAll('.exLan')], go = el.querySelector('.exLanGo'), count = el.querySelector('.count'), msg = el.querySelector('.msg');
+    let glow = function(i, on){ lamps[i].querySelector('.glow').setAttribute('opacity', on ? 1 : .28); lamps[i].style.borderColor = on ? '#fff' : 'rgba(128,128,128,.6)'; };
+    let draw = function(){
+        go.disabled = lan.on;
+        let now = eventNow(), l = state().lan;
+        count.textContent = lan.on ? loc('ex11_lan_round',[lan.seq.length, lanMax]) : loc('ex11_lan_today',[now && l.day === today(now) ? l.best : 0, lanMax]);
+        msg.textContent = lan.on ? loc(lan.show ? 'ex11_lan_watch' : 'ex11_lan_turn') : lan.msg;
+    };
+    // show the order, a little faster every round
+    let play = function(){
+        let step = Math.max(260, 620 - lan.seq.length * 36), i = 0;
+        draw();
+        let next = function(){
+            if (!document.body.contains(el)){ lan.on = false; lan.show = false; return; }
+            if (!lan.on){ draw(); return; }
+            if (i >= lan.seq.length){ lan.show = false; draw(); return; }
+            let n = lan.seq[i++];
+            glow(n, true);
+            setTimeout(function(){ glow(n, false); setTimeout(next, step * 0.35); }, step);
+        };
+        setTimeout(next, 500);
+    };
+    go.addEventListener('click', function(){ if (lanStart()){ play(); } });
+    lamps.forEach(function(b, i){
+        glow(i, false);
+        b.addEventListener('click', function(){
+            if (!lan.on || lan.show){ return; }
+            glow(i, true); setTimeout(function(){ glow(i, false); }, 180);
+            lanPress(i);
+            if (lan.on && lan.show){ play(); } else { draw(); }
+        });
+    });
+    lan.on = false; lan.show = false;
+    draw();
+}
+
+// ------------------------------------------------------------------ New Year: Light the Town (a puzzle a day)
+// 16 windows; clicking one switches it and its neighbors. Everyone gets the same town each day. It is made by clicking a lit
+// town a few times, so it can always be solved in that many moves.
+export const townPay = 30, townBonus = 20;
+function townFlip(lit, i){
+    let x = i % 4, y = Math.floor(i / 4);
+    [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        let a = x + d[0], b = y + d[1];
+        if (a >= 0 && a < 4 && b >= 0 && b < 4){ lit ^= 1 << (b * 4 + a); }
+    });
+    return lit;
+}
+export function townMake(day){
+    let seed = Number(day.replace(/-/g, '')) % 233280, lit = 65535, clicks = [];
+    let rnd = function(n){ seed = (seed * 9301 + 49297) % 233280; return Math.floor(seed / 233280 * n); };
+    let count = 4 + rnd(3);
+    while (clicks.length < count){
+        let i = rnd(16);
+        if (!clicks.includes(i)){ clicks.push(i); lit = townFlip(lit, i); }
+        // (a few sets of clicks cancel out: add one more then)
+        if (clicks.length === count && lit === 65535){ count++; }
+    }
+    return { lit: lit, par: count, clicks: clicks };
+}
+function town(ev){
+    let t = ev.s.town, day = today(ev.now);
+    if (t.day !== day){ t.day = day; t.lit = townMake(day).lit; t.moves = 0; t.done = 0; }
+    return t;
+}
+export function townPress(i){
+    let ev = current();
+    if (!ev || ev.key !== 'newyear' || !(i >= 0 && i < 16)){ return false; }
+    let t = town(ev);
+    if (t.done){ return false; }
+    t.lit = townFlip(t.lit, i);
+    t.moves++;
+    if (t.lit === 65535){
+        t.done = 1;
+        let good = t.moves <= townMake(t.day).par;
+        reward(ev, townPay + (good ? townBonus : 0), loc(good ? 'ex11_town_best' : 'ex11_town_won',[t.moves]));
+    }
+    return true;
+}
+export function townRestart(){
+    let ev = current();
+    if (!ev || ev.key !== 'newyear'){ return; }
+    let t = town(ev);
+    if (!t.done){ t.lit = townMake(t.day).lit; t.moves = 0; }
+}
+
+// ------------------------------------------------------------------ New Year: Time Capsule
+// Bury coins and leave them alone: they grow for every full day they stay buried. Uses the verified date.
+export const capLimit = 300, capRate = 5, capDays = 10;
+function capAge(c, now){ return c.n > 0 && now ? Math.max(0, Math.min(capDays, Math.floor((now.getTime() - c.at) / 86400000))) : 0; }
+export function capWorth(c, now){ return Math.floor(c.n * (1 + capAge(c, now) * capRate / 100)); }
+export function capBury(n){
+    let ev = current();
+    n = Math.floor(Math.min(Number(n) || 0, capLimit));
+    if (!ev || ev.key !== 'newyear' || ev.s.cap.n > 0 || n < 1 || ev.s.canes < n){ return false; }
+    ev.s.canes -= n;
+    ev.s.cap = { n: n, at: ev.now.getTime() };
+    return true;
+}
+export function capOpen(){
+    let ev = current();
+    if (!ev || ev.key !== 'newyear' || !(ev.s.cap.n > 0)){ return 0; }
+    let n = capWorth(ev.s.cap, ev.now), won = n - ev.s.cap.n;
+    ev.s.cap = { n: 0, at: 0 };
+    ev.s.canes += n; ev.s.earned += won;
+    messageQueue(loc('ex11_cap_got',[n, won]),'success',false,['events']);
+    return n;
+}
+
 function buy(key){
     let ev = current();
     if (!ev){ return false; }
@@ -902,6 +1064,22 @@ function newYearPanel(){
                     <div class="has-text-warning">{{ r.name }} <span class="has-text-success">{{ r.day }}</span></div><div>{{ r.desc }}</div>
                     <button class="button is-small" style="margin-top:.2rem" :disabled="!r.can" @click="reso(r.key)">{{ r.label }}</button>
                 </div>
+            </div>
+            <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex11_lan_head')}</h3>
+            <div class="has-text-advanced">${loc('ex11_lan_desc',[lanPay, lanMax])}</div>
+            <div class="ex-lan" v-pre style="margin:.4rem 0"></div>
+            <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex11_town_head')}</h3>
+            <div class="has-text-advanced">{{ townText() }}</div>
+            <div class="exTown" style="display:grid;grid-template-columns:repeat(4,3rem);gap:.25rem;margin:.4rem 0;padding:.5rem;background:#141233;border-radius:.4rem;width:max-content">
+                <button v-for="w in windows()" :key="w.i" :aria-label="w.name" :aria-pressed="String(w.lit)" :disabled="w.done" @click="townGo(w.i)" :style="{ width: '3rem', height: '3rem', border: '.125rem solid #4a4580', borderRadius: '.2rem', cursor: 'pointer', touchAction: 'manipulation', background: w.lit ? '#ffd66b' : '#25214d' }"></button>
+            </div>
+            <div><button class="button is-small" :disabled="townDone()" @click="townAgain()">${loc('ex11_town_again')}</button> <span class="has-text-warning" role="status">{{ townInfo() }}</span></div>
+            <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex11_cap_head')}</h3>
+            <div class="has-text-advanced">${loc('ex11_cap_desc',[capRate, capDays, capLimit])}</div>
+            <div class="exCap" style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.4rem 0">
+                <template v-if="!(s.cap.n > 0)"><input class="input is-small" type="number" min="1" max="${capLimit}" style="width:7rem" aria-label="${loc('ex11_cap_amount')}" v-model.number="bury">
+                <button class="button is-small" :disabled="!(bury >= 1) || s.canes < Math.min(bury, ${capLimit})" @click="capIn()">${loc('ex11_cap_bury')}</button></template>
+                <template v-else><span class="has-text-success">{{ capInfo() }}</span> <button class="button is-small" @click="capOut()">${loc('ex11_cap_open')}</button></template>
             </div>`;
 }
 
@@ -1026,7 +1204,7 @@ export function drawEventTab(){
     let tick = { n: 0 };
     vBind({
         el: '#exEvent',
-        data: { s: state(), t: tick, send: 100 },
+        data: { s: state(), t: tick, send: 100, bury: 100 },
         methods: {
             fmt(v){ return Math.floor(v || 0).toLocaleString(); },
             mode(){
@@ -1075,6 +1253,22 @@ export function drawEventTab(){
             bossInfo(){ this.t.n; return bossInfoText(); },
             resos(){ this.t.n; return resoList(); },
             reso(k){ resoPick(k); this.t.n++; },
+            windows(){
+                this.t.n;
+                let ev = current();
+                if (!ev || ev.key !== 'newyear'){ return []; }
+                let t = town(ev), out = [];
+                for (let i = 0; i < 16; i++){ let lit = (t.lit >> i & 1) === 1; out.push({ i: i, lit: lit, done: !!t.done, name: loc(lit ? 'ex11_town_lit' : 'ex11_town_dark',[i + 1]) }); }
+                return out;
+            },
+            townGo(i){ townPress(i); this.t.n++; },
+            townAgain(){ townRestart(); this.t.n++; },
+            townDone(){ this.t.n; return !!this.s.town.done; },
+            townText(){ this.t.n; let ev = current(); return ev && ev.key === 'newyear' ? loc('ex11_town_desc',[townPay, townBonus, townMake(town(ev).day).par]) : ''; },
+            townInfo(){ this.t.n; return loc(this.s.town.done ? 'ex11_town_done' : 'ex11_town_moves',[this.s.town.moves]); },
+            capIn(){ capBury(this.bury); this.t.n++; },
+            capOut(){ capOpen(); this.t.n++; },
+            capInfo(){ this.t.n; let now = eventNow(), c = this.s.cap; return loc('ex11_cap_now',[c.n, capAge(c, now), capDays, capWorth(c, now)]); },
             snow(d){ if (!snowStart(d)){ messageQueue(loc('ex3_need_soldiers',[5]),'warning',false,['events']); } this.t.n++; },
             snowLabel(d){
                 this.t.n;
@@ -1109,6 +1303,8 @@ export function drawEventTab(){
         if (b && !b.dataset.bound){ b.dataset.bound = 1; arenaMount('xmasboss', b, { theme: evNow ? evNow.sea.theme : 'xmas', idle: sl('ex3_boss_idle'), maxHeight: '260px' }); }
         let be = $('#exEvent .ex-bell')[0];
         if (be && !be.dataset.bound){ be.dataset.bound = 1; bellMount(be); }
+        let la = $('#exEvent .ex-lan')[0];
+        if (la && !la.dataset.bound){ la.dataset.bound = 1; lanMount(la); }
         if (sn && !sn.dataset.bound){ sn.dataset.bound = 1; arenaMount('snowball', sn, { theme: evNow && evNow.key !== 'xmas' ? evNow.sea.theme : 'snow', idle: sl('ex3_snow_idle'), maxHeight: '260px' }); }
     };
     setTimeout(mountArenas, 50);
