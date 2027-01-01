@@ -31,7 +31,6 @@ import { exBattleTick } from './exbattle.js';
 import { eventTick } from './exevent.js';
 import { exArenaTick } from './exarena.js';
 import { exTowerDaily, exBattleLoad } from './extower.js';
-import { exExpedTick } from './exexped.js';
 import { ex3 } from './experm.js';
 import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
@@ -11739,7 +11738,6 @@ var lastSaveTime = 0;
 function longLoop(){
     mapTick();
     exTowerDaily();
-    exExpedTick();
     exCoreDaily();
     exGovDaily();
     exDaily(messageQueue);

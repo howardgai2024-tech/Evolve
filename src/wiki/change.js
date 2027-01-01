@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.2`,
+        date: `12/31/2026`,
+        changes: [
+            `Changes: Expeditions are gone from the Military tab. Soldiers who were out on a trip come straight home. Eclipse Shards and Pharaoh Relics you already have are kept.`
+        ]
+    },
+    {
         version: `3.3.1`,
         date: `12/31/2026`,
         changes: [

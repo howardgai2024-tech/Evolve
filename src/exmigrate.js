@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 7;
+export const EX_SAVE_VERSION = 8;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -49,6 +49,17 @@ const steps = [
             // older saves carry an unused on: 0
             if (b && b.count > 0 && !b.on){ b.on = b.count; }
         });
+    }},
+    { v: 8, note: 'Expeditions were removed: soldiers still out on a trip come home', run(){
+        let e = global.civic && global.civic['ex_exped'];
+        if (!e){ return; }
+        let g = global.civic.garrison;
+        if (g && Array.isArray(e.trips)){
+            let out = e.trips.reduce((sum, t) => sum + (Number(t && t.n) || 0), 0);
+            // barracks may have refilled while they were away
+            g.workers = Math.max(g.workers, Math.min(g.max, g.workers + out));
+        }
+        delete global.civic['ex_exped'];
     }}
 ];
 
