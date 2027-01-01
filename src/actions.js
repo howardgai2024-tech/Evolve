@@ -4685,6 +4685,23 @@ function trialForceGenes(){
     });
 }
 
+// Once a run has started in the Trial of the Gods, only a soft reset ends it (stats.ex_trial_lock, set by trialSeal and
+// removed by soft_reset): every other reset starts the next run in the Trial again, with all its genes on.
+export function trialKeep(){
+    if (!global.stats['ex_trial_lock'] || global.race.species !== 'protoplasm' || !global.genes['challenge'] || global.race.universe === 'bigbang'){ return; }
+    let tp = global.race['truepath'] || global.race['lone_survivor'];
+    let need = ['divine_trial','no_trade','no_craft','slow_growth','weak_army','poor_taxes','dull_minds',tp ? 'badgenes' : 'no_crispr'];
+    if (need.every(g => global.race[g])){ return; }
+    global.race['divine_trial'] = 1;
+    $(`#evolution-divine_trial`).addClass('hl');
+    trialForceGenes();
+}
+function trialLocked(){
+    if (!global.stats['ex_trial_lock'] || !global.race['divine_trial']){ return false; }
+    messageQueue(loc('ex6_trial_locked'),'warning',false,['progress']);
+    return true;
+}
+
 // Trial of the Gods is open to everyone who has the challenge genes (no Apotheosis needed any more).
 function trialUnlocked(){
     return true;
@@ -5615,6 +5632,7 @@ Object.keys(challengeList).forEach(challenge => actions.evolution[challenge] = {
     challenge: true,
     effect(){ return challengeEffect(challenge); },
     action(args){
+        if (global.race[challengeList[challenge]] && trialLocked()){ return false; }
         if (payCosts($(this)[0])){
             if (global.race[challengeList[challenge]]){
                 delete global.race[challengeList[challenge]];
@@ -5718,6 +5736,8 @@ Object.keys(advancedChallengeList).forEach(challenge => actions.evolution[challe
     challenge: true,
     effect(){ return challengeEffect(challenge); },
     action(args){
+        // these can't be combined with the Trial
+        if (['rationed','sk_storage','sk_architect','sk_campaign'].includes(challenge) && trialLocked()){ return false; }
         if (payCosts($(this)[0])){
             if (advancedChallengeList[challenge].t === 'c'){
                 setChallenge(challenge);

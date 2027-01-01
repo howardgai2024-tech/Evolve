@@ -1343,7 +1343,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.3.5';
+global['version'] = '3.3.6';
 delete global['revision'];
 delete global['beta'];
 
@@ -2332,6 +2332,8 @@ window.soft_reset = function reset(source){
         replace['corruption'] = global.race.corruption;
     }
     global['race'] = replace;
+    // the only way out of the Trial of the Gods
+    delete global.stats['ex_trial_lock'];
 
     let orbit = global.city.calendar.orbit;
     let biome = global.city.biome;

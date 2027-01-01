@@ -2512,6 +2512,7 @@ const edenicModules = {
         dew_orchard: exO('dew_orchard'),
         wind_chime: exO('wind_chime'),
         blossom_archive: exO('blossom_archive'),
+        soul_arbor: exO('soul_arbor'),
         pilgrim_inn: exO('pilgrim_inn'),
         hymn_stone: exO('hymn_stone'),
         radiant_hall: exB('radiant_hall', { gardens: 1 }, { Money: 1500000000, Asphodel_Powder: 1500, Soul_Gem: 2 }, 1.2),

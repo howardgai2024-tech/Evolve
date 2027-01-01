@@ -3725,6 +3725,7 @@ const fortressModules = {
         cliff_fort: exO('cliff_fort'),
         echo_drill: exO('echo_drill'),
         scream_mill: exO('scream_mill'),
+        soul_press: exO('soul_press'),
         chain_exchange: exO('chain_exchange'),
         soul_bridge: exProject('soul_bridge', ['hell_march',3], 'pande')
     },

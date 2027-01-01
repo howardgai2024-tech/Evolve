@@ -35,6 +35,7 @@ export const obBuildings = {
     cliff_fort:      { s: 'portal', zone: 'hell', reqs: { hell_march: 2 }, cost: { Money: 1500000000, Brimstone: 700, Hellsteel: 80 }, mult: 1.17, troops: 16 },
     echo_drill:      { s: 'portal', zone: 'hell', reqs: { hell_march: 2 }, cost: { Money: 1500000000, Brimstone: 600, Hellsteel: 60 }, mult: 1.16, use: 60, make: { Adamantite: 50, Infernite: 1.5 } },
     scream_mill:     { s: 'portal', zone: 'hell', reqs: { hell_march: 2 }, cost: { Money: 1800000000, Hellsteel: 150 }, mult: 1.17, power: 260 },
+    soul_press:      { s: 'portal', zone: 'hell', reqs: { hell_march: 2 }, cost: { Money: 1800000000, Brimstone: 900, Hellsteel: 150 }, mult: 1.2, use: 80, burn: { Brimstone: 0.3 }, make: { Soul_Gem: 0.003 } },
     chain_exchange:  { s: 'portal', zone: 'hell', reqs: { hell_march: 2 }, cost: { Brimstone: 800, Hellsteel: 120 }, mult: 1.16, money: 3000000000 },
     soul_bridge:     { s: 'portal', seg: 60, reqs: { hell_march: 2 }, cost: { Money: 1500000000, Brimstone: 600, Hellsteel: 250 } },
     // Hell: Pandemonium
@@ -51,6 +52,7 @@ export const obBuildings = {
     dew_orchard:     { zone: 'gardens', reqs: { gardens: 1 }, cost: { Money: 2800000000, Asphodel_Powder: 2500, Nano_Tube: 12000000 }, mult: 1.22, store: { '@eden': 1000, Adamantite: 3000000, Stanene: 3000000, Bolognium: 1000000 } },
     wind_chime:      { zone: 'gardens', reqs: { gardens: 1 }, cost: { Money: 2200000000, Asphodel_Powder: 1800, Stanene: 15000000 }, mult: 1.22, power: 150 },
     blossom_archive: { zone: 'gardens', reqs: { gardens: 1 }, cost: { Money: 6000000000, Bolognium: 9000000, Soul_Gem: 8 }, mult: 1.28, use: 30, make: { Knowledge: 5000 } },
+    soul_arbor:      { zone: 'gardens', reqs: { gardens: 1 }, cost: { Money: 4000000000, Asphodel_Powder: 3500, Bolognium: 7000000 }, mult: 1.24, use: 60, make: { Soul_Gem: 0.004 } },
     pilgrim_inn:     { zone: 'gardens', path: 'pilgrim_path', reqs: { gardens: 1 }, cost: { Money: 2600000000, Asphodel_Powder: 2200, Adamantite: 12000000 }, mult: 1.22, house: 15 },
     hymn_stone:      { zone: 'gardens', path: 'pilgrim_path', reqs: { gardens: 1 }, cost: { Money: 3200000000, Asphodel_Powder: 2800, Bolognium: 7000000 }, mult: 1.22, know: 1000000 },
     cradle_souls:    { zone: 'gardens', reqs: { gardens: 1 }, cost: { Money: 3500000000, Asphodel_Powder: 4000, Soul_Gem: 5 }, mult: 1.22, house: 20 },
@@ -204,7 +206,7 @@ export function obReveal(){
     show(hellResources, tech('hell_march'), tech('hell_march'));
     show(edenResources, tech('gardens'), tech('heaven'));
 }
-function num(v){ return v >= 1000 ? Math.round(v).toLocaleString() : +v.toFixed(3); }
+function num(v){ return v >= 1000 ? Math.round(v).toLocaleString() : +v.toFixed(v < 0.1 ? 4 : 3); }
 export function obEffect(k, wiki){
     let b = obBuildings[k], out = '';
     let line = (t, c) => { out += `<div${c ? ` class="${c}"` : ''}>${t}</div>`; };

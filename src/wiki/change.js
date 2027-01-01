@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.6`,
+        date: `1/1/2027`,
+        changes: [
+            `Changes: a soft reset is now the only way out of the Trial of the Gods. Every other reset starts the next run in the Trial again, and its genes can't be turned off.`,
+            `New: more ways to get Soul Gems. The Soul Press (Screaming Canyon) and the Soul Arbor (Celestial Gardens) make them, beating a Tower of Hell difficulty gives some (many more the first time), and so does every 10th floor of the Abyss.`
+        ]
+    },
+    {
         version: `3.3.5`,
         date: `1/1/2027`,
         changes: [

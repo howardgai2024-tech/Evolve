@@ -234,6 +234,7 @@ function grant(k, n){
         case 'dark': global.prestige.Dark.count = +(global.prestige.Dark.count + n).toFixed(3); global.stats.dark = +((global.stats.dark || 0) + n).toFixed(3); break;
         case 'harmony': global.prestige.Harmony.count = +(global.prestige.Harmony.count + n).toFixed(2); global.stats.harmony = +((global.stats.harmony || 0) + n).toFixed(2); break;
         case 'shards': s.shards += n; break;
+        case 'gems': if (global.resource['Soul_Gem']){ global.resource.Soul_Gem.amount += n; global.resource.Soul_Gem.display = true; } break;
     }
 }
 function towerComplete(a, st){
@@ -252,6 +253,8 @@ function towerComplete(a, st){
         amt = pick.k === 'dark' || pick.k === 'harmony' ? +amt.toFixed(2) : Math.max(1, Math.round(amt));
         got[pick.k] = +((got[pick.k] || 0) + amt).toFixed(2);
     }
+    // Soul Gems: a pile the first time you beat a difficulty, a few every time after that
+    got.gems = d > s.toh_best ? 10 * d : 2 * d;
     Object.keys(got).forEach(k => grant(k, got[k]));
     s.toh_best = Math.max(s.toh_best, d);
     s.toh_runs++;
@@ -350,10 +353,13 @@ function abyssStep(a, dt){
         let gain = Math.max(1, Math.round((1 + Math.floor(st.floor / 20)) * (st.floor % 10 === 0 ? 5 : (st.floor % 10 === 5 ? 2 : 1)) * (1 + exPermBonus('shards') / 100) * (1 + 0.1 * (stars() - 1))));
         grant('shards', gain);
         let s = ex3();
+        // every 10th floor holds Soul Gems, twice as many if you have never been that deep
+        let gems = st.floor % 10 === 0 ? (st.floor > s.abyss_best ? 6 : 3) : 0;
+        if (gems){ grant('gems', gems); }
         s.abyss_best = Math.max(s.abyss_best, st.floor);
         if (st.floor >= 100){ towerHooks.unlockAchieve('abyss_diver'); }
         global.stats['ex_best_void'] = Math.max(global.stats['ex_best_void'] || 0, st.floor);
-        st.log = loc('ex3_abyss_cleared',[st.floor, gain]) + (loot ? ` ${loc('ex5_loot',[loot])}` : '');
+        st.log = loc('ex3_abyss_cleared',[st.floor, gain]) + (loot ? ` ${loc('ex5_loot',[loot])}` : '') + (gems ? ` +${gems} ${loc('ex3_drop_gems')}.` : '');
         if (global.settings.arpa && !global.settings.arpa['exvoid']){ global.settings.arpa['exvoid'] = true; }
         a.pause = 1.2;
         spawnAbyssFloor(a, st);
