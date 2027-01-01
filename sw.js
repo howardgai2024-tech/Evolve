@@ -1,7 +1,7 @@
 // Offline support for the Evolve fan fork.
 // Every file the game needs is saved in the browser the first time you play online.
 // Online, the newest files are always used (network first). Offline, the saved copies are used.
-const CACHE = 'evolve-fanfork-3.3.4';
+const CACHE = 'evolve-fanfork-3.3.5';
 const CORE = [
     './',
     'index.html',
@@ -37,7 +37,7 @@ const CORE = [
 self.addEventListener('install', function(e){
     e.waitUntil(caches.open(CACHE).then(function(c){
         // one missing file shouldn't stop the rest from being saved
-        return Promise.all(CORE.map(function(u){ return c.add(u).catch(function(){}); }));
+        return Promise.all(CORE.map(function(u){ return c.add(new Request(u, { cache: 'reload' })).catch(function(){}); }));
     }).then(function(){ return self.skipWaiting(); }));
 });
 
@@ -52,11 +52,20 @@ self.addEventListener('fetch', function(e){
     if (req.method !== 'GET'){ return; }
     let url = new URL(req.url);
     if (url.origin !== self.location.origin){ return; }
+    // GitHub Pages lets browsers reuse files for 10 minutes: always ask the server if there is a newer one
+    // (unchanged files are not downloaded again). Page loads can't be copied with options, so they go by address.
+    let fresh = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' });
     e.respondWith(
-        fetch(req).then(function(res){
+        fresh.then(function(res){
             if (res && res.ok){
                 let copy = res.clone();
                 caches.open(CACHE).then(function(c){ c.put(req, copy); });
+                // without this the page itself keeps files in memory for those 10 minutes and never asks here again
+                if (res.status === 200 && !res.redirected){
+                    let h = new Headers(res.headers);
+                    h.set('Cache-Control', 'no-cache');
+                    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+                }
             }
             return res;
         }).catch(function(){

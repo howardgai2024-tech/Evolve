@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.5`,
+        date: `1/1/2027`,
+        changes: [
+            `Bug fixes: refreshing the page always loads the newest version. For about 10 minutes after an update, the browser could keep using the old files.`
+        ]
+    },
+    {
         version: `3.3.4`,
         date: `1/1/2027`,
         changes: [
