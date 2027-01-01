@@ -24,6 +24,7 @@ import { exScenarioList, exScenarioUnlocked, exScenarioArt, autoResOn } from './
 import { towerHooks } from './expansion2.js';
 import { scenRank } from './functions.js';
 import { suTrait, suVal } from './races.js';
+import { weeklyCan, weeklyBegin, weeklyNow, weeklyDesc } from './exweekly.js';
 
 export const actions = {
     evolution: {
@@ -5510,6 +5511,27 @@ const raceList = [
     'squeakling','burrowmaw','chitterkin','hamsterkin','volari','newtkin','froggan','axolotan','toadwart','caecilian','leviathan',
     'custom','hybrid'
 ];
+actions.evolution['ex_weekly'] = {
+    id: 'evolution-ex_weekly',
+    title: loc('ex13_wk_title'),
+    desc: loc('ex13_wk_title'),
+    reqs: { evo: 7 },
+    grant: ['evo',8],
+    condition(){ return weeklyCan(); },
+    cost: {
+        RNA(){ return 320; },
+        DNA(){ return 320; }
+    },
+    wiki: false,
+    effect(){ let w = weeklyNow(); return `<div>${loc('ex13_wk_button')}</div>${w ? weeklyDesc(w) : ''}`; },
+    action(args){
+        if (weeklyCan() && payCosts($(this)[0]) && weeklyBegin()){
+            sentience();
+        }
+        return false;
+    },
+    queue_complete(){ return 0; }
+};
 raceList.forEach(function(race){
     if (!['custom','hybrid'].includes(race) || (race === 'custom' && global.custom.hasOwnProperty('race0')) || (race === 'hybrid' && global.custom.hasOwnProperty('race1')) ){
         if (race === 'hybrid' && global.custom.race1.genus !== 'hybrid'){

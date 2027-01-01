@@ -3,6 +3,16 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.14.0`,
+        date: `1/1/2027`,
+        changes: [
+            `Trial progress (Trial tab): see which achievements are Divine, which ones this run can still give, and what the others need.`,
+            `Weekly Challenge: a new species, planet and two rules every Monday, the same for everyone. Start it at the last step of evolution and win medals to show next to your planet's name.`,
+            `Young Leviathan: finish a run as the Leviathan with a reset in Oblivion or the Transcend reset to get a pet that stays forever. +5% army, +5% storage, +3 minimum morale and +25% Deep Ocean production.`,
+            `Fixed: Banana Republic, Endless Hunger, Gladiator and Pathfinder could not become Divine.`
+        ]
+    },
+    {
         version: `3.13.1`,
         date: `1/1/2027`,
         changes: [

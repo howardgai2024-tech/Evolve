@@ -341,7 +341,7 @@ export function universeAffix(universe){
 }
 
 // these are earned in 5 steps instead of by stars: all 5 steps in a Trial of the Gods is Divine
-const fullRank = ['iron_will','what_is_best','enlightenment','equilibrium','planned_obsolescence'];
+const fullRank = ['iron_will','what_is_best','enlightenment','equilibrium','planned_obsolescence','banana','endless_hunger','gladiator'];
 function trialDivine(){ return global.race['divine_trial'] && !global.race['ex_tainted'] && alevel() >= 10 ? true : false; }
 export function unlockAchieve(achievement,small,rank,universe){
     if (global.race.universe !== 'micro' && small === true){
@@ -385,6 +385,11 @@ export function unlockAchieve(achievement,small,rank,universe){
         }
     }
     if (redraw){
+        // for the progress list in the Trial tab
+        if (divine && rank >= 10){
+            if (!Array.isArray(global.race['ex_div'])){ global.race['ex_div'] = []; }
+            if (!global.race.ex_div.includes(achievement)){ global.race.ex_div.push(achievement); }
+        }
         calc_mastery(true);
         drawPerks();
         drawAchieve();
@@ -818,6 +823,8 @@ export function checkAchievements(){
                     rank++;
                 }
             });
+            // Divine once all five of them are
+            if (rank === 5 && ['ashanddust','exodus','obsolete','bluepill','retired'].every(a => global.stats.achieve[a][affix] >= 10)){ rank = 10; }
             if (rank > 0){
                 unlockAchieve('pathfinder',false,rank,affix);
             }

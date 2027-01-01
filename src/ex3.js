@@ -7,6 +7,8 @@ import { messageQueue, vBind, drawPet } from './functions.js';
 import { arenaOpts } from './exarena.js';
 import { skStatusText } from './exskilled.js';
 import { obSum } from './exobuild.js';
+import { weeklyBadge, weeklyPlanetBack } from './exweekly.js';
+import { ex3 } from './experm.js';
 
 // ------------------------------------------------------------------ save hook (called right before every save)
 export function exSaveHook(){
@@ -169,6 +171,9 @@ export const exPetTypes = {
     penguin:    { kind: 'storage', val: 2, also: { food: 2 }, col: '#2c3e50' },
     raccoon:    { kind: 'tax',     val: 2, also: { storage: 2 }, col: '#7f8c8d' }
 };
+// the young Leviathan is kept forever and doesn't take one of the two places
+export const levPet = { army: 5, storage: 5, minmorale: 3, ocean: 25 };
+function levYoung(){ let s = global.stats && global.stats['ex3']; return s && s.lev_pet ? s.lev_pet : false; }
 function pets(){
     if (!global.race['ex_pets'] || !Array.isArray(global.race.ex_pets)){ global.race['ex_pets'] = []; }
     return global.race.ex_pets;
@@ -187,11 +192,12 @@ export function exPetRelease(i){
 export function exPetRename(i, name){
     name = String(name || '').replace(/[<>&"'`]/g, '').trim().slice(0, 24);
     if (!name){ return; }
-    if (i === 'orig'){ if (global.race['pet']){ global.race.pet.custom = name; $('#playerPet').empty(); drawPet(); } }
+    if (i === 'lev'){ if (levYoung()){ levYoung().name = name; } }
+    else if (i === 'orig'){ if (global.race['pet']){ global.race.pet.custom = name; $('#playerPet').empty(); drawPet(); } }
     else if (pets()[i]){ pets()[i].name = name; }
 }
 function petBonus(kind){
-    let total = buffBonus(kind);
+    let total = buffBonus(kind) + (levYoung() ? levPet[kind] || 0 : 0);
     if (!global.race || !Array.isArray(global.race['ex_pets'])){ return total; }
     global.race.ex_pets.forEach(function(p){
         let t = exPetTypes[p.type];
@@ -208,6 +214,7 @@ export function exPetIcon(type, size){
     let t = exPetTypes[type] || { col: '#999' };
     let c = t.col;
     let body = {
+        leviathan: `<path d="M12 50 q8 6 16 0 t16 0 t12 -2" stroke="#4aa8ff" stroke-width="3" fill="none"/><path d="M18 48 q-6-22 10-28 q16-6 20 8 q2 8-6 9 q-10 0-8 11z" fill="#1f7a8c"/><path d="M24 22 l-4-8 8 5 2-8 5 8" fill="#7ff0e0"/><path d="M24 44 q-2-12 6-18" stroke="#bfeee8" stroke-width="3" fill="none"/><circle cx="39" cy="26" r="3" fill="#ffe27a"/><circle cx="40" cy="26" r="1.4" fill="#222"/><path d="M42 33 q3 1 5-1" stroke="#0b3a44" stroke-width="1.5" fill="none"/>`,
         parrot: `<ellipse cx="32" cy="36" rx="11" ry="15" fill="${c}"/><circle cx="32" cy="20" r="9" fill="${c}"/><path d="M39 20 l8 3 -8 3z" fill="#f1c40f"/><circle cx="34" cy="18" r="2" fill="#222"/><path d="M26 48 l-4 10 M36 48 l2 10" stroke="#e74c3c" stroke-width="3"/>`,
         hamster: `<ellipse cx="32" cy="38" rx="17" ry="14" fill="${c}"/><circle cx="22" cy="26" r="5" fill="${c}"/><circle cx="42" cy="26" r="5" fill="${c}"/><circle cx="27" cy="36" r="2" fill="#222"/><circle cx="37" cy="36" r="2" fill="#222"/><ellipse cx="32" cy="41" rx="3" ry="2" fill="#f8a5c2"/>`,
         turtle: `<ellipse cx="32" cy="38" rx="18" ry="12" fill="${c}"/><path d="M20 36 h24 M26 30 l6 14 6-14" stroke="#3d5c24" stroke-width="2" fill="none"/><circle cx="52" cy="38" r="5" fill="#8bc34a"/><circle cx="54" cy="37" r="1" fill="#222"/>`,
@@ -242,8 +249,8 @@ export function exPetPanel(parent){
                     <div style="display:flex;gap:.25rem;margin-top:.2rem">
                         <input class="input is-small" style="width:8rem" maxlength="24" :placeholder="p.name" v-model="names[p.i]">
                         <button class="button is-small" @click="rename(p.i)">${loc('ex3_pet_rename')}</button>
-                        <button class="button is-small" :disabled="!canPet(p.i)" @click="pet(p.i)">{{ 'ex4_pet_pet' | label }}</button>
-                        <button v-if="p.i !== 'orig'" class="button is-small is-outlined" @click="release(p.i)">${loc('ex3_pet_release')}</button>
+                        <button class="button is-small" :disabled="!canPet(p.i)" @click="pet(p.i)">${loc('ex4_pet_pet')}</button>
+                        <button v-if="p.i !== 'orig' && p.i !== 'lev'" class="button is-small is-outlined" @click="release(p.i)">${loc('ex3_pet_release')}</button>
                     </div>
                 </div>
             </div>
@@ -252,11 +259,14 @@ export function exPetPanel(parent){
     let tick = { n: 0 };
     vBind({
         el: `#${id}`,
-        data: { t: tick, names: { orig: '', 0: '', 1: '' } },
+        data: { t: tick, names: { lev: '', orig: '', 0: '', 1: '' } },
         methods: {
             list(){
                 this.t.n;
                 let out = [];
+                if (levYoung()){
+                    out.push({ i: 'lev', icon: exPetIcon('leviathan', 44), kind: loc('ex13_pet_kind'), name: levYoung().name, desc: Object.keys(levPet).map(k => loc(`ex_bonus_${k}`,[levPet[k]])).join(' ') });
+                }
                 if (global.race['pet']){
                     let pt = global.race.pet.type;
                     out.push({ i: 'orig', icon: `<span style="font-size:2rem">${pt === 'cat' ? '🐈' : '🐕'}</span>`, kind: loc(`ex3_pet_kind_${pt}`),
@@ -271,9 +281,10 @@ export function exPetPanel(parent){
             },
             rename(i){ exPetRename(i, this.names[i]); this.names[i] = ''; this.t.n++; },
             release(i){ exPetRelease(i); this.t.n++; },
-            canPet(i){ this.t.n; if (i === 'orig'){ return global.race['pet'] && global.race.pet.pet === 0; } let p = pets()[i]; return p && !(p.cool > 0); },
+            canPet(i){ this.t.n; if (i === 'lev'){ return levYoung() && !(global.race['ex_levcool'] > 0); } if (i === 'orig'){ return global.race['pet'] && global.race.pet.pet === 0; } let p = pets()[i]; return p && !(p.cool > 0); },
             pet(i){
-                if (i === 'orig'){ if (global.race['pet'] && global.race.pet.pet === 0){ global.race.pet.pet = 60; messageQueue(loc(`event_${global.race.pet.type}_pet_success`,[(global.race.pet.custom || loc(`event_${global.race.pet.type}_name${global.race.pet.name}`))]),false,false,['events','minor_events']); } }
+                if (i === 'lev'){ global.race['ex_levcool'] = 60; messageQueue(loc('ex4_pet_happy',[levYoung().name]),false,false,['events','minor_events']); }
+                else if (i === 'orig'){ if (global.race['pet'] && global.race.pet.pet === 0){ global.race.pet.pet = 60; messageQueue(loc(`event_${global.race.pet.type}_pet_success`,[(global.race.pet.custom || loc(`event_${global.race.pet.type}_name${global.race.pet.name}`))]),false,false,['events','minor_events']); } }
                 else if (pets()[i]){ pets()[i].cool = 60; messageQueue(loc('ex4_pet_happy',[pets()[i].name]),false,false,['events','minor_events']); }
                 this.t.n++;
             }
@@ -387,6 +398,8 @@ export function exTabStart(){
 }
 export function exCoreInit(){
     injectCss();
+    weeklyPlanetBack();
+    weeklyBadge();
     startFitTabs();
     registerOffline();
     if (!global.settings['exLite']){ global.settings['exLite'] = 'auto'; }
@@ -433,9 +446,11 @@ function sideCurrencies(){
 export function exCoreDaily(){
     skStatus();
     sideCurrencies();
+    weeklyBadge();
     eventTick();
     // the decision events of 3.4.0 were removed in 3.6.2
     if (global.race['ex_choice']){ delete global.race['ex_choice']; }
     dayCount++;
     pets().forEach(function(p){ if (p.cool > 0){ p.cool--; } });
+    if (global.race['ex_levcool'] > 0){ global.race.ex_levcool--; }
 }

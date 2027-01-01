@@ -6,6 +6,7 @@ import { global } from './vars.js';
 import { loc } from './locale.js';
 import { exHooks, trialResets, trialGains, trialRelics, relicMax, relicKey, relicLevel } from './expansion2.js';
 import { vBind, clearElement, messageQueue } from './functions.js';
+import { progressPanel } from './exprogress.js';
 
 // Each Blessing has 5 levels; each level costs one God Stone.
 export const godBlessings = {
@@ -157,6 +158,7 @@ export function drawTrialTab(){
         return;
     }
     clearElement(tab);
+    progressPanel(tab);
     godState();
     let html = `<div id="godStones" class="godStones" style="padding: 0.5rem 1rem;">
         <h2 class="has-text-warning" style="font-size: 1.25rem;">${godArt.stone(30)}${loc('gods_title')}</h2>

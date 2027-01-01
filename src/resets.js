@@ -9,6 +9,7 @@ import { exStarGain, exHooks, towerHooks, trialGains, trialRelics, relicMax, rel
 import { levScales } from './extower.js';
 import { ex3 } from './experm.js';
 import { loc } from './locale.js';
+import { weeklyFinish } from './exweekly.js';
 
 // Mutual Assured Destruction
 export function warhead(){
@@ -994,6 +995,11 @@ function exReset(type){
         global.stats.ex3.pharaoh = (global.stats.ex3.pharaoh || 0) + 1;
         unlockAchieve('pharaoh_slayer');
     }
+    // an Oblivion reset as the Leviathan: one of its young stays with you forever
+    if (global.race.species === 'leviathan' && ['extinction','transcend','leviathan'].includes(type) && !ex3().lev_pet){
+        ex3().lev_pet = { name: loc('ex13_pet_name') };
+        messageQueue(loc('ex13_pet_won'),'special',false,['progress']);
+    }
     if (type === 'leviathan'){
         let e = ex3();
         e.scales += gains.scales;
@@ -1585,6 +1591,7 @@ function expansionChallengeCheck(type){
         global.stats.apo_uni['l'] = 1;
     }
     let tier = expansionResetTier[type] || 0;
+    weeklyFinish(tier);
     let done = {
         // barren_soil, red_tape and cramped are completed mid-run by reaching a goal (see expansionGoals in main.js)
         gloom_age: type === 'blackhole',

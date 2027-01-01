@@ -11,6 +11,7 @@ import { armyRating } from './civics.js';
 import { exFreeSoldiers } from './exbattle.js';
 import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaCrowd, arenaAlive, arenaMount, arenaTerrain, arenaBanner, W, H } from './exarena.js';
 import { exPetPanel } from './ex3.js';
+import { weeklyPanel } from './exweekly.js';
 
 // ------------------------------------------------------------------ verified time
 const net = { offset: null, checked: 0, error: false, busy: false };
@@ -34,6 +35,8 @@ export function eventSync(){
     });
 }
 
+// for screens that only need the date: asks again at most once a minute while it is unknown
+export function eventSyncOld(){ if (Date.now() - net.checked > 60000){ eventSync(); } }
 export function eventNow(){
     return net.offset === null ? null : new Date(Date.now() + net.offset);
 }
@@ -1309,5 +1312,6 @@ export function drawEventTab(){
     };
     setTimeout(mountArenas, 50);
     let mt = setInterval(function(){ if (!document.getElementById('exEvent')){ clearInterval(mt); return; } mountArenas(); }, 3000);
+    weeklyPanel(tab);
     exPetPanel(tab);
 }
