@@ -52,7 +52,7 @@ function season(key, month, o){
 function newYearEarly(now){ return now.getTime() >= Date.UTC(2026, 11, 31, 22) && now.getTime() < Date.UTC(2027, 0, 1); }
 export const exEvents = {
     newyear:   season('newyear', 0, { cur: 'coin', theme: 'newyear', big: 1,
-        boss: { key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
+        boss: { from: 10114448, keep: 101144, key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
         game: { foe: 'imp', color: '#2f8f6a' },
         // the first festival opened early, on December 31, 2026; it is the same event as January 2027
         active(now){ return now.getUTCMonth() === 0 || newYearEarly(now); },
@@ -69,7 +69,7 @@ export const exEvents = {
         game: { foe: 'imp', color: '#4a7a2a' } }),
     // December 1 to December 31 (UTC)
     xmas:      season('xmas', 11, { cur: 'cane', theme: 'xmas', big: 25,
-        boss: { key: 'frost-tyrant-2026', tok: 'e99d2f22-d639-4ac1-87f4-2b19e8d84afe', look: 'snowlord', color: '#1d4f8a', minion: 'hound', minionColor: '#8fb8de' },
+        boss: { from: 779448827732, keep: 0, key: 'frost-tyrant-2026', tok: 'e99d2f22-d639-4ac1-87f4-2b19e8d84afe', look: 'snowlord', color: '#1d4f8a', minion: 'hound', minionColor: '#8fb8de' },
         game: { foe: 'imp', snow: true } })
 };
 // the season the tab is showing, and its strings: a "key__season" string replaces "key" when it exists
@@ -329,8 +329,8 @@ function questTick(ev){
 
 // ------------------------------------------------------------------ the Frost Tyrant (worldwide boss)
 // One Frost Tyrant for every player: its health is shared online, so everyone's damage adds up. Deploy as many soldiers
-// as you want; while they fight they deal damage every second (soldiers x army strength), which is sent to the shared
-// counter every 15 seconds. Each tier has 1 billion health and every tier doubles. The event tab needs a connection,
+// as you want; while they fight each one deals 1 damage every second, whatever your army is worth, so new players count
+// just as much. The damage is sent to the shared counter every 15 seconds. See tyrantTierHp for the health of each tier. The event tab needs a connection,
 // so nothing is dealt (or lost) while you are offline.
 const worldUrl = 'https://abacus.jasoncameron.dev';
 const worldNs = 'evolve-fanfork-v3';
@@ -352,11 +352,18 @@ function worldOthers(dmg, secs){
     world.others = t > 0 ? d / t / soldierPower() : 0;
 }
 function othersNow(){ return Date.now() - world.synced > 90000 ? 0 : Math.round(world.others); }
-function soldierPower(){ return global.civic && global.civic.garrison ? Math.max(1, armyRating(100, 'army', 0) / 100) : 1; }
+// the same for everyone: soldier rating and army bonuses don't matter here (since 3.5.1)
+function soldierPower(){ return 1; }
+// Before 3.5.1 damage used the soldier rating and bosses had 100x the health. `from` is what the counter said at the
+// change and `keep` what that is worth on the new scale, so the world stayed on the same tier.
+export function bossTotal(v){
+    let bo = exEvents[seasonKey].boss;
+    return Math.max(0, v - (bo.from || 0) + (bo.keep || 0));
+}
 // health of a tier; a boss can have its own first tier (hp) and growth (grow)
 export function tyrantTierHp(t){
     let bo = (exEvents[seasonKey] && exEvents[seasonKey].boss) || {};
-    return (bo.hp || 2.5e6) * ((bo.grow || 1.8) ** (t - 1)) * (1 + (t - 1) * 0.05);
+    return (bo.hp || 25000) * ((bo.grow || 1.8) ** (t - 1)) * (1 + (t - 1) * 0.05);
 }
 // which tier the world is on, and how much of it is left
 export function tyrantTier(total){
@@ -368,6 +375,8 @@ function bossState(s){
     let b = s.boss;
     ['best','sent','pending','dealt','lastTier','share','shareTier','at'].forEach(function(k){ if (typeof b[k] !== 'number' || !isFinite(b[k])){ b[k] = 0; } });
     if (typeof b.day !== 'string'){ b.day = ''; }
+    // damage from before 3.5.1 moves to the new scale once
+    if (!b.flat){ b.flat = 1; b.pending /= 100; b.share /= 100; }
     return b;
 }
 function worldSync(ev){
@@ -387,8 +396,9 @@ function worldSync(ev){
         if (send >= 1){ b.pending = Math.max(0, b.pending - send); b.dealt += send; }
         if (key !== worldKey()){ return; }   // the season changed while this was on its way
         let at = Date.now();
-        if (world.total !== null && world.synced){ worldOthers(j.value - world.total - send, Math.max(1, (at - world.synced) / 1000)); }
-        world.total = j.value; world.err = false; world.synced = at;
+        let total = bossTotal(j.value);
+        if (world.total !== null && world.synced){ worldOthers(total - world.total - send, Math.max(1, (at - world.synced) / 1000)); }
+        world.total = total; world.err = false; world.synced = at;
         let beaten = tyrantTier(world.total).tier - 1;
         if (beaten > (global.stats['ex_wb_tier'] || 0)){ global.stats['ex_wb_tier'] = beaten; }
         worldRewards(ev);

@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.5.1`,
+        date: `1/1/2027`,
+        changes: [
+            `World bosses: every soldier now deals 1 damage per second, whatever your soldier rating is, so new players help just as much as everyone else.`,
+            `World bosses have 100 times less health to match. The Midnight Dragon keeps its current tier and progress.`
+        ]
+    },
+    {
         version: `3.5.0`,
         date: `1/1/2027`,
         changes: [
