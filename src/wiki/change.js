@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.7`,
+        date: `1/1/2027`,
+        changes: [
+            `Changes: every reset ends the Trial of the Gods again, not only a soft reset. While you are in it you can't import a save, restore the backup or load a save slot.`,
+            `Changes: a save of a Trial of the Gods run can't be loaded, so a Trial has to be finished in the browser it was started in. Refreshing or coming back later still carries on as normal.`
+        ]
+    },
+    {
         version: `3.3.6`,
         date: `1/1/2027`,
         changes: [

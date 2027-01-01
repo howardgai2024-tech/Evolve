@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 8;
+export const EX_SAVE_VERSION = 9;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -60,6 +60,12 @@ const steps = [
             g.workers = Math.max(g.workers, Math.min(g.max, g.workers + out));
         }
         delete global.civic['ex_exped'];
+    }},
+    { v: 9, note: 'Every reset ends the Trial of the Gods again (3.3.6 carried it into the next run)', run(){
+        let kept = global.stats['ex_trial_lock'];
+        delete global.stats['ex_trial_lock'];
+        if (!kept || !global.race || global.race.species !== 'protoplasm'){ return; }
+        ['divine_trial','no_plasmid','weak_mastery','no_trade','no_craft','no_crispr','nerfed','badgenes','slow_growth','weak_army','poor_taxes','dull_minds'].forEach(k => { delete global.race[k]; });
     }}
 ];
 

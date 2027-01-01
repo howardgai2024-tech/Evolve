@@ -1,7 +1,7 @@
-import { global, tmp_vars, save, message_logs, message_filters, webWorker } from './vars.js';
+import { global, tmp_vars, save, message_logs, message_filters, webWorker, exIsSuper } from './vars.js';
 import { loc, locales } from './locale.js';
 import { setupStats, alevel } from './achieve.js';
-import { vBind, initMessageQueue, clearElement, flib, tagEvent, gameLoop, popover, clearPopper, powerGrid, easterEgg, trickOrTreat, drawIcon, messageQueue } from './functions.js';
+import { vBind, initMessageQueue, clearElement, flib, tagEvent, gameLoop, popover, clearPopper, powerGrid, easterEgg, trickOrTreat, drawIcon, messageQueue, trialNoImport, trialCodeBlocked, trialActive } from './functions.js';
 import { tradeRatio, atomic_mass, supplyValue, marketItem, containerItem, loadEjector, loadSupply, loadAlchemy, initResourceTabs, drawResourceTab, tradeSummery } from './resources.js';
 import { defineJobs, } from './jobs.js';
 import { clearSpyopDrag } from './governor.js';
@@ -44,6 +44,7 @@ export function mainVue(){
         methods: {
             slotSave(i){
                 let cur = slotRead(i);
+                if (trialActive() && !exIsSuper() && !confirm(loc('ex6_trial_slot_ask'))){ return; }
                 if (cur.code && !confirm(loc('ex4_slot_overwrite',[cur.name || i + 1]))){ return; }
                 let name = (this.slotNames[i] || cur.name || loc('ex4_slot_default',[i + 1])).slice(0, 24);
                 try { localStorage.setItem(`evolved-slot-${i}`, JSON.stringify({ name: name, code: window.exportGame(), time: Date.now() })); }
@@ -61,7 +62,9 @@ export function mainVue(){
                 this.$set(this.slots, i, slotRead(i));
             },
             slotLoad(i){
+                if (trialNoImport()){ return; }
                 let cur = slotRead(i);
+                if (cur.code && trialCodeBlocked(cur.code)){ return; }
                 if (!cur.code || !confirm(loc('ex4_slot_load_ask',[cur.name]))){ return; }
                 // keep the current game as a backup first
                 try { localStorage.setItem('evolved-before-slot', JSON.stringify({ code: window.exportGame(), time: Date.now() })); } catch (e){}

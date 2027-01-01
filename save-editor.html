@@ -623,6 +623,11 @@ function exRepairJson(text){
   };
   $('btnWriteLocal').onclick = () => {
     if (locked()) return;
+    // the game in this browser can't be replaced while it is in the Trial of the Gods
+    try {
+      const now = JSON.parse(LZString.decompressFromUTF16(localStorage.getItem('evolved') || '') || 'null');
+      if (now && now.race && now.race.divine_trial && now.race.species !== 'protoplasm' && !isSuper()) { status($('stOut'), 'The game in this browser is in the Trial of the Gods, so its save can\'t be replaced.', false); return; }
+    } catch(e){}
     if (!readJson()) { status($('stOut'), 'Fix the JSON error first.', false); return; }
     if (!confirm("Replace this browser's game save with the edited one? Close all game tabs first.")) return;
     if (save.race && save.race.divine_trial && isSuper()) seal(save);

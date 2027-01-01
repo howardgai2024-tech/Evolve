@@ -295,7 +295,27 @@ function exRepairJson(text){
     return JSON.parse(out);
 }
 
+// During the Trial of the Gods no other save can be loaded (import, file, backup or slot). Ending the run opens it again.
+export function trialNoImport(){
+    if (!trialActive() || exIsSuper()){ return false; }
+    window.alert(loc('ex6_trial_import'));
+    return true;
+}
+// A Trial run can't be loaded from a save either: it has to be finished in the browser it was started in, which carries on
+// from its own autosave (that never comes through here). Superusers can do both.
+function trialSave(state){
+    let r = state && state.race;
+    return r && r['divine_trial'] && r.species && r.species !== 'protoplasm' && !exIsSuper() ? true : false;
+}
+export function trialCodeBlocked(code){
+    let state = false;
+    try { state = JSON.parse(LZString.decompressFromBase64(code)); } catch (e){}
+    if (!trialSave(state)){ return false; }
+    window.alert(loc('ex6_trial_import_code'));
+    return true;
+}
 window.importGame = function importGame(data,utf16){
+    if (trialNoImport()){ return; }
     // Expansion 3.0: a superuser token at the end of the code ("!EVSU." + token) is kept on this computer only
     if (!utf16 && typeof data === 'string' && data.indexOf('!EVSU.') !== -1){
         let parts = data.trim().split('!EVSU.');
@@ -305,6 +325,7 @@ window.importGame = function importGame(data,utf16){
     if (!utf16 && typeof data === 'string'){ data = data.trim(); }
     if (!utf16 && typeof data === 'string'){ data = data.replace(/\s+/g, ''); }
     let saveState = exRepairJson(utf16 ? LZString.decompressFromUTF16(data) : LZString.decompressFromBase64(data));
+    if (trialSave(saveState)){ window.alert(loc('ex6_trial_import_code')); return; }
     if (saveState){ exTrialVerify(saveState); }
     if (saveState && 'evolution' in saveState && 'settings' in saveState && 'stats' in saveState && 'plasmid' in saveState.stats){
         if (webWorker.w){
@@ -4067,7 +4088,6 @@ export function trialSeal(){
         }
         return;
     }
-    global.stats['ex_trial_lock'] = 1;
     if (!global.stats['achieve_sealed']){
         global.stats['achieve_sealed'] = {};
     }
