@@ -307,6 +307,83 @@ window.EVOLVE_FORK_UPGRADES = [
   ]
  },
  {
+  "title": "Ascendant Sparks",
+  "note": "Permanent (stats.ex3.up_spark)",
+  "path": [
+   "stats",
+   "ex3",
+   "up_spark"
+  ],
+  "items": [
+   {
+    "k": "as_legacy",
+    "name": "Living Legacy",
+    "max": 15
+   },
+   {
+    "k": "as_quest",
+    "name": "Easier Tasks",
+    "max": 10
+   },
+   {
+    "k": "as_choir",
+    "name": "Celestial Choir",
+    "max": 15
+   },
+   {
+    "k": "as_insight",
+    "name": "Starlit Insight",
+    "max": 15
+   },
+   {
+    "k": "as_bloom",
+    "name": "Ascendant Bloom",
+    "max": 0
+   }
+  ]
+ },
+ {
+  "title": "Divine Ichor",
+  "note": "Permanent (stats.ex3.up_ichor)",
+  "path": [
+   "stats",
+   "ex3",
+   "up_ichor"
+  ],
+  "items": [
+   {
+    "k": "ap_birth",
+    "name": "Born Blessed",
+    "max": 2
+   },
+   {
+    "k": "ap_fame",
+    "name": "Divine Fame",
+    "max": 10
+   },
+   {
+    "k": "ap_might",
+    "name": "Might of a God",
+    "max": 0
+   },
+   {
+    "k": "ap_vault",
+    "name": "Golden Vaults",
+    "max": 0
+   },
+   {
+    "k": "ap_feast",
+    "name": "Feast of the Gods",
+    "max": 0
+   },
+   {
+    "k": "ap_crown",
+    "name": "Crown of Ichor",
+    "max": 10
+   }
+  ]
+ },
+ {
   "title": "Leviathan Scales",
   "note": "Permanent (stats.ex3.up_lev)",
   "path": [

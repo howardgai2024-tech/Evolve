@@ -1567,10 +1567,25 @@ export function trialFavor(type){
     let tier = type === 'pharaoh' ? 5 : (expansionResetTier[type] || 1);
     let stones = global.race['godstones'] && typeof global.race.godstones === 'object' ? global.race.godstones.earned || 0 : 0;
     let n = [0, 1, 3, 6, 10, 16, 25][tier] + Math.floor(stones / 2);
-    return global.race.universe === 'micro' ? Math.max(1, Math.round(n / 4)) : n;
+    return trialScale(n);
+}
+function trialScale(n){
+    n *= 1 + exHooks.favor('gods_favor') / 100;
+    return Math.max(1, Math.round(global.race.universe === 'micro' ? n / 4 : n));
+}
+// Some resets give a Trial resource of their own as well: Ascension gives Ascendant Sparks, Apotheosis gives Divine Ichor
+const trialOwn = { ascend: 'spark', apotheosis: 'ichor' };
+export function trialSpecial(type){
+    if (!trialOwn[type] || trialFavor(type) <= 0){ return false; }
+    let stones = global.race['godstones'] && typeof global.race.godstones === 'object' ? global.race.godstones.earned || 0 : 0;
+    return { cur: trialOwn[type], n: trialScale(5 + Math.floor(stones / 2)) };
 }
 function expansionChallengeCheck(type){
-    let favor = trialFavor(type);
+    let favor = trialFavor(type), own = trialSpecial(type);
+    if (own){
+        ex3()[own.cur] += own.n;
+        messageQueue(loc('ex9_own_won',[own.n, loc(`ex3_cur_${own.cur}`)]),'special',false,['progress']);
+    }
     if (favor > 0){
         ex3().favor += favor;
         ex3().trials++;

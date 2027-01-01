@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.8.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New: two more Trial of the Gods resources. Ending a Trial with an Ascension also gives Ascendant Sparks, and ending it with an Apotheosis also gives Divine Ichor.`,
+            `New: each has its own permanent perks in the CRISPR tab (5 for Sparks, 6 for Ichor). They work in full during a Trial.`,
+            `Fixed: Divine Grace did almost nothing during a Trial.`
+        ]
+    },
+    {
         version: `3.7.0`,
         date: `1/1/2027`,
         changes: [

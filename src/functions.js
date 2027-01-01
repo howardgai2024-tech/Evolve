@@ -1923,6 +1923,7 @@ export function calcPrestige(type,inputs){
         }
     }
 
+    if (gains.harmony > 0){ gains.harmony = parseFloat((gains.harmony * (1 + exHooks.favor('gods_harmony') / 100)).toFixed(2)); }
     return gains;
 }
 

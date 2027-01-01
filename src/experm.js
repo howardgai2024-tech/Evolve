@@ -15,8 +15,8 @@ import { vBind, messageQueue } from './functions.js';
 export function ex3(){
     if (!global.stats['ex3'] || typeof global.stats.ex3 !== 'object'){ global.stats['ex3'] = {}; }
     let s = global.stats.ex3;
-    ['perm','hg','up_tower','up_void','up_altar','up_conq','up_lev','up_gods'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
-    ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord','scales','leviathan','lev_species','favor','trials'].forEach(function(k){
+    ['perm','hg','up_tower','up_void','up_altar','up_conq','up_lev','up_gods','up_spark','up_ichor'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
+    ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord','scales','leviathan','lev_species','favor','trials','spark','ichor'].forEach(function(k){
         if (typeof s[k] !== 'number' || !isFinite(s[k])){ s[k] = 0; }
     });
     if (!s.toh_perk || typeof s.toh_perk !== 'object'){ s.toh_perk = {}; }
@@ -116,6 +116,29 @@ export const exShops = {
             gd_gift:   { kind: 'gods_stone',   val: 1, base: 10, max: 3 }
         }
     },
+    // only from ending a Trial with an Ascension
+    spark: {
+        store: 'up_spark', cur: 'spark',
+        items: {
+            as_legacy:  { kind: 'gods_perk',    val: 1, base: 3, max: 15 },
+            as_quest:   { kind: 'gods_quest',   val: 2, base: 3, max: 10 },
+            as_choir:   { kind: 'gods_harmony', val: 2, base: 4, max: 15 },
+            as_insight: { kind: 'know',         val: 1, base: 4, max: 15 },
+            as_bloom:   { kind: 'growth',       val: 3, base: 3 }
+        }
+    },
+    // only from ending a Trial with an Apotheosis
+    ichor: {
+        store: 'up_ichor', cur: 'ichor',
+        items: {
+            ap_birth:  { kind: 'gods_bless', val: 1,  base: 12, max: 2 },
+            ap_fame:   { kind: 'gods_favor', val: 10, base: 4, max: 10 },
+            ap_might:  { kind: 'army',       val: 3,  base: 3 },
+            ap_vault:  { kind: 'storage',    val: 3,  base: 4 },
+            ap_feast:  { kind: 'food',       val: 4,  base: 3 },
+            ap_crown:  { kind: 'reward',     val: 2,  base: 5, max: 10 }
+        }
+    },
     leviathan: {
         store: 'up_lev', cur: 'scales',
         items: {
@@ -170,18 +193,18 @@ export function exShopCost(shop, key){
 function have(cur){
     let s = ex3();
     if (cur === 'Harmony'){ return global.prestige.Harmony ? global.prestige.Harmony.count : 0; }
-    if (['sigils','shards','relics','marks','scales','favor'].includes(cur)){ return s[cur]; }
+    if (['sigils','shards','relics','marks','scales','favor','spark','ichor'].includes(cur)){ return s[cur]; }
     return global.resource[cur] ? global.resource[cur].amount : 0;
 }
 function spend(cur, n){
     let s = ex3();
     if (cur === 'Harmony'){ global.prestige.Harmony.count -= n; }
-    else if (['sigils','shards','relics','marks','scales','favor'].includes(cur)){ s[cur] -= n; }
+    else if (['sigils','shards','relics','marks','scales','favor','spark','ichor'].includes(cur)){ s[cur] -= n; }
     else { global.resource[cur].amount -= n; }
 }
 export function exCurName(cur){
     if (cur === 'Harmony'){ return loc('resource_Harmony_name'); }
-    if (['sigils','shards','relics','embers','marks','scales','favor'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
+    if (['sigils','shards','relics','embers','marks','scales','favor','spark','ichor'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
     return global.resource[cur] ? global.resource[cur].name : cur;
 }
 
@@ -203,7 +226,7 @@ export function exShopBuy(shop, key){
     let s = ex3();
     let store = s[exShops[shop].store];
     store[key] = (store[key] || 0) + 1;
-    if (shop === 'gods'){ exHooks.masteryRecalc(); }
+    if (godShops.includes(shop)){ exHooks.masteryRecalc(); }
     return true;
 }
 
@@ -211,11 +234,16 @@ export function exShopBuy(shop, key){
 function trial(){ return global.race && global.race['divine_trial'] ? true : false; }
 // Rationed Stars and Skilled Runs allow no permanent upgrades at all
 function shopsOff(){ return global.race && (global.race['rationed'] || global.race['sk_storage'] || global.race['sk_architect'] || global.race['sk_campaign']) ? true : false; }
-// A Divine Favor perk in percent (or how many, for God Stones)
+// the shops paid with resources from the Trial: all of their perks work during a Trial, in full
+const godShops = ['gods','spark','ichor'];
+// one of their special perks in percent (or how many, for God Stones and Blessings)
 export function godFavor(kind){
     if (shopsOff()){ return 0; }
-    let items = exShops.gods.items, total = 0;
-    Object.keys(items).forEach(function(k){ if (items[k].kind === kind){ total += Math.min(exLevel('gods', k), items[k].max) * items[k].val; } });
+    let total = 0;
+    godShops.forEach(function(shop){
+        let items = exShops[shop].items;
+        Object.keys(items).forEach(function(k){ if (items[k].kind === kind){ total += Math.min(exLevel(shop, k), items[k].max || Infinity) * items[k].val; } });
+    });
     return total;
 }
 exHooks.favor = godFavor;
@@ -240,6 +268,7 @@ export function exPermBonus(kind){
     if (shopsOff()){ return 0; }
     let total = 0;
     Object.keys(exShops).forEach(function(shop){
+        if (godShops.includes(shop)){ return; }   // added in full below
         let items = exShops[shop].items;
         Object.keys(items).forEach(function(k){
             // Permanent Upgrades that cut costs compound instead (see exPermKnowMult)
@@ -254,7 +283,7 @@ export function exPermBonus(kind){
         let per = towerPerk(Number(d));
         if (per.kind === kind){ total += per.val * (1 + stars * 0.15); }
     });
-    return total * trialShare();
+    return total * trialShare() + godFavor(kind);
 }
 // Hellfire Embers: carried like Plasmids, the more you have the less each one adds
 export function emberBonus(n){
@@ -424,7 +453,7 @@ export function exShopPanel(shop, parent, opts){
         el: `#${id}`,
         data: { t: tick },
         methods: {
-            trial(){ return shop !== 'gods' && trial(); },
+            trial(){ return !godShops.includes(shop) && trial(); },
             cur(){
                 this.t.n;
                 if (def.cur === 'res'){ return ''; }
@@ -445,7 +474,7 @@ export function exShopPanel(shop, parent, opts){
                         now: loc('ex3_now',[loc(`ex3_kind_${it.kind}`,[shop === 'perm' && it.kind === 'know' ? +((1 - (1 - it.val / 100) ** lvl) * 100).toFixed(2) : +(lvl * it.val).toFixed(2)])]),
                         can: exShopCan(shop, k), cost: costText, maxed: !!maxed,
                         // what is missing, so it's clear why you can't buy it yet
-                        need: maxed || exShopCan(shop, k) || (shop !== 'gods' && trial()) ? '' : loc('ex3_need_more',[Object.keys(cost).filter(r => have(r) < cost[r] || (shop === 'perm' && def.cur === 'res' && global.resource[r] && !global.resource[r].display)).map(r => exCurName(r)).join(', ')])
+                        need: maxed || exShopCan(shop, k) || (!godShops.includes(shop) && trial()) ? '' : loc('ex3_need_more',[Object.keys(cost).filter(r => have(r) < cost[r] || (shop === 'perm' && def.cur === 'res' && global.resource[r] && !global.resource[r].display)).map(r => exCurName(r)).join(', ')])
                     };
                 });
             },
@@ -503,8 +532,10 @@ exHooks.crispr = function(parent){
     if (global.tech['hell_tower'] || s.toh_best > 0 || s.sigils > 0){
         exShopPanel('tower', parent);
     }
-    if (trial() || s.trials > 0 || s.favor > 0){
+    if (trial() || s.trials > 0 || s.favor > 0 || s.spark > 0 || s.ichor > 0){
         exShopPanel('gods', parent);
+        exShopPanel('spark', parent);
+        exShopPanel('ichor', parent);
     }
     if (s.leviathan > 0 || s.scales > 0){
         exShopPanel('leviathan', parent);

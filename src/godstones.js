@@ -103,11 +103,14 @@ export function godState(){
     }
     Object.keys(godBlessings).forEach(function(b){
         if (typeof global.race.godstones.up[b] !== 'number'){
-            global.race.godstones.up[b] = 0;
+            global.race.godstones.up[b] = Math.min(godMaxLevel, exHooks.favor('gods_bless'));
         }
     });
     return global.race.godstones;
 }
+
+// Quest goals, made smaller by Ascendant Sparks
+function questNeed(quest){ return Math.max(1, Math.ceil(quest.target * (1 - exHooks.favor('gods_quest') / 100))); }
 
 // Strength of one Trial penalty after Blessings (only used while Trial of the Gods is active)
 export function godPenalty(blessing){
@@ -136,7 +139,7 @@ export function godTick(){
         return;
     }
     let set = godQuests[g.set];
-    if (set.every(function(quest){ return quest.get() >= quest.target; })){
+    if (set.every(function(quest){ return quest.get() >= questNeed(quest); })){
         g.set++;
         g.stones++;
         g.earned++;
@@ -207,7 +210,7 @@ export function drawTrialTab(){
                 let set = godQuests[global.race.godstones.set] || [];
                 return set.map(function(quest){
                     let cur = quest.get();
-                    return { label: loc(`gods_q_${quest.key}`), cur: fmt(Math.min(cur, quest.target)), max: fmt(quest.target), done: cur >= quest.target };
+                    return { label: loc(`gods_q_${quest.key}`), cur: fmt(Math.min(cur, questNeed(quest))), max: fmt(questNeed(quest)), done: cur >= questNeed(quest) };
                 });
             },
             blessings(){

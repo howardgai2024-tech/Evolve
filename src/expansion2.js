@@ -225,16 +225,24 @@ function milestoneBonus(kind){
 }
 
 // ---------------------------------------------------------------- totals used by the game
+// perks from scenario achievements: off in Rationed Stars, Skilled Runs and the Trial (except for the share from Ascendant Sparks)
+function achievePerk(kind){
+    if (global.race && (global.race['rationed'] || skActive())){ return 0; }
+    let share = global.race && global.race['divine_trial'] ? exHooks.favor('gods_perk') / 100 : 1;
+    let total = 0;
+    if (share > 0){ Object.keys(exPerkData).forEach(function(a){ if (exPerkData[a].t === kind){ total += perkStars(a) * exPerkData[a].v; } }); }
+    return total * share;
+}
+// the Trial puts achievements away (stats.achieve_sealed), so look there too
+function perkStars(a){
+    let away = global.stats['achieve_sealed'] && global.stats.achieve_sealed[a] ? global.stats.achieve_sealed[a].l || 0 : 0;
+    return Math.max(lvl(a), Math.min(away, 5) + (away >= 10 ? 5 : 0));
+}
 // Bonus multiplier for food / storage / army / tax / growth, and Knowledge cost multiplier for 'know'
 export function exBonus(kind){
     // Trial of the Gods and Rationed Stars turn prestige bonuses off
     let trial = global.race && (global.race['divine_trial'] || global.race['rationed'] || skActive());
-    let perk = 0;
-    if (!trial){
-        Object.keys(exPerkData).forEach(function(a){
-            if (exPerkData[a].t === kind){ perk += lvl(a) * exPerkData[a].v; }
-        });
-    }
+    let perk = achievePerk(kind);
     let arpa = exHooks.arpaBonus(kind);
     let pct = perk + (trial && !global.race['divine_trial'] ? 0 : milestoneBonus(kind)) + buildingBonus(kind) + exHooks.modeBonus(kind) + exHooks.eventBonus(kind) + exHooks.permBonus(kind) + exHooks.petBonus(kind) + exHooks.govBonus(kind);
     if (kind === 'know'){
@@ -247,8 +255,7 @@ export function exBonus(kind){
 // the same bonuses one by one, for the tooltips: [[name, percent]]
 export function exBonusParts(kind){
     let trial = global.race && (global.race['divine_trial'] || global.race['rationed'] || skActive());
-    let perk = 0, project = { army: 'ex_colosseum', tax: 'ex_skyscraper', storage: 'ex_skyscraper', know: 'ex_observatory' }[kind];
-    if (!trial){ Object.keys(exPerkData).forEach(function(a){ if (exPerkData[a].t === kind){ perk += lvl(a) * exPerkData[a].v; } }); }
+    let perk = achievePerk(kind), project = { army: 'ex_colosseum', tax: 'ex_skyscraper', storage: 'ex_skyscraper', know: 'ex_observatory' }[kind];
     return [
         [loc('tab_perks'), perk],
         [loc('ex_milestones_title'), trial && !global.race['divine_trial'] ? 0 : milestoneBonus(kind)],
