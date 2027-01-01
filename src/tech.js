@@ -10549,7 +10549,8 @@ const techs = {
                                 crafted: 0,
                                 turrets: 0,
                                 surveyors: 0,
-                                compactor: 0
+                                compactor: 0,
+                                sifters: 0
                             },
                         },
                         period: {
@@ -10571,7 +10572,8 @@ const techs = {
                                 crafted: 0,
                                 turrets: 0,
                                 surveyors: 0,
-                                compactor: 0
+                                compactor: 0,
+                                sifters: 0
                             },
                         }
                     },

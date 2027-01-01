@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.11`,
+        date: `1/1/2027`,
+        changes: [
+            `New: Hell Observations tells you when your Soul Sifters find a Soul Gem, in the daily reports and in the gem totals.`,
+            `New: Soul Sifters can also be built and switched on or off in the Hell Dimension tab. They are the same Sifters as on the Hell planet.`
+        ]
+    },
+    {
         version: `3.3.10`,
         date: `1/1/2027`,
         changes: [

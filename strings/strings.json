@@ -14176,6 +14176,8 @@
   "ex_soul_sifter_title": "Soul Sifter",
   "ex_soul_sifter_desc": "Sifts the hot ash for what is left of lost souls. Slow, but it starts long before you can fight demons.",
   "ex_soul_sifter_flair": "One in a million grains sparkles",
+  "ex6_report_sifter": "Soul Sifters found something in the ash: +%0 %1.",
+  "hell_analysis_gems_sifters": "Soul Sifters",
   "ex_soul_press_title": "Soul Press",
   "ex_soul_press_desc": "Squeezes the screams out of the canyon until something solid is left.",
   "ex_soul_press_flair": "Freshly squeezed",

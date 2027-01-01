@@ -7410,9 +7410,11 @@ function fastLoop(){
                 let made = m[2][res] * n;
                 if (res === 'Soul_Gem'){
                     // gems only come whole
-                    let part = (global.race['ex_gem_part'] || 0) + made * hunger * time_multiplier;
+                    let sift = m[0] === 'soul_sifter', key = sift ? 'ex_sift_part' : 'ex_gem_part'; // Sifters count on their own, for the Hell reports
+                    let part = (global.race[key] || 0) + made * hunger * time_multiplier;
                     let whole = Math.floor(part);
-                    global.race['ex_gem_part'] = part - whole;
+                    global.race[key] = part - whole;
+                    if (sift && whole > 0 && global.portal['observe']){ global.race['ex_sifted'] = (global.race['ex_sifted'] || 0) + whole; }
                     global.resource.Soul_Gem.amount += whole;
                     if (whole > 0){ global.resource.Soul_Gem.display = true; }
                     return;

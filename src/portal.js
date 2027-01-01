@@ -31,6 +31,12 @@ battleHooks.renderFortress = function(){ renderFortress(); };
 towerHooks.unlockAchieve = function(a){ unlockAchieve(a); };
 towerHooks.render = function(){ renderFortress(); };
 
+// The Soul Sifters of the Hell planet, shown in the Hell Dimension tab too. It is the same building (region: saved in space).
+function hellSifter(){
+    let base = exO('soul_sifter');
+    return Object.assign({}, base, { id: 'portal-soul_sifter', region: 'space', path: ['standard'], action(args){ return base.action(args); } });
+}
+
 const fortressModules = {
     prtl_fortress: {
         info: {
@@ -44,6 +50,7 @@ const fortressModules = {
                 return Math.round(repair);
             }
         },
+        soul_sifter: hellSifter(),
         turret: {
             id: 'portal-turret',
             title(){
@@ -4960,6 +4967,11 @@ export function bloodwar(){
         global.eden.soul_compactor.report = 0;
     }
     
+    // Soul Gems the Sifters made since the last report
+    day_report.stats.gems['sifters'] = global.race['ex_sifted'] || 0;
+    delete global.race['ex_sifted'];
+    ['total','period'].forEach(t => { global.portal.observe.stats[t].gems['sifters'] ??= 0; });
+
     global.portal.observe.stats.total.days++;
     global.portal.observe.stats.period.days++;
     Object.keys(day_report.stats).forEach(function(stat){
@@ -8048,6 +8060,7 @@ function drawHellAnalysis(){
                 <div v-show="p.soul_forge"><h2>{{ st.${type}.gems.crafted, 'gems_crafted', s.average | genericSub }}</h2></div>
                 <div v-show="p.gate_turret"><h2>{{ st.${type}.gems.turrets, 'gems_turrets', s.average | genericSub }}</h2></div>
                 <div v-show="p.war_drone && p.carport"><h2>{{ st.${type}.gems.surveyors, 'gems_surveyors', s.average | genericSub }}</h2></div>
+                <div v-show="sp.soul_sifter && sp.soul_sifter.count"><h2>{{ st.${type}.gems.sifters || 0, 'gems_sifters', s.average | genericSub }}</h2></div>
                 <div v-show="e.soul_compactor"><h2>{{ st.${type}.gems.compactor, 'gems_compactor', s.average | genericSub }}</h2></div>
             </div>
             <div><h2>{{ st.${type}.wounded, 'wounded', s.average | generic }}</h2></div>
@@ -8065,6 +8078,7 @@ function drawHellAnalysis(){
                 p: global.portal,
                 r: global.race,
                 sg: global.resource.Soul_Gem,
+                sp: global.space,
                 e: global.eden,
             },
             methods: {
@@ -8517,6 +8531,10 @@ function drawHellReports(){
                 displayText.append(`<span class="has-text-success">${loc('hell_report_log_soul_craft',[curr_report.soul_forge.corrupt ? loc('resource_Corrupt_Gem_name') : global.resource.Soul_Gem.name])}</span>`);
             }
             info.append(displayText);
+        }
+
+        if (curr_report.stats.gems.sifters){
+            info.append(`<p><span class="has-text-success">${loc('ex6_report_sifter',[curr_report.stats.gems.sifters, global.resource.Soul_Gem.name])}</span></p>`);
         }
 
         if (curr_report.stats.gems.compactor){
