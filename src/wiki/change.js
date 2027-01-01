@@ -3,7 +3,7 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
-        version: `3.11.1`,
+        version: `3.11.2`,
         date: `1/1/2027`,
         changes: [
             `Fixed: Time Speed now also speeds up gene sequencing and automatic gene assembly. Before, sequencing used more Knowledge at higher speeds without getting any faster.`
@@ -275,7 +275,7 @@ export const changeList = [
             `New: the Abyss has 20 named depths of 50 floors (1,000 floors), then the Bottomless. Each depth has its own creatures and guardian, deeper floors come in waves, and floors give Oblivion materials. Floors get harder more slowly.`,
             `New: permanent Golem upgrades in the Eclipse perks: attack speed, movement speed, hits before being stunned, and cheaper Golems.`,
             `Changes: the Celestial Gardens and Oblivion buildings that gave small percent bonuses with a count limit are normal buildings now. They make, store, power or house something, and every copy counts.`,
-            `Changes: Final Silence gives 50% more Plasmids, Phage and Harmony Crystals than an Apotheosis and twice the Supercoiled Plasmids. All superusers were reset: the first two players to click Apotheosis and the first two to click the end of Oblivion get it, right on the click.`,
+            `Changes: Final Silence gives 50% more Plasmids, Phage and Harmony Crystals than an Apotheosis and twice the Supercoiled Plasmids.`,
             `Changes: panels added by the fan fork use the colors, borders and pop-up boxes of the original game.`,
             `Changes: projects built in segments show how many are built in the top right corner. Hell, Eden and Oblivion materials ignore production bonuses, so each building makes exactly what its tooltip says.`,
             `Bug fixes: the game no longer gets stuck on a blank page when it loads on the City or space tab before Geothermal Taps, Solar Roofs or a region's main building have been built, and one broken tab can no longer stop the game from starting.`,
@@ -292,7 +292,7 @@ export const changeList = [
             `Bug fixes: Fortress/world boss: troops die in battle, recalling never goes over your garrison cap, the fight keeps retrying after a lost connection. The world boss now gives everyone tiny permanent perks for each tier beaten (endless tiers, much harder each time) and loot to everyone who fought.`,
             `Changes: Grand Hotel is now a normal Hotel building (20 citizens, very expensive); the Grand Shipyard is replaced by the Depot in every path; Grand Observatory adds base Knowledge and disappears when fully built; Colosseum gives +2 minimum morale per level; Skyscrapers give storage after 10 floors.`,
             `Changes: permanent Eclipse perks bought with Eclipse Stones; Conquest Marks (Fortress Conquest) buy permanent trophies; Radiant Champions cost more each and need housing (Radiant Hall); harder Pyramid and Pharaoh reset (no Supercoiled Plasmids); 5 new Oblivion buildings with story messages; Settings: 3 named save slots, Spire floor selector, "All" multiplier key, keys 8 and 9 for Map and Events.`,
-            `Save codes: a damaged or hand-edited save code with a missing line or bracket is repaired automatically on import; the Save Editor has a two-column compare view. The first two players to reach Extinction after this update become admins.`,
+            `Save codes: a damaged or hand-edited save code with a missing line or bracket is repaired automatically on import; the Save Editor has a two-column compare view.`,
             `Save migration: saves now carry a schema number and are upgraded step by step; buildings the game does not know are parked in the save and handed back if they return, so codes from other versions load. Abyss: a mini boss pair on floors ending in 5. Locked achievements show current%/(best%) with a grey or yellow bar.`,
             `New: Skilled Runs (Tight Storage, Architect, Campaign; tiers 1-5 in Settings; Human only, no perks). 34 new species so every genus has five. The wiki lists the fan fork resets and Skilled Runs.`,
             `New: Rites of the Void (Oblivion, with restart and essence refund); Eclipse Temple research tree; Celestial Gardens, Abyssal and Pilgrim buildings with story messages; Wind Farm, Geothermal Tap and Solar Roof power buildings; sidebar list of Sigils, Embers, Shards, Relics and Marks; held Sigils and Shards raise reset rewards; red 'not possible in this run' achievement bars; milestones and infinite upgrades shown as perk cards; Auto for the Eclipse arena; current save slot shown in Settings. Changes: the Oblivion reset is now called Final Silence, the Divine Infuser must be complete before the Veil can be breached, breaching no longer locks Apotheosis, Void Hunger removed, Knowledge discounts work at one third strength on Omniscience costs.`,
