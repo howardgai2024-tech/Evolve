@@ -9,8 +9,9 @@ import { powerCostMod } from './functions.js';
 export const obResources = { Voidstone: 0, Gloomglass: 0, Dreamsilk: 1, Starbone: 3, Stillwater: 4 };
 export const hellResources = { Brimstone: 1, Hellsteel: 2, Ichor: 3 };      // number: how far along Hell's new road (tech hell_march)
 export const edenResources = { Ambrosia: 0, Sunsteel: 2, Halolight: 3 };    // same for Eden (tech heaven)
-export const exMaterials = Object.keys(hellResources).concat(Object.keys(edenResources), Object.keys(obResources));
-const groups = { obl: Object.keys(obResources), hell: Object.keys(hellResources), eden: Object.keys(edenResources) };
+export const oceanResources = { Pearl: 2 };                                 // same for the Deep Ocean (tech ocean)
+export const exMaterials = Object.keys(oceanResources).concat(Object.keys(hellResources), Object.keys(edenResources), Object.keys(obResources));
+const groups = { ocean: Object.keys(oceanResources), obl: Object.keys(obResources), hell: Object.keys(hellResources), eden: Object.keys(edenResources) };
 const baseStore = 2500;
 
 // ------------------------------------------------------------------ buildings
@@ -22,6 +23,21 @@ const all = v => ({ '@obl': v });
 export const obBuildings = {
     // The Hell planet: Soul Gems long before the fortress, so there are some saved up for the Black Hole reset
     soul_sifter:     { s: 'space', zone: 'early', reqs: { hell: 1 }, cost: { Money: 90000, Steel: 20000, Polymer: 10000 }, mult: 1.3, use: 50, make: { Soul_Gem: 1 / 3600 } },
+    // The Deep Ocean of the home planet (interstellar age): the Coral Shelf, the Twilight Trench and the Sunken City
+    kelp_farm:       { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 600000, Titanium: 60000, Polymer: 30000 }, mult: 1.25, make: { Food: 40 } },
+    tide_turbine:    { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 700000, Steel: 90000, Alloy: 40000 }, mult: 1.25, power: 18 },
+    reef_homes:      { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 900000, Titanium: 80000, Nano_Tube: 20000 }, mult: 1.25, house: 3 },
+    sub_pen:         { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 650000, Steel: 80000, Iridium: 8000 }, mult: 1.25, store: { Steel: 60000, Titanium: 40000, Alloy: 30000, Polymer: 30000, Iridium: 20000, Adamantite: 15000 } },
+    descent_cable:   { s: 'space', seg: 25, reqs: { ocean: 1 }, cost: { Money: 900000, Steel: 90000, Nano_Tube: 25000 } },
+    pearl_diver:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1200000, Adamantite: 30000 }, mult: 1.25, use: 12, make: { Pearl: 0.05 } },
+    vent_plant:      { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1500000, Infernite: 300, Pearl: 40 }, mult: 1.25, power: 45 },
+    pearl_vault:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1000000, Steel: 120000, Pearl: 30 }, mult: 1.22, store: { '@ocean': 500 } },
+    trench_mine:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1500000, Titanium: 120000, Pearl: 50 }, mult: 1.25, use: 20, make: { Iridium: 2, Adamantite: 1.5, Infernite: 0.02 } },
+    pressure_lock:   { s: 'space', seg: 40, reqs: { ocean: 2 }, cost: { Money: 1500000, Adamantite: 50000, Pearl: 40 } },
+    sunken_library:  { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2500000, Graphene: 60000, Pearl: 200 }, mult: 1.25, know: 40000 },
+    tide_guard:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2500000, Adamantite: 80000, Pearl: 150 }, mult: 1.25, troops: 4 },
+    siren_hall:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2000000, Nano_Tube: 60000, Pearl: 180 }, mult: 1.3, use: 15, morale: 1 },
+    leviathan_gate:  { s: 'space', seg: 50, reqs: { ocean: 3 }, cost: { Money: 3000000, Stanene: 80000, Pearl: 120 }, power: 200, boost: 'ocean' },
     // Hell: the Abyss (Abyssal Path)
     abyss_forge:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }, mult: 1.25, troops: 10 },
     maw_cistern:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 1800000000, Infernite: 120000, Stanene: 6000000 }, mult: 1.25, store: { Infernite: 50000, Adamantite: 2000000, Stanene: 2000000 } },
@@ -132,6 +148,8 @@ function built(k){ let sec = global[obSec(k)], b = sec && sec[k]; return b && b.
 // how many are working: projects count once they are finished, powered buildings only while they have power
 function count(k){
     let b = obBuildings[k], n = built(k);
+    // the ocean is gone once the moon has hit the home planet
+    if (b.reqs.ocean && global.race['orbit_decayed']){ return 0; }
     if (b.seg){ return n >= b.seg ? 1 : 0; }
     if (b.use && n){ return Math.min(n, global[obSec(k)][k].on || 0, p_on[k] || 0); }
     return n;
@@ -141,6 +159,7 @@ function tech(k){ return global.tech && global.tech[k] ? global.tech[k] : 0; }
 export function obMakeMult(k){
     let z = obBuildings[k].zone;
     if (z === 'early'){ return 1; }
+    if (z === 'ocean'){ return (1 + 0.5 * tech('ocean_tools')) * (count('leviathan_gate') ? 2 : 1); }
     if (z === 'hell'){ return (1 + 0.5 * tech('hell_tools')) * (count('black_forge') ? 2 : 1); }
     if (z === 'heaven' || z === 'gardens'){ return (1 + 0.5 * tech('heaven_tools')) * (count('world_tree') ? 2 : 1); }
     return 1 + 0.5 * tech('obl_tools');
@@ -148,7 +167,7 @@ export function obMakeMult(k){
 // Seraphic Hymns, Void Harmonics and the alternative paths make everything a building does stronger
 function strong(k){
     let b = obBuildings[k], r = global.race || {};
-    if (b.seg || b.zone === 'early' || b.zone === 'hell' || b.zone === 'heaven'){ return 1; }
+    if (b.seg || b.zone === 'early' || b.zone === 'ocean' || b.zone === 'hell' || b.zone === 'heaven'){ return 1; }
     if (b.zone === 'gardens'){ return (tech('garden_up') ? 1.5 : 1) * (r['pilgrim_path'] ? 2 : 1); }
     if (b.zone === 'abyss'){ return (tech('abyss_up') ? 1.5 : 1) * (r['abyssal_path'] ? 2 : 1); }
     return tech('obl_up') ? 1.5 : 1;
@@ -195,6 +214,7 @@ export function obStored(){
     return Object.keys(set);
 }
 export function obBaseStore(res){
+    if (oceanResources[res]){ return tech('ocean') >= 2 ? 500 : 0; }
     if (hellResources[res]){ return tech('hell_march') ? baseStore : 0; }
     if (edenResources.hasOwnProperty(res)){ return tech('gardens') ? baseStore : 0; }
     return obResources.hasOwnProperty(res) && tech('oblivion') ? baseStore : 0;
@@ -206,6 +226,7 @@ export function obReveal(){
         if (o && !o.display && (at >= list[r] || o.amount > 0)){ o.display = true; }
     }); } };
     show(obResources, tech('oblivion'), tech('obl_path'));
+    show(oceanResources, tech('ocean'), tech('ocean'));
     show(hellResources, tech('hell_march'), tech('hell_march'));
     show(edenResources, tech('gardens'), tech('heaven'));
 }

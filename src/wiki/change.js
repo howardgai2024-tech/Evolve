@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.4.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New: the Deep Ocean on your home planet. Research Deep Sea Exploration after you reach Alpha Centauri, then go down through the Coral Shelf and the Twilight Trench to the Sunken City. It has 11 buildings, 3 big projects, 2 techs and a new material: Deep Pearls.`,
+            `New: choice events. Now and then a question pops up with two answers, and you decide what happens. It waits until you answer, and you can turn the pop-up off.`,
+            `Changes: every season's World Boss now has as little health as the Midnight Dragon.`
+        ]
+    },
+    {
         version: `3.3.13`,
         date: `1/1/2027`,
         changes: [

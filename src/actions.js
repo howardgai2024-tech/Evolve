@@ -8568,6 +8568,8 @@ export function orbitDecayed(){
 
         global.settings.spaceTabs = 1;
         global.settings.space.moon = false;
+        global.settings.space.ocean = false;
+        ['pearl_diver','trench_mine','siren_hall'].forEach(function(b){ if (global.space[b]){ global.space[b].on = 0; } });
         global.settings.showCity = false;
 
         clearElement($(`#infoTimer`));

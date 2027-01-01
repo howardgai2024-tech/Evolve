@@ -52,7 +52,7 @@ function season(key, month, o){
 function newYearEarly(now){ return now.getTime() >= Date.UTC(2026, 11, 31, 22) && now.getTime() < Date.UTC(2027, 0, 1); }
 export const exEvents = {
     newyear:   season('newyear', 0, { cur: 'coin', theme: 'newyear', big: 1,
-        boss: { hp: 2.5e6, grow: 1.8, key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
+        boss: { key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
         game: { foe: 'imp', color: '#2f8f6a' },
         // the first festival opened early, on December 31, 2026; it is the same event as January 2027
         active(now){ return now.getUTCMonth() === 0 || newYearEarly(now); },
@@ -356,7 +356,7 @@ function soldierPower(){ return global.civic && global.civic.garrison ? Math.max
 // health of a tier; a boss can have its own first tier (hp) and growth (grow)
 export function tyrantTierHp(t){
     let bo = (exEvents[seasonKey] && exEvents[seasonKey].boss) || {};
-    return (bo.hp || 1e9) * ((bo.grow || 2.6) ** (t - 1)) * (1 + (t - 1) * 0.05);
+    return (bo.hp || 2.5e6) * ((bo.grow || 1.8) ** (t - 1)) * (1 + (t - 1) * 0.05);
 }
 // which tier the world is on, and how much of it is left
 export function tyrantTier(total){

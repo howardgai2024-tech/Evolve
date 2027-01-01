@@ -1343,7 +1343,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.3.13';
+global['version'] = '3.4.0';
 delete global['revision'];
 delete global['beta'];
 
@@ -2393,7 +2393,7 @@ function setRegionStates(reset){
         space: [
             'moon','red','hell','sun','gas','gas_moon','belt','dwarf','alpha','proxima',
             'nebula','neutron','blackhole','sirius','stargate','gateway','gorddon',
-            'alien1','alien2','chthonian','titan','enceladus','triton','eris','kuiper'
+            'alien1','alien2','chthonian','titan','enceladus','triton','eris','kuiper','ocean'
         ],
         portal: ['fortress','badlands','pit','ruins','gate','lake','spire','wasteland','abyss','march','canyon','pande','tower'],
         eden: ['asphodel','elysium','isle','palace','gardens','terrace','clouds','origin','threshold','wastes','sea','glass','city','stair','heart','ascent','void','conquest'],

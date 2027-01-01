@@ -16114,6 +16114,51 @@ const techs = {
             return false;
         }
     },
+    ex_deep_sea: {
+        id: 'tech-ex_deep_sea',
+        title(){ return loc('tech_ex_deep_sea'); },
+        desc(){ return loc('tech_ex_deep_sea'); },
+        category: 'space_exploration',
+        era: 'interstellar',
+        path: ['standard'],
+        not_trait: ['cataclysm','orbit_decayed'],
+        reqs: { alpha: 1 },
+        grant: ['ocean',1],
+        cost: {
+            Knowledge(){ return 400000; }
+        },
+        effect(){ return loc('tech_ex_deep_sea_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                global.settings.space['ocean'] = true;
+                setTimeout(renderSpace, 250); // once the tech itself counts
+                return true;
+            }
+            return false;
+        }
+    },
+    ex_pressure_forging: {
+        id: 'tech-ex_pressure_forging',
+        title(){ return loc('tech_ex_pressure_forging'); },
+        desc(){ return loc('tech_ex_pressure_forging'); },
+        category: 'space_exploration',
+        era: 'interstellar',
+        path: ['standard'],
+        not_trait: ['cataclysm','orbit_decayed'],
+        reqs: { ocean: 2 },
+        grant: ['ocean_tools',1],
+        cost: {
+            Knowledge(){ return 550000; },
+            Pearl(){ return 300; }
+        },
+        effect(){ return loc('tech_ex_pressure_forging_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                return true;
+            }
+            return false;
+        }
+    },
     ex_ember_charts: {
         id: 'tech-ex_ember_charts',
         title(){ return loc('tech_ex_ember_charts'); },

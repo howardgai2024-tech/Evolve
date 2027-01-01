@@ -14,7 +14,15 @@ import { ascend, terraform, apotheosis } from './resets.js';
 import { loadTab } from './index.js';
 import { loc } from './locale.js';
 import { perkRank } from './functions.js';
-import { exO } from './edenic.js';
+import { exO, exProject } from './edenic.js';
+import { exBanner, towerHooks } from './expansion2.js';
+
+towerHooks.renderSpace = function(){ renderSpace(); };
+// Deep Ocean buildings: standard path only, and gone once the moon has hit the home planet
+function oceanB(act){
+    let cond = act.condition;
+    return Object.assign(act, { path: ['standard'], condition(){ return !global.race['orbit_decayed'] && !global.race['cataclysm'] && (!cond || cond()); } });
+}
 
 const spaceProjects = {
     spc_home: {
@@ -216,6 +224,29 @@ const spaceProjects = {
                 };
             }
         },
+    },
+    spc_ocean: {
+        info: {
+            name(){ return loc('ex_ocean_name',[races[global.race.species].home]); },
+            desc(){ return loc('ex_ocean_desc'); },
+            prop(){ return exBanner('ocean'); },
+            zone: 'inner',
+            syndicate(){ return false; }
+        },
+        kelp_farm: oceanB(exO('kelp_farm')),
+        tide_turbine: oceanB(exO('tide_turbine')),
+        reef_homes: oceanB(exO('reef_homes')),
+        sub_pen: oceanB(exO('sub_pen')),
+        descent_cable: oceanB(exProject('descent_cable', ['ocean',2])),
+        pearl_diver: oceanB(exO('pearl_diver')),
+        vent_plant: oceanB(exO('vent_plant')),
+        pearl_vault: oceanB(exO('pearl_vault')),
+        trench_mine: oceanB(exO('trench_mine')),
+        pressure_lock: oceanB(exProject('pressure_lock', ['ocean',3])),
+        sunken_library: oceanB(exO('sunken_library')),
+        tide_guard: oceanB(exO('tide_guard')),
+        siren_hall: oceanB(exO('siren_hall')),
+        leviathan_gate: oceanB(exProject('leviathan_gate', ['ocean',4]))
     },
     spc_moon: {
         info: {
@@ -6831,6 +6862,7 @@ function space(zone){
 
     regionOrder.forEach(function (region){
         let show = region.replace("spc_","");
+        if (region === 'spc_ocean' && (global.race['orbit_decayed'] || global.race['cataclysm'])){ return; }
         if (global.settings.space[`${show}`]){
             if (global.race['truepath'] && spaceProjects[region].info.zone !== zone){
                 return;
@@ -6853,7 +6885,7 @@ function space(zone){
                     });
                 }
                 else {
-                    parent.append(`<div id="${region}" class="space"><div><h3 class="name has-text-warning">${name}</h3></div></div>`);
+                    parent.append(`<div id="${region}" class="space"><div><h3 class="name has-text-warning">${name}</h3>${spaceProjects[region].info['prop'] ? spaceProjects[region].info.prop() : ''}</div></div>`);
                 }
 
                 if (global.race['truepath'] && spaceProjects[region].info.hasOwnProperty('syndicate') && spaceProjects[region].info.syndicate() && global.tech['syndicate']){

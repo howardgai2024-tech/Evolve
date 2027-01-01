@@ -20,7 +20,7 @@ import { obBuildings, obEffect, obAccident } from './exobuild.js';
 import { exHooks } from './expansion2.js';
 
 // Expansion: a simple building that gives a passive bonus (see exBuildings in expansion2.js)
-function redraw(sec){ setTimeout(function(){ if (sec === 'portal'){ towerHooks.render(); } else { renderEdenic(); } }, 0); }
+function redraw(sec){ setTimeout(function(){ if (sec === 'portal'){ towerHooks.render(); } else if (sec === 'space'){ towerHooks.renderSpace(); } else { renderEdenic(); } }, 0); }
 function exB(key, reqs, costs, mult, sec){
     sec = sec || 'eden';
     return {
@@ -41,7 +41,7 @@ function exB(key, reqs, costs, mult, sec){
                     messageQueue(loc(`ex4_story_${key}_${n}`),'info',false,['progress']);
                 }
                 // missions that need this building appear right away (no page refresh)
-                redraw(sec);
+                if (sec !== 'space'){ redraw(sec); }
                 return true;
             }
             return false;

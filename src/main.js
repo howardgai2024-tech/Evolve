@@ -1269,7 +1269,7 @@ function fastLoop(){
         'Cement','Coal','Oil','Uranium','Aluminium','Steel','Titanium','Alloy','Polymer','Iridium','Helium_3',
         'Water','Deuterium','Neutronium','Adamantite','Infernite','Elerium','Nano_Tube','Graphene','Stanene',
         'Bolognium','Vitreloy','Orichalcum','Asphodel_Powder','Elysanite','Unobtainium','Quantium',
-        'Brimstone','Hellsteel','Ichor','Ambrosia','Sunsteel','Halolight','Voidstone','Gloomglass','Dreamsilk','Starbone','Stillwater',
+        'Pearl','Brimstone','Hellsteel','Ichor','Ambrosia','Sunsteel','Halolight','Voidstone','Gloomglass','Dreamsilk','Starbone','Stillwater',
         'Plywood','Brick','Wrought_Iron','Sheet_Metal','Mythril','Aerogel','Nanoweave','Scarletite',
         'Cipher','Nanite','Mana','Authority'
     ];
@@ -8390,6 +8390,7 @@ function midLoop(){
             Orichalcum: 0,
             Asphodel_Powder: 0,
             Elysanite: 0,
+            Pearl: 0,
             Brimstone: 0,
             Hellsteel: 0,
             Ichor: 0,

@@ -10,7 +10,7 @@ export const exHooks = {
     obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
 
 // Expansion 3.0: hooks for extower.js (kept here because this file always loads first)
-export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){} };
+export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){}, renderSpace(){} };
 
 // ---------------------------------------------------------------- scenarios
 // t: what unlocks it, done: the reset that completes it, req: prestige needed for the safety nets
@@ -332,6 +332,15 @@ export function exScenarioArt(s, size){
 }
 
 const banners = {
+    ocean: `<defs><linearGradient id="exOc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa4c7"/><stop offset=".5" stop-color="#0b4a73"/><stop offset="1" stop-color="#03101f"/></linearGradient></defs>
+        <rect width="600" height="90" fill="url(#exOc)"/>
+        <path d="M60 0 L20 90 L70 90 L90 0z M240 0 L215 90 L255 90 L262 0z M430 0 L440 90 L490 90 L455 0z" fill="#fff" opacity=".08"/>
+        <path d="M0 90 L0 74 Q60 62 120 76 T260 74 T420 78 T600 68 V90z" fill="#020a14"/>
+        <g fill="#0a2233"><rect x="330" y="46" width="12" height="34"/><rect x="348" y="36" width="16" height="44"/><path d="M344 36 l12 -12 12 12z"/><rect x="370" y="52" width="12" height="28"/></g>
+        <g fill="#7ff0e0"><rect x="353" y="44" width="3" height="5"/><rect x="334" y="54" width="3" height="4"/><rect x="374" y="60" width="3" height="4"/></g>
+        <path d="M470 42 q28 -20 62 -4 l18 -10 -5 14 7 12 -20 -8 q-34 14 -62 -4z" fill="#06182a"/><circle cx="484" cy="40" r="1.8" fill="#ffe27a"/>
+        <g fill="none" stroke="#e77a8d" stroke-width="3" stroke-linecap="round"><path d="M110 78 v-18 M110 68 l-9 -9 M110 64 l9 -8"/><path d="M150 78 v-12 M150 72 l7 -7"/></g>
+        <g fill="#fff" opacity=".5"><circle cx="200" cy="50" r="2"/><circle cx="206" cy="36" r="1.5"/><circle cx="198" cy="22" r="2.5"/></g>`,
     abyss: `<defs><linearGradient id="exAb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0505"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs>
         <rect width="600" height="90" fill="url(#exAb)"/>
         <path d="M0 90 L60 40 L110 70 L170 25 L230 65 L300 30 L360 70 L420 20 L480 60 L540 35 L600 70 L600 90z" fill="#140202"/>
