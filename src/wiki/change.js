@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.10`,
+        date: `1/1/2027`,
+        changes: [
+            `Changes: the Soul Sifter makes Soul Gems 5 times slower.`
+        ]
+    },
+    {
         version: `3.3.9`,
         date: `1/1/2027`,
         changes: [

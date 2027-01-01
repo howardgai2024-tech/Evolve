@@ -21,7 +21,7 @@ const baseStore = 2500;
 const all = v => ({ '@obl': v });
 export const obBuildings = {
     // The Hell planet: Soul Gems long before the fortress, so there are some saved up for the Black Hole reset
-    soul_sifter:     { s: 'space', zone: 'early', reqs: { hell: 1 }, cost: { Money: 90000, Steel: 20000, Polymer: 10000 }, mult: 1.3, use: 50, make: { Soul_Gem: 0.0005 } },
+    soul_sifter:     { s: 'space', zone: 'early', reqs: { hell: 1 }, cost: { Money: 90000, Steel: 20000, Polymer: 10000 }, mult: 1.3, use: 50, make: { Soul_Gem: 0.0001 } },
     // Hell: the Abyss (Abyssal Path)
     abyss_forge:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }, mult: 1.25, troops: 10 },
     maw_cistern:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 1800000000, Infernite: 120000, Stanene: 6000000 }, mult: 1.25, store: { Infernite: 50000, Adamantite: 2000000, Stanene: 2000000 } },
