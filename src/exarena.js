@@ -32,7 +32,7 @@ function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
 export function arenaCreate(id, cfg){
     let a = {
         id: id, theme: cfg.theme || 'tower', terrain: cfg.terrain || [], bases: cfg.bases || null,
-        units: [], shots: [], fx: [], t: 0, state: 'fight', pause: 0, cfg: cfg, nextId: 1,
+        units: [], crowd: [], shots: [], fx: [], t: 0, state: 'fight', pause: 0, cfg: cfg, nextId: 1,
         title: cfg.title || '', sub: '', banner: '', bannerT: 0, timer: cfg.timer || 0, indestructible: !!cfg.indestructible,
         lost: { ally: 0, enemy: 0 }, lastStep: performance.now()
     };
@@ -108,6 +108,94 @@ export function arenaBanner(a, text, secs){
     a.banner = text; a.bannerT = secs || 2.5;
 }
 
+// ------------------------------------------------------------------ crowds (the world boss)
+// Up to MAX_CROWD soldiers, each drawn as one figure. They only need to look right (the damage is worked out elsewhere),
+// so they skip the full unit simulation. Every figure keeps its place in the army until it falls: changing the numbers
+// adds or removes single figures and never restarts the fight.
+export const MAX_CROWD = 1000;
+function crowdSpot(i){
+    // evenly spread places, whatever the size of the army
+    return { sx: 6 + ((0.5 + i * 0.7548777) % 1) * W * 0.68, sy: 15 + ((0.5 + i * 0.5698403) % 1) * (H - 19) };
+}
+function crowdAdd(a, group, n){
+    if (!a.freeSpots){ a.freeSpots = []; a.nextSpot = 0; }
+    for (let i = 0; i < n; i++){
+        let spot = a.freeSpots.length ? a.freeSpots.shift() : a.nextSpot++;
+        let p = crowdSpot(spot), x = rnd(-14, -2), y = clamp(p.sy + rnd(-8, 8), 14, H - 3);
+        a.crowd.push({ id: a.nextId++, side: 'ally', kind: 'soldier', group: group, spot: spot, sx: p.sx, sy: p.sy, x: x, y: y, px: x, py: y,
+            r: 1.1, face: 0, speed: rnd(16, 24), phase: rnd(0, 6.3), alive: true, immortal: true, hitT: 0 });
+    }
+}
+function crowdDrop(a, group, n, how){
+    let boss = a.units.find(u => u.boss);
+    let list = a.crowd.filter(u => u.alive && !u.leaving && u.group === group);
+    for (let i = 0; i < n && list.length; i++){
+        // soldiers close to the boss fall first, most of the time
+        let pick = 0, bd = Infinity;
+        for (let k = 0; k < 4; k++){
+            let j = Math.floor(Math.random() * list.length), d = boss ? dist2(list[j], boss) : 0;
+            if (d < bd){ bd = d; pick = j; }
+        }
+        let u = list[pick];
+        list[pick] = list[list.length - 1]; list.pop();
+        a.freeSpots.push(u.spot);
+        if (how === 'leave'){ u.leaving = true; continue; }
+        u.alive = false;
+        if (i < 60){ a.fx.push({ t: 'die', x: u.x, y: u.y, age: 0, side: 'ally', small: true }); }
+    }
+}
+// groups: { name: { n (soldiers), leave (true: the missing ones walk home instead of falling) } }, loss: share that fell since the last call
+export function arenaCrowd(a, groups, loss){
+    let names = Object.keys(groups), total = 0;
+    names.forEach(function(g){ total += groups[g].n; });
+    let scale = total > MAX_CROWD ? MAX_CROWD / total : 1, room = MAX_CROWD;
+    if (!a.fallAcc){ a.fallAcc = {}; }
+    // small groups first, and up to 250 of each always show, so a small army is not lost in a huge crowd
+    names.sort((x, y) => groups[x].n - groups[y].n).forEach(function(g){
+        let o = groups[g];
+        let want = Math.min(room, Math.max(Math.round(o.n * scale), Math.min(o.n, 250)));
+        room -= want;
+        let have = a.crowd.filter(u => u.alive && !u.leaving && u.group === g).length;
+        if (scale < 1 && have){
+            // a bigger army than the picture can hold: figures still fall, and the ones behind step in
+            a.fallAcc[g] = (a.fallAcc[g] || 0) + have * loss;
+            let k = Math.min(have, Math.floor(a.fallAcc[g]));
+            a.fallAcc[g] -= k; have -= k;
+            crowdDrop(a, g, k);
+        }
+        if (have > want){ crowdDrop(a, g, have - want, o.leave ? 'leave' : 'die'); }
+        else if (have < want){ crowdAdd(a, g, want - have); }
+    });
+}
+function crowdStep(a, dt){
+    if (!a.crowd.length){ return; }
+    let foes = a.units.filter(u => u.alive && u.side === 'enemy');
+    let boss = foes.find(u => u.boss) || foes[0];
+    a.crowd.forEach(function(u){
+        if (u.hitT > 0){ u.hitT -= dt; }
+        let gx = u.leaving ? -8 : u.sx + Math.sin(a.t * 0.5 + u.phase) * 3, gy = u.leaving ? u.y : u.sy + Math.cos(a.t * 0.7 + u.phase) * 3;
+        let dx = gx - u.x, dy = gy - u.y, d = Math.sqrt(dx * dx + dy * dy);
+        let go = Math.min(d, u.speed * dt);
+        if (d > 0.01){ u.x += dx / d * go; u.y += dy / d * go; }
+        // make room for the boss and its helpers
+        foes.forEach(function(f){
+            let ox = u.x - f.x, oy = u.y - f.y, od = Math.sqrt(ox * ox + oy * oy) || 1, min = f.r + 2;
+            if (od < min){ u.x = f.x + ox / od * min; u.y = f.y + oy / od * min; }
+        });
+        if (u.leaving){ u.face = Math.PI; if (u.x < -4){ u.alive = false; } }
+        else if (boss){ u.face = Math.atan2(boss.y - u.y, boss.x - u.x); }
+    });
+    a.crowd = a.crowd.filter(u => u.alive);
+    if (!boss || !a.crowd.length){ return; }
+    // a few of them shoot at any moment (the more soldiers, the more shots)
+    a.shotAcc = Math.min(12, (a.shotAcc || 0) + Math.min(40, a.crowd.length * 1.1) * dt);
+    while (a.shotAcc >= 1){
+        a.shotAcc--;
+        let u = a.crowd[Math.floor(Math.random() * a.crowd.length)];
+        if (!u.leaving){ fire(a, u, Math.random() < 0.8 ? boss : foes[Math.floor(Math.random() * foes.length)], { dmg: 0 }); }
+    }
+}
+
 // ------------------------------------------------------------------ simulation
 export function exArenaTick(dt){
     let now = performance.now();
@@ -116,6 +204,7 @@ export function exArenaTick(dt){
         // a few sub-steps keep fast units and Time Speed accurate
         let steps = Math.min(8, Math.max(1, Math.ceil(dt / 0.25)));
         a.units.forEach(function(u){ u.px = u.x; u.py = u.y; });
+        a.crowd.forEach(function(u){ u.px = u.x; u.py = u.y; });
         for (let i = 0; i < steps; i++){ step(a, dt / steps); }
         a.lastStep = now;
         a.stepDt = 250;
@@ -129,6 +218,12 @@ function nearest(a, u, side){
         if (!v.alive || v.side !== side){ continue; }
         let d = dist2(u, v);
         if (d < bd){ bd = d; best = v; }
+    }
+    if (side === 'ally'){
+        for (let i = 0; i < a.crowd.length; i++){
+            let d = dist2(u, a.crowd[i]);
+            if (d < bd){ bd = d; best = a.crowd[i]; }
+        }
     }
     return best ? { u: best, d: Math.sqrt(bd) } : null;
 }
@@ -152,7 +247,8 @@ function damage(a, target, amount, from){
     if (!target.alive){ return; }
     if (target.armor){ amount *= (1 - target.armor); }
     if (target.immortal || (a.indestructible && target.side === 'ally')){
-        target.hitT = 0.15;
+        // a crowd's shots deal 0 here: without this check the boss would flash white all the time
+        if (amount > 0){ target.hitT = 0.15; }
         // golems can't be broken, but enough hits knock them out for a moment
         if (target.stunAfter && target.stun <= 0){
             target.hits++;
@@ -359,6 +455,7 @@ function step(a, dt){
             damage(a, u, u.max * 0.08 * dt * (hz.power || 1), null);
         }
     }
+    crowdStep(a, dt);
     // shots
     for (let i = a.shots.length - 1; i >= 0; i--){
         let s = a.shots[i];
@@ -374,6 +471,12 @@ function step(a, dt){
             let v = a.units[j];
             if (!v.alive || v.side === s.side){ continue; }
             if ((v.x - s.x) ** 2 + (v.y - s.y) ** 2 < (v.r + s.r) ** 2){ hit = v; break; }
+        }
+        if (!hit && s.side === 'enemy'){
+            for (let j = 0; j < a.crowd.length; j++){
+                let v = a.crowd[j];
+                if ((v.x - s.x) ** 2 + (v.y - s.y) ** 2 < (v.r + s.r) ** 2){ hit = v; break; }
+            }
         }
         if (hit || s.life <= 0 || s.x < -5 || s.x > W + 5 || s.y < -5 || s.y > H + 5){
             if (hit){
@@ -629,11 +732,11 @@ function draw(ctx, a, now, opts){
             }
             else {
                 ctx.fillStyle = f.side === 'ally' ? '#6b2b2b' : '#2b2b2b';
-                ctx.beginPath(); ctx.ellipse(f.x, f.y, f.boss ? 7 : 2.6, f.boss ? 4 : 1.3, 0.4, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(f.x, f.y, f.boss ? 7 : (f.small ? 1.6 : 2.6), f.boss ? 4 : (f.small ? 0.8 : 1.3), 0.4, 0, Math.PI * 2); ctx.fill();
                 if (!arenaOpts.lite){
                     ctx.strokeStyle = f.side === 'ally' ? '#ff6b6b' : '#ffcf5c'; ctx.lineWidth = 0.4;
                     for (let k = 0; k < 6; k++){
-                        let ang = k * 1.05; let rr = (f.boss ? 10 : 4) * f.age;
+                        let ang = k * 1.05; let rr = (f.boss ? 10 : (f.small ? 2.4 : 4)) * f.age;
                         ctx.beginPath(); ctx.moveTo(f.x + Math.cos(ang) * rr * 0.5, f.y + Math.sin(ang) * rr * 0.5); ctx.lineTo(f.x + Math.cos(ang) * rr, f.y + Math.sin(ang) * rr); ctx.stroke();
                     }
                 }
@@ -641,6 +744,7 @@ function draw(ctx, a, now, opts){
             ctx.globalAlpha = 1;
         }
     });
+    drawCrowd(ctx, a, alpha, theme);
     // units
     for (let i = 0; i < a.units.length; i++){
         let u = a.units[i];
@@ -910,6 +1014,34 @@ function drawTerrain(ctx, o, t, theme){
     }
 }
 
+// Crowd soldiers are stamped from one ready-made picture per group, so a thousand of them stay smooth.
+// Your own soldiers wear blue, everyone else's the usual green.
+const crowdSprites = {};
+function crowdSprite(group, flash, theme){
+    let key = `${group}-${flash}-${theme}`;
+    if (!crowdSprites[key]){
+        let c = document.createElement('canvas');
+        c.width = c.height = 64;
+        let x = c.getContext('2d');
+        x.scale(8, 8);
+        drawAlly(x, { kind: 'soldier', face: 0, hitT: flash ? 1 : 0, count: 1, tint: group === 'mine' ? ['#3f7fd8', '#1f4f9a'] : null }, 4, 4, 0, theme);
+        crowdSprites[key] = c;
+    }
+    return crowdSprites[key];
+}
+function drawCrowd(ctx, a, alpha, theme){
+    if (!a.crowd.length){ return; }
+    let s = clamp(Math.sqrt(90 / a.crowd.length), 0.5, 1), size = 8 * s;
+    a.crowd.forEach(function(u){
+        let x = u.px + (u.x - u.px) * alpha, y = u.py + (u.y - u.py) * alpha;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(u.face);
+        ctx.drawImage(crowdSprite(u.group, u.hitT > 0, theme), -size / 2, -size / 2, size, size);
+        ctx.restore();
+    });
+}
+
 // Soldiers, golems and mechs, seen from above, with guns pointing at their target
 function drawAlly(ctx, u, x, y, t, theme){
     let flash = u.hitT > 0;
@@ -989,6 +1121,7 @@ function drawAlly(ctx, u, x, y, t, theme){
         return;
     }
     let body = u.snow ? '#2e6bd8' : (theme === 'abyss' ? '#5a7a9a' : '#4d6b3c');
+    if (u.tint){ body = u.tint[0]; }
     if (u.wounded){ body = '#7a5a3c'; }
     ctx.rotate(ang);
     // legs (walking)
@@ -1007,7 +1140,7 @@ function drawAlly(ctx, u, x, y, t, theme){
         ctx.fillRect(0.6, 0.4, 0.9, 0.9);
     }
     // helmet
-    ctx.fillStyle = u.snow ? '#d33' : (u.wounded ? '#a08060' : '#3a5a2a');
+    ctx.fillStyle = u.snow ? '#d33' : (u.wounded ? '#a08060' : (u.tint ? u.tint[1] : '#3a5a2a'));
     ctx.beginPath(); ctx.arc(0.1, 0, 0.95, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     if (u.wounded && !arenaOpts.lite){

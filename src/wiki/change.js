@@ -3,6 +3,16 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.3.3`,
+        date: `12/31/2026`,
+        changes: [
+            `Changes: the world boss fight shows up to 1,000 soldiers, yours in blue and the other players' in green. The number of other players' soldiers is an estimate from the damage they deal.`,
+            `Changes: soldiers fall much faster at the world boss, about 1 in every 100 each second (it was about 1 in 670).`,
+            `Bug fixes: the world boss fight no longer starts over every time a soldier falls, when you send more soldiers, or when a new tier begins.`,
+            `Changes: the Save Editor just says it is disabled during the Trial of the Gods.`
+        ]
+    },
+    {
         version: `3.3.2`,
         date: `12/31/2026`,
         changes: [

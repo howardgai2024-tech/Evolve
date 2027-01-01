@@ -9,7 +9,7 @@ import { unlockAchieve } from './achieve.js';
 import { exHooks } from './expansion2.js';
 import { armyRating } from './civics.js';
 import { exFreeSoldiers } from './exbattle.js';
-import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaAlive, arenaMount, arenaTerrain, arenaBanner, W, H } from './exarena.js';
+import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaCrowd, arenaAlive, arenaMount, arenaTerrain, arenaBanner, W, H } from './exarena.js';
 import { exPetPanel } from './ex3.js';
 
 // ------------------------------------------------------------------ verified time
@@ -242,7 +242,7 @@ export function eventTick(){
     let secs = lastWorld ? Math.min(5, (tnow - lastWorld) / 1000) : 0;
     lastWorld = tnow;
     worldTick(ev, secs);
-    if (document.getElementById('exEvent')){ worldArena(ev); }
+    if (document.getElementById('exEvent')){ worldArena(ev, secs); }
     let now = Date.now();
     if (!ev.s.realT || now - ev.s.realT > 600000){ ev.s.realT = now; }
     let mins = (now - ev.s.realT) / 60000;
@@ -332,7 +332,21 @@ const worldNs = 'evolve-fanfork-v3';
 function worldKey(){ return exEvents[seasonKey].boss.key; }
 // this counter's own key (anyone can read it in the game files; it only lets the game add damage)
 function worldTok(){ return exEvents[seasonKey].boss.tok; }
-const world = { total: null, err: false, busy: false, last: 0, synced: 0, key: '' };
+const world = { total: null, err: false, busy: false, last: 0, synced: 0, key: '', others: 0, seen: [] };
+// share of the soldiers in the fight that fall every second
+const bossLoss = 0.01;
+// The shared counter only knows damage, so the other players' soldiers are worked out from it: the damage that wasn't yours
+// over the last minute, divided by what one of your soldiers deals.
+function worldOthers(dmg, secs){
+    world.seen.push({ dmg: Math.max(0, dmg), secs: secs });
+    let d = 0, t = 0;
+    for (let i = world.seen.length - 1; i >= 0; i--){
+        if (t >= 60){ world.seen.splice(0, i + 1); break; }
+        d += world.seen[i].dmg; t += world.seen[i].secs;
+    }
+    world.others = t > 0 ? d / t / soldierPower() : 0;
+}
+function othersNow(){ return Date.now() - world.synced > 90000 ? 0 : Math.round(world.others); }
 function soldierPower(){ return global.civic && global.civic.garrison ? Math.max(1, armyRating(100, 'army', 0) / 100) : 1; }
 export function tyrantTierHp(t){ return 1e9 * (2.6 ** (t - 1)) * (1 + (t - 1) * 0.05); }
 // which tier the world is on, and how much of it is left
@@ -350,7 +364,7 @@ function bossState(s){
 function worldSync(ev){
     if (world.busy || typeof fetch !== 'function'){ return; }
     let b = bossState(ev.s);
-    let send = Math.floor(b.pending);
+    let send = Math.floor(b.pending), key = worldKey();
     world.busy = true;
     // give up after 10 seconds, so a request that never answers can't block the boss
     let ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -362,7 +376,10 @@ function worldSync(ev){
     req.then(r => r.json()).then(function(j){
         if (typeof j.value !== 'number'){ throw new Error('bad'); }
         if (send >= 1){ b.pending = Math.max(0, b.pending - send); b.dealt += send; }
-        world.total = j.value; world.err = false; world.synced = Date.now();
+        if (key !== worldKey()){ return; }   // the season changed while this was on its way
+        let at = Date.now();
+        if (world.total !== null && world.synced){ worldOthers(j.value - world.total - send, Math.max(1, (at - world.synced) / 1000)); }
+        world.total = j.value; world.err = false; world.synced = at;
         let beaten = tyrantTier(world.total).tier - 1;
         if (beaten > (global.stats['ex_wb_tier'] || 0)){ global.stats['ex_wb_tier'] = beaten; }
         worldRewards(ev);
@@ -403,11 +420,13 @@ function worldRewards(ev){
 // your damage this tick (called from eventTick with real seconds)
 function worldTick(ev, secs){
     // a new season's boss: start from its own counter, and look it up right away
-    if (world.key !== worldKey()){ world.key = worldKey(); world.total = null; world.last = 0; }
+    if (world.key !== worldKey()){ world.key = worldKey(); world.total = null; world.last = 0; world.synced = 0; world.others = 0; world.seen = []; }
     let b = bossState(ev.s);
+    let loss = 1 - Math.exp(-bossLoss * secs);
+    world.others *= 1 - loss;
     if (b.sent > 0 && world.total !== null){
         // the fight is hard: soldiers fall in battle however strong the army is
-        b.lossAcc = (b.lossAcc || 0) + b.sent * 0.0015 * secs;
+        b.lossAcc = (b.lossAcc || 0) + b.sent * loss;
         if (b.lossAcc >= 1){ let dead = Math.min(b.sent, Math.floor(b.lossAcc)); b.lossAcc -= dead; b.sent -= dead; b.fallen = (b.fallen || 0) + dead; }
         let dmg = b.sent * soldierPower() * secs;
         b.pending += dmg;
@@ -441,28 +460,36 @@ export function bossRecall(){
     let b = bossState(s);
     if (b.sent > 0 && global.civic && global.civic.garrison){ global.civic.garrison.workers = Math.min(global.civic.garrison.workers + b.sent, global.civic.garrison.max || (global.civic.garrison.workers + b.sent)); }
     b.sent = 0;
-    arenaRemove('xmasboss');
+    let ev = current();
+    if (ev){ worldArena(ev, 0, true); } else { arenaRemove('xmasboss'); }
 }
-// the battle picture: your troops against the shared Tyrant, whose health bar is the world's
-function worldArena(ev){
+// the battle picture: your troops and everyone else's against the shared Tyrant, whose health bar is the world's.
+// It is one long fight: soldiers join, fall and go home, and a new tier only refills the boss.
+function worldArena(ev, secs, leave){
     let b = bossState(ev.s);
     let a = arenaGet('xmasboss');
-    if (b.sent <= 0){ if (a){ arenaRemove('xmasboss'); } return; }
-    let w = tyrantTier(world.total || 0);
-    if (!a || a.tier !== w.tier || a.sent !== b.sent){
+    let others = othersNow();
+    if (world.total === null || b.sent + others <= 0){ if (a){ arenaRemove('xmasboss'); } return; }
+    let w = tyrantTier(world.total);
+    if (!a || a.season !== ev.sea.key){
         let bo = ev.sea.boss;
         a = arenaCreate('xmasboss', { theme: ev.sea.theme, indestructible: true, terrain: arenaTerrain(ev.sea.theme, 777, { n: 6 }) });
-        a.tier = w.tier; a.sent = b.sent;
-        arenaAddAllies(a, { n: b.sent, power: 1, hp: 1e9, rate: 1.3, range: 34, speed: 15, kind: 'soldier', immortal: true });
+        a.season = ev.sea.key; a.tier = w.tier;
         arenaAddEnemies(a, { n: 1, boss: true, kind: bo.look === 'snowlord' ? 'snowlord' : 'demon', look: bo.look, label: sl('ex3_boss_name',[w.tier]), ai: 'ranged', range: 60, rate: 1.1, speed: 10,
             hp: 1e15, power: 1, special: [bo.look === 'snowlord' ? 'frost' : 'volley','volley','dash'], r: 8, spawn: 'right', color: bo.color, immortal: true });
         arenaAddEnemies(a, { n: 4, kind: bo.minion, ai: 'melee', speed: 24, rate: 1.4, hp: 1e15, power: 1, color: bo.minionColor, immortal: true });
         a.bossBar = true;
     }
+    arenaCrowd(a, { mine: { n: b.sent, leave: !!leave }, others: { n: others } }, 1 - Math.exp(-bossLoss * (secs || 0)));
     let boss = a.units.find(u => u.boss);
+    if (a.tier !== w.tier){
+        a.tier = w.tier;
+        if (boss){ boss.label = sl('ex3_boss_name',[w.tier]); }
+        arenaBanner(a, sl('ex3_boss_title',[w.tier]), 3);
+    }
     if (boss){ boss.hp = boss.max * Math.max(0.01, 1 - (w.done + b.pending) / w.hp); }
     a.title = sl('ex3_boss_title',[w.tier]);
-    a.sub = loc('ex3_wboss_sub',[b.sent.toLocaleString()]);
+    a.sub = loc('ex3_wboss_sub',[b.sent.toLocaleString(), others.toLocaleString()]);
 }
 export function bossInfoText(){
     let ev = current();
