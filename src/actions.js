@@ -1585,6 +1585,7 @@ export const actions = {
             }
         },
         hotel: {
+            ex_data: true, // needs saved data before the first one is built, or its highlight never updates
             id: 'city-hotel',
             title: loc('city_hotel'),
             desc(){

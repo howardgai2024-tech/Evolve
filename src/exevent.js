@@ -86,57 +86,57 @@ function sl(k, v){
 export const xmasPrizes = {
     // Christmas
     // limited-time perks: last until the event ends
-    cocoa:      { cost: 150, kind: 'food',    val: 15, limited: true, icon: 'cocoa' },
-    sleigh:     { cost: 200, kind: 'storage', val: 15, limited: true, icon: 'sleigh' },
-    gifts:      { cost: 200, kind: 'tax',     val: 15, limited: true, icon: 'gift' },
-    nutcracker: { cost: 200, kind: 'army',    val: 15, limited: true, icon: 'nutcracker' },
-    mistletoe:  { cost: 150, kind: 'growth',  val: 15, limited: true, icon: 'mistletoe' },
-    cheer:      { cost: 150, kind: 'morale',  val: 5,  limited: true, icon: 'star' },
-    elves:      { cost: 250, kind: 'know',    val: 10, limited: true, icon: 'elf' },
+    cocoa:      { cost: 150, kind: 'food',    val: 8, limited: true, icon: 'cocoa' },
+    sleigh:     { cost: 200, kind: 'storage', val: 8, limited: true, icon: 'sleigh' },
+    gifts:      { cost: 200, kind: 'tax',     val: 8, limited: true, icon: 'gift' },
+    nutcracker: { cost: 200, kind: 'army',    val: 8, limited: true, icon: 'nutcracker' },
+    mistletoe:  { cost: 150, kind: 'growth',  val: 8, limited: true, icon: 'mistletoe' },
+    cheer:      { cost: 150, kind: 'morale',  val: 2,  limited: true, icon: 'star' },
+    elves:      { cost: 250, kind: 'know',    val: 5, limited: true, icon: 'elf' },
     // permanent prizes
-    ornament:   { cost: 300, kind: 'reward',  val: 1,  max: 3, icon: 'ornament' },
+    ornament:   { cost: 300, kind: 'reward',  val: 0.5,  max: 3, icon: 'ornament' },
     stocking:   { cost: 400, plasmid: 250,          max: 5, icon: 'stocking' },
     present:    { cost: 300, phage: 50,             max: 5, icon: 'gift' },
     // Expansion 3.0: more permanent prizes (they keep working after the event ends)
-    snow_globe:  { cost: 350, kind: 'storage',   val: 2, max: 3, perm: true, icon: 'globe' },
-    gingerbread: { cost: 400, kind: 'minmorale', val: 1, max: 3, perm: true, icon: 'ginger' },
-    sleigh_bell: { cost: 350, kind: 'tax',       val: 2, max: 3, perm: true, icon: 'bell' },
-    north_star:  { cost: 350, kind: 'food',      val: 3, max: 3, perm: true, icon: 'nstar' },
-    candy_forge: { cost: 400, kind: 'army',      val: 2, max: 3, perm: true, icon: 'forge' },
-    frost_crown: { cost: 600, kind: 'morale',    val: 1, max: 3, perm: true, icon: 'crown' },
+    snow_globe:  { cost: 350, kind: 'storage',   val: 1, max: 3, perm: true, icon: 'globe' },
+    gingerbread: { cost: 400, kind: 'minmorale', val: 0.5, max: 3, perm: true, icon: 'ginger' },
+    sleigh_bell: { cost: 350, kind: 'tax',       val: 1, max: 3, perm: true, icon: 'bell' },
+    north_star:  { cost: 350, kind: 'food',      val: 1.5, max: 3, perm: true, icon: 'nstar' },
+    candy_forge: { cost: 400, kind: 'army',      val: 1, max: 3, perm: true, icon: 'forge' },
+    frost_crown: { cost: 600, kind: 'morale',    val: 0.5, max: 3, perm: true, icon: 'crown' },
     // New Year Festival
-    ny_resolve:   { cost: 250, kind: 'know',     val: 10, limited: true, icon: 'scroll', season: 'newyear' },
-    ny_toast:     { cost: 150, kind: 'morale',   val: 5,  limited: true, icon: 'toast', season: 'newyear' },
-    ny_rockets:   { cost: 200, kind: 'army',     val: 15, limited: true, icon: 'rocket', season: 'newyear' },
-    ny_feast:     { cost: 150, kind: 'growth',   val: 15, limited: true, icon: 'feast', season: 'newyear' },
-    ny_clover:    { cost: 350, kind: 'food',     val: 3, max: 3, perm: true, icon: 'clover', season: 'newyear' },
-    ny_calendar:  { cost: 400, kind: 'storage',  val: 2, max: 3, perm: true, icon: 'calendar', season: 'newyear' },
-    ny_purse:     { cost: 450, kind: 'tax',      val: 2, max: 3, perm: true, icon: 'purse', season: 'newyear' },
-    ny_clock:     { cost: 600, kind: 'morale',   val: 1, max: 3, perm: true, icon: 'clock', season: 'newyear' },
+    ny_resolve:   { cost: 250, kind: 'know',     val: 5, limited: true, icon: 'scroll', season: 'newyear' },
+    ny_toast:     { cost: 150, kind: 'morale',   val: 2,  limited: true, icon: 'toast', season: 'newyear' },
+    ny_rockets:   { cost: 200, kind: 'army',     val: 8, limited: true, icon: 'rocket', season: 'newyear' },
+    ny_feast:     { cost: 150, kind: 'growth',   val: 8, limited: true, icon: 'feast', season: 'newyear' },
+    ny_clover:    { cost: 350, kind: 'food',     val: 1.5, max: 3, perm: true, icon: 'clover', season: 'newyear' },
+    ny_calendar:  { cost: 400, kind: 'storage',  val: 1, max: 3, perm: true, icon: 'calendar', season: 'newyear' },
+    ny_purse:     { cost: 450, kind: 'tax',      val: 1, max: 3, perm: true, icon: 'purse', season: 'newyear' },
+    ny_clock:     { cost: 600, kind: 'morale',   val: 0.5, max: 3, perm: true, icon: 'clock', season: 'newyear' },
     // Spring Bloom
-    sp_rain:      { cost: 150, kind: 'food',     val: 15, limited: true, icon: 'rain', season: 'spring' },
-    sp_bees:      { cost: 150, kind: 'growth',   val: 15, limited: true, icon: 'bee', season: 'spring' },
-    sp_kite:      { cost: 150, kind: 'morale',   val: 5,  limited: true, icon: 'kite', season: 'spring' },
-    sp_market:    { cost: 200, kind: 'tax',      val: 15, limited: true, icon: 'basket', season: 'spring' },
-    sp_seed:      { cost: 350, kind: 'food',     val: 3, max: 3, perm: true, icon: 'seed', season: 'spring' },
-    sp_nest:      { cost: 400, kind: 'growth',   val: 2, max: 3, perm: true, icon: 'nest', season: 'spring' },
-    sp_rainbow:   { cost: 600, kind: 'reward',   val: 1, max: 3, perm: true, icon: 'rainbow', season: 'spring' },
+    sp_rain:      { cost: 150, kind: 'food',     val: 8, limited: true, icon: 'rain', season: 'spring' },
+    sp_bees:      { cost: 150, kind: 'growth',   val: 8, limited: true, icon: 'bee', season: 'spring' },
+    sp_kite:      { cost: 150, kind: 'morale',   val: 2,  limited: true, icon: 'kite', season: 'spring' },
+    sp_market:    { cost: 200, kind: 'tax',      val: 8, limited: true, icon: 'basket', season: 'spring' },
+    sp_seed:      { cost: 350, kind: 'food',     val: 1.5, max: 3, perm: true, icon: 'seed', season: 'spring' },
+    sp_nest:      { cost: 400, kind: 'growth',   val: 1, max: 3, perm: true, icon: 'nest', season: 'spring' },
+    sp_rainbow:   { cost: 600, kind: 'reward',   val: 0.5, max: 3, perm: true, icon: 'rainbow', season: 'spring' },
     // Summer Festival
-    su_lemonade:  { cost: 150, kind: 'morale',   val: 5,  limited: true, icon: 'lemon', season: 'summer' },
-    su_sun:       { cost: 150, kind: 'food',     val: 15, limited: true, icon: 'sun', season: 'summer' },
-    su_regatta:   { cost: 200, kind: 'storage',  val: 15, limited: true, icon: 'boat', season: 'summer' },
-    su_fireworks: { cost: 200, kind: 'army',     val: 15, limited: true, icon: 'firework', season: 'summer' },
-    su_shell:     { cost: 350, kind: 'storage',  val: 2, max: 3, perm: true, icon: 'shell', season: 'summer' },
-    su_compass:   { cost: 450, kind: 'tax',      val: 2, max: 3, perm: true, icon: 'compass', season: 'summer' },
-    su_trophy:    { cost: 400, kind: 'army',     val: 2, max: 3, perm: true, icon: 'trophy', season: 'summer' },
+    su_lemonade:  { cost: 150, kind: 'morale',   val: 2,  limited: true, icon: 'lemon', season: 'summer' },
+    su_sun:       { cost: 150, kind: 'food',     val: 8, limited: true, icon: 'sun', season: 'summer' },
+    su_regatta:   { cost: 200, kind: 'storage',  val: 8, limited: true, icon: 'boat', season: 'summer' },
+    su_fireworks: { cost: 200, kind: 'army',     val: 8, limited: true, icon: 'firework', season: 'summer' },
+    su_shell:     { cost: 350, kind: 'storage',  val: 1, max: 3, perm: true, icon: 'shell', season: 'summer' },
+    su_compass:   { cost: 450, kind: 'tax',      val: 1, max: 3, perm: true, icon: 'compass', season: 'summer' },
+    su_trophy:    { cost: 400, kind: 'army',     val: 1, max: 3, perm: true, icon: 'trophy', season: 'summer' },
     // Halloween
-    hw_candy:     { cost: 150, kind: 'food',     val: 15, limited: true, icon: 'candy', season: 'halloween' },
-    hw_cauldron:  { cost: 250, kind: 'know',     val: 10, limited: true, icon: 'cauldron', season: 'halloween' },
-    hw_bats:      { cost: 200, kind: 'army',     val: 15, limited: true, icon: 'bat', season: 'halloween' },
-    hw_costume:   { cost: 150, kind: 'morale',   val: 5,  limited: true, icon: 'mask', season: 'halloween' },
-    hw_lantern:   { cost: 350, kind: 'storage',  val: 2, max: 3, perm: true, icon: 'lantern', season: 'halloween' },
-    hw_broom:     { cost: 400, kind: 'growth',   val: 2, max: 3, perm: true, icon: 'broom', season: 'halloween' },
-    hw_skull:     { cost: 600, kind: 'minmorale', val: 1, max: 3, perm: true, icon: 'skull', season: 'halloween' }
+    hw_candy:     { cost: 150, kind: 'food',     val: 8, limited: true, icon: 'candy', season: 'halloween' },
+    hw_cauldron:  { cost: 250, kind: 'know',     val: 5, limited: true, icon: 'cauldron', season: 'halloween' },
+    hw_bats:      { cost: 200, kind: 'army',     val: 8, limited: true, icon: 'bat', season: 'halloween' },
+    hw_costume:   { cost: 150, kind: 'morale',   val: 2,  limited: true, icon: 'mask', season: 'halloween' },
+    hw_lantern:   { cost: 350, kind: 'storage',  val: 1, max: 3, perm: true, icon: 'lantern', season: 'halloween' },
+    hw_broom:     { cost: 400, kind: 'growth',   val: 1, max: 3, perm: true, icon: 'broom', season: 'halloween' },
+    hw_skull:     { cost: 600, kind: 'minmorale', val: 0.5, max: 3, perm: true, icon: 'skull', season: 'halloween' }
 };
 
 // prizes sold in a season (Plasmid and Phage items are sold in every season)
@@ -721,13 +721,13 @@ function bellMount(el){
 // Promise one thing a day: it gives a bonus and costs a little of something else. Keeping the same promise every day makes
 // the bonus grow; picking another one or missing a day starts it over. It works until the end of the next day.
 export const resolutions = {
-    thrift: { kind: 'tax',     step: 5, bad: 'food' },
-    garden: { kind: 'food',    step: 5, bad: 'army' },
-    train:  { kind: 'army',    step: 5, bad: 'growth' },
-    tidy:   { kind: 'storage', step: 5, bad: 'tax' },
-    study:  { kind: 'know',    step: 2, bad: 'storage' }
+    thrift: { kind: 'tax',     step: 2, bad: 'food' },
+    garden: { kind: 'food',    step: 2, bad: 'army' },
+    train:  { kind: 'army',    step: 2, bad: 'growth' },
+    tidy:   { kind: 'storage', step: 2, bad: 'tax' },
+    study:  { kind: 'know',    step: 1, bad: 'storage' }
 };
-const resoMax = 6, resoBad = 5;
+const resoMax = 6, resoBad = 2;
 function resoDays(r, now){ return r.day ? Math.round((Date.parse(today(now)) - Date.parse(r.day)) / 86400000) : 99; }
 function resoBonus(kind){
     let s = global.stats['ex_event'], r = s && s.reso, p = r && resolutions[r.k];

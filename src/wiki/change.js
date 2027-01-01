@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.6.4`,
+        date: `1/1/2027`,
+        changes: [
+            `Fixed: the Hotel could stay lit up when you couldn't buy it, until you had built the first one.`,
+            `Event prizes are about half as strong as before, so owning all of them isn't too much. This includes prizes you already have and the Daily Promise.`
+        ]
+    },
+    {
         version: `3.6.3`,
         date: `1/1/2027`,
         changes: [
