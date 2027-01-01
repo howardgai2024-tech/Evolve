@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.6.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New Year Festival: the Firework Show is gone. It was the same game as the Snowball Fight.`,
+            `New: the Midnight Countdown. Ring the bell exactly at midnight, faster and faster, for up to 100 Lucky Coins a day.`,
+            `New: the Daily Promise. Promise one thing a day for a bonus with a small downside. The bonus grows every day you keep the same promise.`
+        ]
+    },
+    {
         version: `3.5.2`,
         date: `1/1/2027`,
         changes: [
