@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.12.1`,
+        date: `1/1/2027`,
+        changes: [
+            `Fixed: the gene sequencing timer now counts down faster with Time Speed, like every other timer, and automatic gene assembly gets the full speed.`
+        ]
+    },
+    {
         version: `3.12.0`,
         date: `1/1/2027`,
         changes: [

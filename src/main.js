@@ -11378,9 +11378,9 @@ function midLoop(){
         }
 
         if (global.arpa.sequence && global.arpa.sequence['auto'] && global.tech['genetics'] && global.tech['genetics'] >= 8){
-            // Time Speed: up to one gene per sped-up tick, but never more than the Knowledge income of this tick pays back
+            // Time Speed: up to one gene per sped-up tick, but not much more than the Knowledge income of this tick pays back
             let income = (global.resource.Knowledge.diff || 0) * exSpeed();
-            buildGene(blockGeneBuffer, Math.max(1, Math.min(exSpeed(), Math.floor(income / 200000))));
+            buildGene(blockGeneBuffer, Math.max(1, Math.min(exSpeed(), Math.ceil(income / 200000))));
         }
 
         if (p_on['soul_forge']){
