@@ -5,7 +5,7 @@ import { exHooks } from './expansion2.js';
 import { landWarGain, expMod, expModParts } from './functions.js';
 import { calcPrestige, clearElement, popover, clearPopper, vBind, timeFormat, modRes, messageQueue, genCivName, darkEffect, eventActive, easterEgg, trickOrTreat } from './functions.js';
 import { universeAffix } from './achieve.js';
-import { races, racialTrait, traits, planetTraits, biomes, fathomCheck, blubberFill } from './races.js';
+import { races, racialTrait, traits, planetTraits, biomes, fathomCheck, blubberFill, suVal } from './races.js';
 import { defineGovernor, govActive } from './governor.js';
 import { drawTech } from  './actions.js';
 import { soulForgeSoldiers } from './portal.js';
@@ -2474,6 +2474,12 @@ export function soldierDeath(v){
     let killed = v;
     if (killed > global.civic.garrison.workers){
         killed = global.civic.garrison.workers;
+    }
+    let luck = suVal('su_warriors',1) / 100;
+    if (luck > 0 && killed > 0){
+        let saved = Math.min(killed, Math.floor(killed * luck + Math.random()));
+        killed -= saved;
+        if (saved > 0){ messageQueue(loc('su_warriors_saved',[loc('trait_su_warriors_name'),saved]),'success',false,['combat']); }
     }
     global.civic.garrison.workers -= killed;
     global.stats.died += killed;

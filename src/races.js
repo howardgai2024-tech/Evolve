@@ -1,4 +1,4 @@
-import { global, seededRandom, save, webWorker, power_generated, keyMultiplier, sizeApproximation, active_rituals, saveGlobal } from './vars.js';
+import { global, seededRandom, save, webWorker, power_generated, keyMultiplier, sizeApproximation, active_rituals, saveGlobal, exIsSuper } from './vars.js';
 import { loc } from './locale.js';
 import { defineIndustry } from './industry.js';
 import { setJobName, jobScale, loadFoundry } from './jobs.js';
@@ -3906,6 +3906,146 @@ export const traits = {
             }
         }
     },
+    su_harmony: {
+        name: loc('trait_su_harmony_name'),
+        desc: loc('trait_su_harmony'),
+        type: 'major',
+        origin: 'seraph',
+        taxonomy: 'utility',
+        val: 10,
+        su: true,
+        vars(r){
+            // [Minimum morale]; always unified
+            switch (r || traitRank('su_harmony') || 1){
+                case 0.1:
+                    return [40];
+                case 0.25:
+                    return [50];
+                case 0.5:
+                    return [60];
+                case 1:
+                    return [70];
+                case 2:
+                    return [80];
+                case 3:
+                    return [90];
+                case 4:
+                    return [100];
+            }
+        }
+    },
+    su_warriors: {
+        name: loc('trait_su_warriors_name'),
+        desc: loc('trait_su_warriors'),
+        type: 'major',
+        origin: 'orc',
+        taxonomy: 'combat',
+        val: 10,
+        su: true,
+        vars(r){
+            // [Training speed, chance to survive, hunting]
+            switch (r || traitRank('su_warriors') || 1){
+                case 0.1:
+                    return [5,2,2];
+                case 0.25:
+                    return [10,5,5];
+                case 0.5:
+                    return [15,7,7];
+                case 1:
+                    return [20,10,10];
+                case 2:
+                    return [40,20,20];
+                case 3:
+                    return [60,30,30];
+                case 4:
+                    return [80,40,40];
+            }
+        }
+    },
+    su_prestiged: {
+        name: loc('trait_su_prestiged_name'),
+        desc: loc('trait_su_prestiged'),
+        type: 'major',
+        origin: 'human',
+        taxonomy: 'utility',
+        val: 10,
+        su: true,
+        vars(r){
+            // [Share of Plasmids/Mastery that works where it normally would not, prestige bonuses]
+            switch (r || traitRank('su_prestiged') || 1){
+                case 0.1:
+                    return [0.25,2];
+                case 0.25:
+                    return [0.5,5];
+                case 0.5:
+                    return [0.75,7];
+                case 1:
+                    return [1,10];
+                case 2:
+                    return [2,20];
+                case 3:
+                    return [3,30];
+                case 4:
+                    return [4,40];
+            }
+        }
+    },
+    su_worship: {
+        name: loc('trait_su_worship_name'),
+        desc: loc('trait_su_worship'),
+        type: 'major',
+        origin: 'seraph',
+        taxonomy: 'production',
+        val: 10,
+        su: true,
+        vars(r){
+            // [Cheaper temples, temple bonus]
+            switch (r || traitRank('su_worship') || 1){
+                case 0.1:
+                    return [1,1];
+                case 0.25:
+                    return [2,2];
+                case 0.5:
+                    return [3,3];
+                case 1:
+                    return [5,5];
+                case 2:
+                    return [10,10];
+                case 3:
+                    return [15,15];
+                case 4:
+                    return [20,20];
+            }
+        }
+    },
+    su_relentless: {
+        name: loc('trait_su_relentless_name'),
+        desc: loc('trait_su_relentless'),
+        type: 'major',
+        origin: 'human',
+        taxonomy: 'production',
+        val: 10,
+        su: true,
+        vars(r){
+            // [Workers and production]
+            switch (r || traitRank('su_relentless') || 1){
+                case 0.1:
+                    return [2];
+                case 0.25:
+                    return [5];
+                case 0.5:
+                    return [7];
+                case 1:
+                    return [10];
+                case 2:
+                    return [20];
+                case 3:
+                    return [30];
+                case 4:
+                    return [40];
+            }
+        }
+    },
     unified: { // Start with unification
         name: loc('trait_unified_name'),
         desc: loc('trait_unified'),
@@ -5007,6 +5147,17 @@ export const traits = {
         vars(r){ return [1]; },
     }
 };
+
+// Traits marked su only work (and only show up) for those who may use them. Returns the trait's values, or false
+export function suTrait(trait){
+    return global.race[trait] && exIsSuper() ? traits[trait].vars() : false;
+}
+export function suVal(trait,i){
+    let v = suTrait(trait);
+    return v ? v[i || 0] : 0;
+}
+// Prestiged: how much stronger every prestige bonus is
+export function presBoost(){ return 1 + suVal('su_prestiged',1) / 100; }
 
 // Expansion 3.0: tier 5 traits (superusers only). Tier 5 goes one step past tier 4 by the same amount tier 3 -> 4 changed.
 Object.keys(traits).forEach(function(key){
@@ -7831,6 +7982,9 @@ export function racialTrait(workers,type){
     if (global.race['analytical'] && type === 'science'){
         modifier *= 1 + (traits.analytical.vars()[0] * global.race['analytical'] / 100);
     }
+    if (global.race['su_relentless'] && type !== 'army' && type !== 'hellArmy'){
+        modifier *= 1 + suVal('su_relentless') / 100;
+    }
     if (global.race['ooze']){
         modifier *= 1 - (traits.ooze.vars()[0] / 100);
     }
@@ -7846,6 +8000,9 @@ export function racialTrait(workers,type){
         modifier *= 1 + (labor / 100);
     }
     if (type === 'hunting'){
+        if (global.race['su_warriors']){
+            modifier *= 1 + suVal('su_warriors',2) / 100;
+        }
         if (global.race['tracker']){
             modifier *= 1 + (traits.tracker.vars()[0] / 100);
         }
@@ -8378,6 +8535,8 @@ export function cleanAddTrait(trait){
                 checkPurgatory('city','shrine',actions.city.shrine.struct().d);
             }
             break;
+        case 'su_harmony':
+            if (!suTrait('su_harmony')){ break; }
         case 'unified':
             global.tech['world_control'] = 1;
             global.tech['unify'] = 2;
@@ -8502,6 +8661,9 @@ export function cleanAddTrait(trait){
                 d: false, p: false, w: false, t: false, f: false, c: false, ds: 0
             };
             renderSupernatural();
+            break;
+        case 'su_prestiged':
+            calc_mastery(true);
             break;
         case 'ooze':
             if (!global.tech['high_tech'] && global.race.species !== 'custom' && (global.race.species !== 'sludge' || global.race.species !== 'ultra_sludge')){
@@ -8736,6 +8898,9 @@ export function cleanRemoveTrait(trait,rank){
             if (!global.tech['wish']){
                 global.settings.showWish = false;
             }
+            break;
+        case 'su_prestiged':
+            calc_mastery(true);
             break;
         case 'ooze':
             delete global.race['gross_enabled'];

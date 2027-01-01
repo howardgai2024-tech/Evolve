@@ -2,7 +2,7 @@ import { global, save, seededRandom, webWorker, intervals, keyMap, atrack, resiz
 import { loc } from './locale.js';
 import { unlockAchieve, checkAchievements, drawAchieve, alevel, universeAffix, challengeIcon, unlockFeat, checkAdept } from './achieve.js';
 import { gameLoop, vBind, popover, clearPopper, flib, tagEvent, timeCheck, arpaTimeCheck, timeFormat, powerModifier, resetResBuffer, modRes, initMessageQueue, messageQueue, calc_mastery, calcPillar, darkEffect, calcQueueMax, calcRQueueMax, buildQueue, shrineBonusActive, getShrineBonus, eventActive, easterEggBind, trickOrTreatBind, powerGrid, deepClone, addATime, exceededATimeThreshold, loopTimers, calcQuantumLevel, drawPet } from './functions.js';
-import { races, traits, racialTrait, orbitLength, servantTrait, randomMinorTrait, biomes, planetTraits, shapeShift, fathomCheck, blubberFill, cleanRemoveTrait } from './races.js';
+import { races, traits, racialTrait, orbitLength, servantTrait, randomMinorTrait, biomes, planetTraits, shapeShift, fathomCheck, blubberFill, cleanRemoveTrait, suTrait, suVal, presBoost, traitRank } from './races.js';
 import { defineResources, resource_values, spatialReasoning, craftCost, plasmidBonus, faithBonus, faithTempleCount, tradeRatio, craftingRatio, crateValue, containerValue, tradeSellPrice, tradeBuyPrice, atomic_mass, supplyValue, galaxyOffers } from './resources.js';
 import { defineJobs, job_desc, loadFoundry, farmerValue, jobName, jobScale, workerScale, limitCraftsmen, loadServants} from './jobs.js';
 import { defineIndustry, f_rate, manaCost, setPowerGrid, gridEnabled, gridDefs, nf_resources, replicator, luxGoodPrice, smelterUnlocked, smelterFuelConfig, setupRituals, maxRitualNum, ritual_types } from './industry.js';
@@ -952,7 +952,7 @@ function fastLoop(){
     var global_multiplier = 1;
     let applyPlasmid = false;
     let pBonus = plasmidBonus('raw');
-    if (global.prestige.Plasmid.count > 0 && ((global.race.universe !== 'antimatter') || (global.genes['bleed'] && global.race.universe === 'antimatter'))){
+    if (global.prestige.Plasmid.count > 0 && ((global.race.universe !== 'antimatter') || ((global.genes['bleed'] || suTrait('su_prestiged')) && global.race.universe === 'antimatter'))){
         breakdown.p['Global'][loc('resource_Plasmid_name')] = (pBonus[1] * 100) + '%';
         applyPlasmid = true;
     }
@@ -964,7 +964,7 @@ function fastLoop(){
         global_multiplier += pBonus[0];
     }
     if (global.prestige.Supercoiled.count > 0){
-        let bonus = (global.prestige.Supercoiled.count / (global.prestige.Supercoiled.count + 5000));
+        let bonus = (global.prestige.Supercoiled.count / (global.prestige.Supercoiled.count + 5000)) * presBoost();
         breakdown.p['Global'][loc('resource_Supercoiled_short')] = +(bonus * 100).toFixed(2) + '%';
         global_multiplier *= (1 + bonus);
     }
@@ -1016,6 +1016,8 @@ function fastLoop(){
         }
         if (global.race['unified']){
             bonus += traits.unified.vars()[0];
+            // Harmony + Unified: twice the average rank of both
+            if (suTrait('su_harmony')){ bonus += traitRank('unified') + traitRank('su_harmony'); }
         }
         if (astroSign === 'taurus'){
             bonus += astroVal('taurus')[0];
@@ -1068,6 +1070,10 @@ function fastLoop(){
         let decay = global.stats.days < 996 ? (1000 - global.stats.days) / 2000 : 0.02;
         breakdown.p['Global'][loc('rejuvenated')] = `${decay * 100}%`;
         global_multiplier *= 1 + decay;
+    }
+    if (suTrait('su_relentless')){
+        breakdown.p['Global'][loc('trait_su_relentless_name')] = `${suVal('su_relentless')}%`;
+        global_multiplier *= 1 + (suVal('su_relentless') / 100);
     }
     let octFathom = fathomCheck('octigoran');
     if (global.race['suction_grip'] || octFathom > 0){
@@ -1657,7 +1663,7 @@ function fastLoop(){
                             rate *= 1 + (mastery / 100);
                             if (global.genes.trader >= 2){
                                 let coiled = global.prestige.Supercoiled.count;
-                                rate *= 1 + (coiled / (coiled + 500));
+                                rate *= 1 + (coiled / (coiled + 500)) * presBoost();
                             }
                         }
                         if (global.stats.achieve.hasOwnProperty('trade')){
@@ -3372,6 +3378,7 @@ function fastLoop(){
             morale -= badPress * 5;
         }
 
+        m_min = Math.max(m_min, suVal('su_harmony'));
         global.city.morale.potential = +(morale).toFixed(1);
         if (morale < m_min){
             morale = m_min;
@@ -8202,6 +8209,7 @@ function fastLoop(){
         if (global.race['beast']){
             rate *= 1 + (traits.beast.vars()[2] / 100);
         }
+        let drill = 1 + suVal('su_warriors') / 100;
         global.civic.garrison.rate = rate * time_multiplier;
         if (global.race['brute']){
             global.civic.garrison.rate += traits.brute.vars()[1] / 40 * time_multiplier;
@@ -8210,6 +8218,7 @@ function fastLoop(){
         if (fathom > 0){
             global.civic.garrison.rate += traits.brute.vars(1)[1] / 40 * fathom * time_multiplier;
         }
+        global.civic.garrison.rate *= drill;
         global.civic.garrison.progress += skNoTraining() ? 0 : global.civic.garrison.rate;
         while (global.civic.garrison.progress >= 100){
             global.civic.garrison.progress -= 100;

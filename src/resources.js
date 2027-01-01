@@ -1,6 +1,6 @@
 import { global, tmp_vars, keyMultiplier, breakdown, sizeApproximation, p_on, support_on, active_rituals } from './vars.js';
 import { vBind, clearElement, modRes, flib, calc_mastery, calcPillar, eventActive, easterEgg, trickOrTreat, popover, harmonyEffect, darkEffect, hoovedRename, messageQueue } from './functions.js';
-import { traits, fathomCheck } from './races.js';
+import { traits, fathomCheck, suVal, suTrait, presBoost } from './races.js';
 import { templeCount, actions } from './actions.js';
 import { workerScale } from './jobs.js';
 import { hellSupression } from './portal.js';
@@ -476,6 +476,13 @@ export const craftingRatio = (function(){
                     name: loc(`trait_ambidextrous_name`),
                     manual: 1,
                     auto: 1 + (traits.ambidextrous.vars()[1] * global.race['ambidextrous'] / 100)
+                });
+            }
+            if (suTrait('su_relentless')){
+                crafting.general.multi.push({
+                    name: loc(`trait_su_relentless_name`),
+                    manual: 1,
+                    auto: 1 + (suVal('su_relentless') / 100)
                 });
             }
             if (global.blood['artisan']){
@@ -1348,10 +1355,10 @@ function loadSpecialResource(name,color) {
             case 'Supercoiled':
                 {
                     let coiled = global.prestige.Supercoiled.count;
-                    let bonus = (coiled / (coiled + 5000)) * 100;
+                    let bonus = (coiled / (coiled + 5000)) * 100 * presBoost();
                     desc.append($(`<span>${loc(`resource_${name}_desc`,[+bonus.toFixed(2)])}</span>`));
                     if (global.genes.hasOwnProperty('trader') && global.genes.trader >= 2){
-                        let trade = (coiled / (coiled + 500)) * 100;
+                        let trade = (coiled / (coiled + 500)) * 100 * presBoost();
                         desc.append($(`<span> ${loc(`resource_${name}_trade_desc`,[+trade.toFixed(2)])}</span>`));
                     }
                 }
@@ -3025,7 +3032,7 @@ export function loadAlchemy(name,color,basic){
 
 // Plasmids that raise storage in a No Plasmids run: what your mutations allow, plus the share bought with Divine Favor
 function favorPlasmids(active, all){
-    return Math.min(all, (active || 0) + Math.floor(all * exHooks.favor('gods_plasmid') / 100));
+    return Math.min(all, (active || 0) + Math.floor(all * (exHooks.favor('gods_plasmid') + suVal('su_prestiged')) / 100));
 }
 
 export const spatialReasoning = (function(){
@@ -3043,6 +3050,8 @@ export const spatialReasoning = (function(){
             global.genes['store'] || '0',
             global.genes['bleed'] || '0',
             exHooks.favor('gods_plasmid'),
+            suVal('su_prestiged',1),
+            suVal('su_worship',1),
             templeCount(false) || '0',
             templeCount(true) || '0',
             global.race['cataclysm'] ? global.race.cataclysm : '0',
@@ -3080,13 +3089,14 @@ export const spatialReasoning = (function(){
                 if (global.race.universe === 'antimatter'){
                     divisor *= 2;
                 }
-                if (global.genes['bleed'] && global.genes['bleed'] >= 3){
+                let half = global.race.universe === 'antimatter' && suTrait('su_prestiged');
+                if (half || (global.genes['bleed'] && global.genes['bleed'] >= 3)){
                     if (!type || (type && ((type === 'plasmid' && global.race.universe === 'antimatter') || (type === 'anti' && global.race.universe !== 'antimatter')))){
-                        let raw = global.race.universe === 'antimatter' ? global.prestige.Plasmid.count / 5 : global.prestige.AntiPlasmid.count / 10;
+                        let raw = global.race.universe === 'antimatter' ? global.prestige.Plasmid.count / (half ? 2 : 5) : global.prestige.AntiPlasmid.count / 10;
                         plasmids += Math.round(raw * (global.race['nerfed'] ? 0.5 : 1));
                     }
                 }
-                modifier *= 1 + (plasmids / divisor);
+                modifier *= 1 + (plasmids / divisor) * presBoost();
             }
             if (global.race.universe === 'standard'){
                 modifier *= darkEffect('standard');
@@ -3100,7 +3110,7 @@ export const spatialReasoning = (function(){
                     }
                     temple += priest * global.civic.priest.workers;
                 }
-                modifier *= 1 + (faithTempleCount() * temple);
+                modifier *= 1 + (faithTempleCount() * temple * (1 + suVal('su_worship',1) / 100));
             }
             if (!type){
                 if (global['pillars']){
@@ -3150,6 +3160,7 @@ export function faithBonus(num_temples = -1){
             if (fathom > 0){
                 temple_bonus *= 1 + (traits.spiritual.vars(1)[0] / 100 * fathom);
             }
+            temple_bonus *= 1 + suVal('su_worship',1) / 100;
             if (global.race['blasphemous']){
                 temple_bonus *= 1 - (traits.blasphemous.vars()[0] / 100);
             }
@@ -3189,6 +3200,7 @@ export function templePlasmidBonus(num_temples = -1){
             if (fathom > 0){
                 temple_bonus *= 1 + (traits.spiritual.vars(1)[0] / 100 * fathom);
             }
+            temple_bonus *= 1 + suVal('su_worship',1) / 100;
             if (global.race['blasphemous']){
                 temple_bonus *= 1 - (traits.blasphemous.vars()[0] / 100);
             }
@@ -3220,6 +3232,8 @@ export const plasmidBonus = (function (){
             global.civic.professor.assigned,
             global.genes['bleed'] || '0',
             exHooks.favor('gods_plasmid'),
+            suVal('su_prestiged',1),
+            suVal('su_worship',1),
             global.race['decayed'] || '0',
             global.race['gene_fortify'] || '0',
             global.tech['anthropology'] || '0',
@@ -3292,12 +3306,14 @@ export const plasmidBonus = (function (){
 
             // Divine Favor: a share of the bonus all your Plasmids would give, where they don't (fully) work
             let favor = exHooks.favor('gods_plasmid') / 100;
-            if (favor > 0){
+            // Prestiged: half of the Plasmid bonus in Antimatter, and a small share in runs without Plasmids
+            let pres = suTrait('su_prestiged') ? (global.race.universe === 'antimatter' ? 0.5 : global.race['no_plasmid'] ? suVal('su_prestiged') / 100 : 0) : 0;
+            if (favor > 0 || pres > 0){
                 let full = function(n){
                     let cap = 250 + global.prestige.Phage.count;
                     return n > cap ? (Math.log(cap + 50) - 3.91202) / 2.888 + Math.log(n + 1 - cap) / Math.LN2 / 250 : Math.max(0, (Math.log(Math.max(0, n) + 50) - 3.91202) / 2.888);
                 };
-                if (global.race['no_plasmid'] || global.race.universe === 'antimatter'){ standard += full(global.prestige.Plasmid.count) * favor; }
+                if (global.race['no_plasmid'] || global.race.universe === 'antimatter'){ standard += full(global.prestige.Plasmid.count) * Math.min(1, favor + pres); }
                 if (global.race.universe !== 'antimatter'){ anti += full(global.prestige.AntiPlasmid.count) / 3 * favor; }
             }
 
@@ -3312,6 +3328,8 @@ export const plasmidBonus = (function (){
                 }
             }
 
+            standard *= presBoost();
+            anti *= presBoost();
             plasma = {};
             let final = (1 + standard) * (1 + anti) - 1;            
             plasma[key] = [final,standard,anti];

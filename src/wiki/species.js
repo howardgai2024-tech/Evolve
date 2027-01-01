@@ -6,6 +6,7 @@ import { ascendLab } from './../space.js';
 import { actions } from './../actions.js';
 import { sideMenu } from './functions.js';
 import { customRaceMechanics } from './mechanics.js';
+import { exIsSuper } from './../vars.js';
 
 const hallowed = getHalloween();
 
@@ -191,7 +192,7 @@ export function traitsPage(content){
     let types = [['genus','major'],['minor'],['special']];
     for (let i=0; i<types.length; i++){
         Object.keys(traits).sort( (a,b) => traitSkin('name',a).localeCompare(traitSkin('name',b)) ).forEach(function (trait){
-            if (types[i].includes(traits[trait].type)){
+            if (types[i].includes(traits[trait].type) && (!traits[trait].su || exIsSuper())){
                 let info = $(`<div id="${traits[trait].type}_${trait}" class="infoBox"></div>`);
                 content.append(info);
                 getTraitDesc(info, trait, { tpage: true, wiki: true });

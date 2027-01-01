@@ -9,6 +9,7 @@ import { loc } from './locale.js';
 import { vBind, messageQueue } from './functions.js';
 import { armyRating } from './civics.js';
 import { exFreeSoldiers } from './exbattle.js';
+import { suVal } from './races.js';
 import { exOblivionDaily } from './exoblivion.js';
 import { obAbyssLoot } from './exobuild.js';
 import { exHooks, exStarGain, towerHooks } from './expansion2.js';
@@ -65,7 +66,7 @@ function recall(st, a){
 function soldierLost(st, n){
     n = Math.min(n, st.deployed);
     st.deployed -= n;
-    let saved = Math.round(n * Math.min(0.6, exPermBonus('tower_save') / 100));
+    let saved = Math.floor(n * (1 - (1 - Math.min(0.6, exPermBonus('tower_save') / 100)) * (1 - suVal('su_warriors',1) / 100)) + 0.5);
     let died = n - saved;
     if (saved > 0 && global.civic && global.civic.garrison){
         global.civic.garrison.workers += saved;

@@ -23,6 +23,7 @@ import { perkRank } from './functions.js';
 import { exScenarioList, exScenarioUnlocked, exScenarioArt, autoResOn } from './expansion2.js';
 import { towerHooks } from './expansion2.js';
 import { scenRank } from './functions.js';
+import { suTrait, suVal } from './races.js';
 
 export const actions = {
     evolution: {
@@ -5927,7 +5928,7 @@ function challengeEffectBase(c){
             }
 
             let num_propellant_depot = 0; // with low dark energy it may be impossible to build even 1 propellant depot
-            let unified = global.race['unified'] ? 1.5 : 1;
+            let unified = global.race['unified'] || suTrait('su_harmony') ? 1.5 : 1;
             let max_oil = spatialReasoning(1000*unified*num_fuel_depot + 500*num_oil_derrick + 1250*unified*num_propellant_depot);
             offset = global.space?.propellant_depot?.count ?? 0;
             while (true){
@@ -5975,6 +5976,7 @@ export function templeEffect(){
                 }
                 temple += priest * workerScale(global.civic.priest.workers,'priest');
             }
+            temple *= 1 + suVal('su_worship',1) / 100;
             desc += `<div>${loc('city_temple_effect5',[temple.toFixed(2)])}</div>`;
         }
     }
@@ -9036,7 +9038,7 @@ function sentience(){
         global.race['amexplode'] = 1;
     }
 
-    if (global.race['unified']){
+    if (global.race['unified'] || suTrait('su_harmony')){
         global.tech['world_control'] = 1;
         global.tech['unify'] = 2;
     }

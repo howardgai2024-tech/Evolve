@@ -7760,6 +7760,13 @@ export function ascendLab(hybrid,wiki){
         }
     });
     
+    if (exIsSuper()){
+        Object.keys(traits).filter(t => traits[t].su).forEach(function (trait){
+            taxomized[traits[trait].taxonomy][trait] = true;
+            unlockedTraits[trait] = true;
+        });
+    }
+
     for (let i=genome.traitlist.length - 1; i >= 0; i--){
         if (!traits.hasOwnProperty(genome.traitlist[i]) || !unlockedTraits.hasOwnProperty(genome.traitlist[i]) || traits[genome.traitlist[i]].type !== 'major'){
             genome.traitlist.splice(i,1);

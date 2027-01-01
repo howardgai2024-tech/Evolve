@@ -1,6 +1,6 @@
 import { global, save, message_logs, message_filters, webWorker, keyMultiplier, intervals, resizeGame, atrack, p_on, quantum_level, tmp_vars, exTrialSeal, exTrialVerify, exSuperValid, exIsSuper } from './vars.js';
 import { loc, ownScrub } from './locale.js';
-import { races, traits, genus_def, traitSkin, fathomCheck } from './races.js';
+import { races, traits, genus_def, traitSkin, fathomCheck, suTrait, suVal, presBoost } from './races.js';
 import { actions, actionDesc } from './actions.js';
 import { jobScale } from './jobs.js';
 import { universe_affixes } from './space.js';
@@ -1030,7 +1030,7 @@ export function harmonyEffect(){
                 break;
         }
         if (boost > 0){
-            boost = (Math.log(50 + boost) - 3.912023005428146) * 0.01;
+            boost = (Math.log(50 + boost) - 3.912023005428146) * 0.01 * presBoost();
             return +(boost).toFixed(5);
         }
     }
@@ -1386,6 +1386,11 @@ export function get_qlevel(wiki){
 }
 
 export function darkEffect(universe, flag, info, inputs){
+    let v = darkBase(universe, flag, info, inputs), b = info || inputs || universe !== global.race.universe ? 1 : presBoost();
+    if (b === 1){ return v; }
+    return universe === 'micro' ? +(v * b).toFixed(5) : Math.max(0, 1 + (v - 1) * b);
+}
+function darkBase(universe, flag, info, inputs){
     if (!inputs) { inputs = {}; }
     let dark = inputs.dark !== undefined ? inputs.dark : global.prestige.Dark.count;
     let harmony = inputs.harmony !== undefined ? inputs.harmony : global.prestige.Harmony.count;
@@ -1494,7 +1499,7 @@ export const calc_mastery = (function(){
             return mastery;
         }
         else if (global.genes['challenge'] && global.genes.challenge >= 2){
-            mastery = masteryType(global.race.universe) + favorMastery();
+            mastery = (masteryType(global.race.universe) + favorMastery()) * presBoost();
             return mastery;
         }
         return 0;
@@ -1505,7 +1510,7 @@ exHooks.mastery = function(){ return calc_mastery(); };
 exHooks.masteryRecalc = function(){ calc_mastery(true); };
 // Divine Favor: a share of the Mastery that normally doesn't count here. Achievements sealed away by a Trial are included.
 function favorMastery(){
-    let total = 0, verse = exHooks.favor('gods_verse') / 100, own = exHooks.favor('gods_mastery') / 100;
+    let total = 0, verse = exHooks.favor('gods_verse') / 100, own = (exHooks.favor('gods_mastery') + suVal('su_prestiged')) / 100;
     if (verse > 0){
         ['standard','evil','antimatter','heavy','micro','magic'].forEach(function(u){
             // only each universe's own part: the general part already counts everywhere
@@ -1970,6 +1975,7 @@ export function adjustCosts(c_action, offset, wiki){
     costs = dictatorAdjust(costs, offset, wiki);
     costs = lMatAdjust(costs, c_action, offset, wiki);
     costs = nexusAdjust(costs, c_action, offset, wiki);
+    costs = worshipAdjust(costs, c_action, offset, wiki);
     costs = craftAdjust(costs, offset, wiki);
     costs = knowledgeSafety(costs, c_action, offset, wiki);
     return landAdjust(costs, c_action, wiki);
@@ -2344,6 +2350,16 @@ function nexusAdjust(costs, c_action, offset, wiki){
         return newCosts;
     }
     return costs;
+}
+
+function worshipAdjust(costs, c_action, offset, wiki){
+    let cut = ['city-temple','space-ziggurat'].includes(c_action.id) ? suVal('su_worship') : 0;
+    if (!cut){ return costs; }
+    let newCosts = {};
+    Object.keys(costs).forEach(function (res){
+        newCosts[res] = function(){ return Math.round(costs[res](offset, wiki) * (1 - cut / 100)); }
+    });
+    return newCosts;
 }
 
 export function popCost(p){
@@ -3675,7 +3691,7 @@ export function getTraitDesc(info, trait, opts){
         info.append(`<div class="has-text-${color} effect" v-html="getTraitDesc(rank)"></div>`);
     }
     else {
-        if (wiki || (global.stats.feat['journeyman'] && global.stats.achieve['seeder'] && global.stats.achieve.seeder.l > 0)){
+        if (wiki || traits[trait].su || (global.stats.feat['journeyman'] && global.stats.achieve['seeder'] && global.stats.achieve.seeder.l > 0)){
             let trait_desc = '';
             if (trait === 'elemental'){
                 trait_desc = loc(`wiki_trait_effect_${trait}_${traits.elemental.vars()[0]}`, getTraitVals(trait, trank, species));
@@ -3958,7 +3974,7 @@ function landStore(){
     if (!global.race.land['r']){
         global.race.land['r'] = {};
     }
-    if (global.race['unified'] && global.race.land.war < landWarMax){
+    if ((global.race['unified'] || suTrait('su_harmony')) && global.race.land.war < landWarMax){
         global.race.land.war = landWarMax;
     }
     return global.race.land;
