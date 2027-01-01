@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.5.2`,
+        date: `1/1/2027`,
+        changes: [
+            `Fixed: the world boss battle picture showed 1 quadrillion health. It now shows the real health.`
+        ]
+    },
+    {
         version: `3.5.1`,
         date: `1/1/2027`,
         changes: [

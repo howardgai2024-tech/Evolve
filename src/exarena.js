@@ -830,12 +830,14 @@ function draw(ctx, a, now, opts){
     if (a.bossBar){
         let b = a.units.find(u => u.boss && u.alive);
         if (b){
-            let f = Math.max(0, b.hp / b.max);
+            // the world boss is a stand-in that can't die, so its real health comes from a.bossReal
+            let real = a.bossReal || b;
+            let f = Math.max(0, real.hp / real.max);
             ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(10, 7.5, W - 20, 5);
             ctx.fillStyle = '#c0392b'; ctx.fillRect(10, 7.5, (W - 20) * f, 5);
             ctx.strokeStyle = '#ffd66b'; ctx.lineWidth = 0.3; ctx.strokeRect(10, 7.5, W - 20, 5);
             ctx.fillStyle = '#ffffff'; ctx.font = '3.4px Lato, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(`${b.label}: ${bigNum(b.hp)} / ${bigNum(b.max)} (${(f * 100).toFixed(1)}%)`, W / 2, 11.2);
+            ctx.fillText(`${b.label}: ${bigNum(real.hp)} / ${bigNum(real.max)} (${(f * 100).toFixed(1)}%)`, W / 2, 11.2);
             ctx.textAlign = 'left';
         }
     }

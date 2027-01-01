@@ -521,6 +521,7 @@ function worldArena(ev, secs, leave){
         arenaBanner(a, sl('ex3_boss_title',[w.tier]), 3);
     }
     if (boss){ boss.hp = boss.max * Math.max(0.01, 1 - (w.done + b.pending) / w.hp); }
+    a.bossReal = { hp: Math.max(0, w.hp - w.done - b.pending), max: w.hp };
     a.title = sl('ex3_boss_title',[w.tier]);
     a.sub = loc('ex3_wboss_sub',[b.sent.toLocaleString(), others.toLocaleString()]);
 }
