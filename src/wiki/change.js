@@ -3,6 +3,17 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.5.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New: the Leviathan is now a fight. Open the Leviathan Gate in the Deep Ocean, then send soldiers to beat it, once per run. The gate's bonuses start once it is beaten.`,
+            `New: beating it gives Leviathan Scales for 9 permanent upgrades, and the Leviathan Heart.`,
+            `New: a reset, Rise of the Leviathan. Carry the Heart to the Hollow Sea in Oblivion in the same run and build the Leviathan's Cradle there. It unlocks the Leviathan species, which can be picked on any planet.`,
+            `Fixed: the battle picture was missing in the Tower of Hell and the Abyss.`,
+            `Fixed: wiki links to the fan fork's own resets now jump to the right place.`
+        ]
+    },
+    {
         version: `3.4.0`,
         date: `1/1/2027`,
         changes: [

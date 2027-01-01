@@ -29,7 +29,7 @@ const achieve_list = {
         'extinct_imp','extinct_seraph','extinct_unicorn','extinct_synth','extinct_nano','extinct_ghast','extinct_shoggoth','extinct_dwarf',
         'extinct_raccoon','extinct_lichen','extinct_wyvern','extinct_beholder','extinct_djinn','extinct_narwhal','extinct_bombardier','extinct_nephilim','extinct_golemite','extinct_strix','extinct_musteli','extinct_ovine','extinct_froglin','extinct_beetleborn','extinct_mycelid','extinct_thornkin','extinct_krakenite','extinct_emberling','extinct_frostkin','extinct_sprite',
         'extinct_lumenar','extinct_vesperi','extinct_stoatling','extinct_lynxar','extinct_pixelkin','extinct_colossan','extinct_skinkal','extinct_basilar','extinct_kestrian','extinct_mosskin','extinct_truffler','extinct_cicadan','extinct_mudskipper','extinct_anglerfin','extinct_pixiwing','extinct_willowisp','extinct_cinderkin','extinct_magmara','extinct_glaciar','extinct_snowhare','extinct_dunemole','extinct_mirageling','extinct_scarabin','extinct_cindrake','extinct_hexling','extinct_halcyon','extinct_cherubi','extinct_lumina','extinct_mechanoid','extinct_cybershade','extinct_nanoswarm','extinct_gazer','extinct_tentaclid','extinct_voidling',
-        'extinct_squeakling','extinct_burrowmaw','extinct_chitterkin','extinct_hamsterkin','extinct_volari','extinct_newtkin','extinct_froggan','extinct_axolotan','extinct_toadwart','extinct_caecilian',
+        'extinct_squeakling','extinct_burrowmaw','extinct_chitterkin','extinct_hamsterkin','extinct_volari','extinct_newtkin','extinct_froggan','extinct_axolotan','extinct_toadwart','extinct_caecilian','extinct_leviathan',
         'extinct_junker','extinct_sludge','extinct_ultra_sludge','extinct_custom','extinct_hybrid'
     ],
     genus: [
@@ -717,7 +717,7 @@ export function checkAchievements(){
             unlockAchieve('enlightenment',false,rank);
         }
         // All races must be pillared for this to apply. The -1 is to remove protoplasm.
-        if (rCnt >= Object.keys(races).length - 1){
+        if (rCnt >= Object.keys(races).length - 2){ // the Leviathan isn't needed
             unlockAchieve('resonance');
         }
         // Use the best 50 pillar ranks for equilibrium feat progress
@@ -3028,6 +3028,9 @@ export function drawStats(){
     }
     if (global.stats.extinction > 0){
         stats.append(`<div><span class="has-text-warning">${loc("achieve_stats_extinction_resets")}</span> {{ s.extinction | format }}</div>`);
+    }
+    if (global.stats['ex_leviathan'] > 0){
+        stats.append(`<div><span class="has-text-warning">${loc("ex8_stats_leviathan")}</span> {{ s.ex_leviathan | format }}</div>`);
     }
     if (global.stats.aiappoc > 0){
         stats.append(`<div><span class="has-text-warning">${loc("achieve_stats_aiappoc_resets")}</span> {{ s.aiappoc | format }}</div>`);

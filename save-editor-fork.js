@@ -206,7 +206,18 @@ window.EVOLVE_FORK_UPGRADES = [
     "k": "vp_rift",
     "name": "Rift Echo",
     "max": 0
-   },
+   }
+  ]
+ },
+ {
+  "title": "Conquest Trophies",
+  "note": "Permanent (stats.ex3.up_conq)",
+  "path": [
+   "stats",
+   "ex3",
+   "up_conq"
+  ],
+  "items": [
    {
     "k": "cq_banner",
     "name": "War Banners",
@@ -246,6 +257,62 @@ window.EVOLVE_FORK_UPGRADES = [
     "k": "cq_spoils",
     "name": "Spoils of War",
     "max": 0
+   }
+  ]
+ },
+ {
+  "title": "Leviathan Scales",
+  "note": "Permanent (stats.ex3.up_lev)",
+  "path": [
+   "stats",
+   "ex3",
+   "up_lev"
+  ],
+  "items": [
+   {
+    "k": "lv_fang",
+    "name": "Scale-Tipped Spears",
+    "max": 0
+   },
+   {
+    "k": "lv_hide",
+    "name": "Scale Armor",
+    "max": 0
+   },
+   {
+    "k": "lv_tide",
+    "name": "Call of the Tide",
+    "max": 0
+   },
+   {
+    "k": "lv_guard",
+    "name": "Shimmering Shields",
+    "max": 0
+   },
+   {
+    "k": "lv_kelp",
+    "name": "Giant Kelp",
+    "max": 0
+   },
+   {
+    "k": "lv_hoard",
+    "name": "Sunken Hoard",
+    "max": 0
+   },
+   {
+    "k": "lv_toll",
+    "name": "Toll of the Deep",
+    "max": 0
+   },
+   {
+    "k": "lv_memory",
+    "name": "Ancient Memory",
+    "max": 20
+   },
+   {
+    "k": "lv_song",
+    "name": "Song of the Deep",
+    "max": 10
    }
   ]
  },

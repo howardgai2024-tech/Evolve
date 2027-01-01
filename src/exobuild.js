@@ -3,6 +3,7 @@
 import { global, p_on } from './vars.js';
 import { loc } from './locale.js';
 import { powerCostMod } from './functions.js';
+import { exHooks } from './expansion2.js';
 
 // ------------------------------------------------------------------ resources
 // path: how far along the road (tech obl_path) you must be before it shows up on its own
@@ -150,6 +151,8 @@ function count(k){
     let b = obBuildings[k], n = built(k);
     // the ocean is gone once the moon has hit the home planet
     if (b.reqs.ocean && global.race['orbit_decayed']){ return 0; }
+    // the gate only works for you once the Leviathan behind it is beaten
+    if (k === 'leviathan_gate' && !(global.race['ex_lev'] && global.race.ex_lev.won)){ return 0; }
     if (b.seg){ return n >= b.seg ? 1 : 0; }
     if (b.use && n){ return Math.min(n, global[obSec(k)][k].on || 0, p_on[k] || 0); }
     return n;
@@ -159,7 +162,7 @@ function tech(k){ return global.tech && global.tech[k] ? global.tech[k] : 0; }
 export function obMakeMult(k){
     let z = obBuildings[k].zone;
     if (z === 'early'){ return 1; }
-    if (z === 'ocean'){ return (1 + 0.5 * tech('ocean_tools')) * (count('leviathan_gate') ? 2 : 1); }
+    if (z === 'ocean'){ return (1 + 0.5 * tech('ocean_tools')) * (count('leviathan_gate') ? 2 : 1) * (1 + exHooks.permBonus('ocean') / 100) * (global.race.species === 'leviathan' ? 1.5 : 1); }
     if (z === 'hell'){ return (1 + 0.5 * tech('hell_tools')) * (count('black_forge') ? 2 : 1); }
     if (z === 'heaven' || z === 'gardens'){ return (1 + 0.5 * tech('heaven_tools')) * (count('world_tree') ? 2 : 1); }
     return 1 + 0.5 * tech('obl_tools');

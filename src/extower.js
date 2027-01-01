@@ -12,7 +12,7 @@ import { exFreeSoldiers } from './exbattle.js';
 import { exOblivionDaily } from './exoblivion.js';
 import { obAbyssLoot } from './exobuild.js';
 import { exHooks, exStarGain, towerHooks } from './expansion2.js';
-import { ex3, exLevel, exPermBonus } from './experm.js';
+import { ex3, exLevel, exPermBonus, exShopPanel } from './experm.js';
 import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaAlive, arenaHp, arenaWounded,
     arenaMount, arenaTerrain, arenaBanner, arenaClearSide, W, H } from './exarena.js';
 
@@ -36,8 +36,9 @@ function perSoldier(){
 }
 function soldierStats(mode){
     let rating = perSoldier();
-    let dmgUp = 1 + exPermBonus(mode === 'abyss' ? 'abyss_dmg' : 'tower_dmg') / 100;
-    let hpUp = 1 + exPermBonus(mode === 'abyss' ? 'abyss_hp' : 'tower_hp') / 100;
+    let set = mode === 'abyss' || mode === 'lev' ? mode : 'tower';
+    let dmgUp = 1 + exPermBonus(`${set}_dmg`) / 100;
+    let hpUp = 1 + exPermBonus(`${set}_hp`) / 100;
     let spd = 1 + exPermBonus('tower_speed') / 100;
     return {
         power: rating * dmgUp, hp: 100 * (1 + 0.5 * Math.log(1 + rating)) * hpUp,
@@ -387,6 +388,123 @@ export function abyssLeave(){
     recall(st, a);
     arenaRemove('abyss');
     st.active = 0;
+}
+
+// ------------------------------------------------------------------ the Leviathan (Deep Ocean)
+// Waits behind the Leviathan Gate. One win per run: Leviathan Scales (kept forever) and its Heart (this run only, for the
+// reset in the Hollow Sea). The damage you do stays, so you can retreat and come back with more soldiers.
+export const levHp = 250000;
+export function levState(){
+    if (!global.race['ex_lev'] || typeof global.race.ex_lev !== 'object'){
+        global.race['ex_lev'] = { hp: levHp, deployed: 0, active: 0, won: 0, wave: 0, auto: true, send: 50, log: '' };
+    }
+    let st = global.race.ex_lev;
+    ['deployed','active','won','wave','send'].forEach(function(k){ if (typeof st[k] !== 'number'){ st[k] = 0; } });
+    if (typeof st.hp !== 'number' || !isFinite(st.hp) || st.hp > levHp){ st.hp = levHp; }
+    return st;
+}
+export function levOpen(){
+    return global.tech['ocean'] >= 4 && !global.race['orbit_decayed'] && !global.race['cataclysm'] ? true : false;
+}
+export function levScales(reset){
+    let n = reset ? 20 + 8 * stars() : 10 + 4 * stars();
+    return Math.max(1, Math.round(n * (global.race.universe === 'micro' ? 0.25 : 1)));
+}
+function startLevArena(st){
+    let a = arenaCreate('leviathan', {
+        theme: 'deep', title: loc('ex8_lev_title'), terrain: arenaTerrain('deep', 77, { n: 6 }),
+        onUnitLost(side, n){ if (side === 'ally'){ soldierLost(st, n); } },
+        onStep: levStep
+    });
+    let boss = arenaAddEnemies(a, { n: 1, boss: true, r: 9, spawn: 'right', kind: 'demon', look: 'leviathan', label: loc('ex8_lev_name'), ai: 'ranged', range: 55, rate: 0.9, speed: 10, hp: levHp, power: 120, special: ['volley','dash','slam','snipe'], color: '#1d7f8f' })[0];
+    boss.hp = Math.max(1, st.hp);
+    a._boss = boss;
+    if (st.deployed > 0){ arenaAddAllies(a, Object.assign({ n: st.deployed }, soldierStats('lev'))); }
+    arenaBanner(a, loc('ex8_lev_banner'), 2.5);
+    return a;
+}
+function levStep(a, dt){
+    let st = levState();
+    if (!st.active || st.won){ return; }
+    st.hp = a._boss.alive ? a._boss.hp : 0;
+    if (st.hp <= 0){ levWin(a, st); return; }
+    autoReinforce(a, st, 'lev', dt);
+    // it calls for help at 75%, 50% and 25% health
+    if (st.wave < 3 && st.hp < levHp * (1 - 0.25 * (st.wave + 1))){
+        st.wave++;
+        arenaAddEnemies(a, { n: 4 + st.wave * 2, kind: 'stalker', ai: 'melee', range: 4, rate: 1.4, speed: 24, hp: 2500, power: 30, r: 2.8, color: '#3fb6a8' });
+        arenaBanner(a, loc('ex8_lev_wave'), 2);
+    }
+    a.sub = loc('ex8_lev_sub',[fmt(arenaAlive(a, 'ally')), fmt(st.hp), fmt(levHp)]);
+}
+function levWin(a, st){
+    let s = ex3(), n = levScales();
+    st.won = 1; st.active = 0; st.hp = 0;
+    recall(st, a);
+    arenaRemove('leviathan');
+    s.scales += n; s.leviathan++;
+    global.race['ex_heart'] = 1;
+    st.log = loc('ex8_lev_win',[n]);
+    messageQueue(st.log,'special',false,['progress']);
+    setTimeout(function(){ towerHooks.renderSpace(); }, 500);
+}
+export function levSend(n){
+    if (!levOpen()){ return 0; }
+    let st = levState();
+    if (st.won){ return 0; }
+    st.active = 1;
+    let a = arenaGet('leviathan') || startLevArena(st);
+    let sent = deploy(st, n);
+    if (sent > 0){ arenaAddAllies(a, Object.assign({ n: sent }, soldierStats('lev'))); }
+    return sent;
+}
+export function levRetreat(){
+    let st = levState();
+    if (!st.active){ return; }
+    recall(st, arenaGet('leviathan'));
+    arenaRemove('leviathan');
+    st.active = 0;
+}
+export function levPanel(){
+    if (!levOpen()){ return ''; }
+    let id = `exLev${++pid}`;
+    setTimeout(function(){ bindLev(id); }, 0);
+    return `<div id="${id}" class="ex-panel" style="max-width:min(760px,100%);margin:.4rem 0"></div>`;
+}
+function bindLev(id){
+    let el = $(`#${id}`);
+    if (!el.length){ return; }
+    let st = levState();
+    if (st.won){
+        el.html(`<div class="has-text-success">${loc('ex8_lev_done')}</div><div class="has-text-advanced">${loc(global.race['ex_heart'] ? 'ex8_lev_heart' : 'ex8_lev_noheart')}</div>`);
+        exShopPanel('leviathan', el);
+        return;
+    }
+    el.html(`<div class="ex-arena-wrap" v-pre></div>
+        <div class="has-text-advanced" style="margin:.3rem 0">${loc('ex8_lev_rules',[levScales()])}</div>
+        <div><span class="has-text-warning">{{ head() }}</span></div>
+        <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:.3rem">
+            <span>${loc('ex3_free_soldiers')} {{ free() }}</span>
+            <input class="input is-small" type="number" min="1" style="width:6rem" v-model.number="st.send" aria-label="${loc('ex_battle_send')}">
+            <button class="button is-small" @click="send(st.send)">${loc('ex_battle_send')}</button>
+            <button class="button is-small" @click="send(1e9)">${loc('ex_battle_send_all')}</button>
+            <label class="checkbox"><input type="checkbox" v-model="st.auto"> ${loc('ex3_auto_send')}</label>
+            <button class="button is-small" @click="retreat()" :disabled="!st.active">${loc('ex3_retreat')}</button>
+        </div>`);
+    let tick = { n: 0 };
+    vBind({
+        el: `#${id}`,
+        data: { st: st, t: tick },
+        methods: {
+            free(){ this.t.n; return exFreeSoldiers().toLocaleString(); },
+            head(){ this.t.n; return loc('ex8_lev_head',[fmt(st.hp), fmt(levHp), fmt(st.deployed)]); },
+            send(n){ levSend(n); this.t.n++; },
+            retreat(){ levRetreat(); this.t.n++; }
+        }
+    });
+    arenaMount('leviathan', $(`#${id} .ex-arena-wrap`)[0], { theme: 'deep', idle: loc('ex8_lev_idle') });
+    every(id, tick);
+    if (ex3().scales > 0 || ex3().leviathan > 0){ exShopPanel('leviathan', el); }
 }
 
 // ------------------------------------------------------------------ Eclipse Temple
@@ -827,6 +945,11 @@ hookBonuses();
 // ------------------------------------------------------------------ save / load safety
 // Soldiers still inside a fight when the page was closed come home on load
 export function exBattleLoad(){
+    let lv = global.race && global.race['ex_lev'];
+    if (lv && lv.active && !lv.won && !arenaGet('leviathan')){
+        if (levOpen()){ startLevArena(levState()); }
+        else { lv.active = 0; recall(lv, null); }
+    }
     let t = global.portal && global.portal['ex_toh'];
     if (t && t.deployed > 0 && !arenaGet('tower')){
         if (t.diff){ startTowerArena(t); }
@@ -915,7 +1038,7 @@ function bindTower(id){
             }
         }
     });
-    arenaMount('tower', el.find('.ex-arena-wrap')[0], { theme: 'tower', idle: loc('ex3_toh_idle') });
+    arenaMount('tower', $(`#${id} .ex-arena-wrap`)[0], { theme: 'tower', idle: loc('ex3_toh_idle') });
     every(id, tick);
 }
 function towerPerk(d){
@@ -957,7 +1080,7 @@ function bindAbyss(id){
             info(){ this.t.n; let s = ex3(); return loc('ex3_abyss_status',[st.floor, s.abyss_best, Math.floor(s.shards).toLocaleString(), fmt(st.deployed)]); }
         }
     });
-    arenaMount('abyss', el.find('.ex-arena-wrap')[0], { theme: 'abyss', idle: loc('ex3_abyss_idle') });
+    arenaMount('abyss', $(`#${id} .ex-arena-wrap`)[0], { theme: 'abyss', idle: loc('ex3_abyss_idle') });
     every(id, tick);
 }
 

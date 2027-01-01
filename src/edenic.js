@@ -13,7 +13,7 @@ import { govActive } from './governor.js';
 import { races, traits, traitCostMod, racialTrait } from './races.js';
 import { addSmelter } from './industry.js'
 import { exBuildingEffect, exBanner, towerHooks } from './expansion2.js';
-import { extinction, extinctionGains, exResetGains, transcendReset } from './resets.js';
+import { extinction, extinctionGains, exResetGains, transcendReset, leviathanReset } from './resets.js';
 import { exModePanel } from './exbattle.js';
 import { abyssPanel, abyssState } from './extower.js';
 import { obBuildings, obEffect, obAccident } from './exobuild.js';
@@ -2672,7 +2672,33 @@ const edenicModules = {
         tide_engine: exO('tide_engine'),
         wreck_salvager: exO('wreck_salvager'),
         drowned_vault: exProject('drowned_vault'),
-        last_ferry: exSeg('last_ferry', { obl_path: 1 }, 40, { Money: 6000000000, Voidstone: 500, Gloomglass: 300, Dreamsilk: 150 }, openRoad(2, 'glass'))
+        last_ferry: exSeg('last_ferry', { obl_path: 1 }, 40, { Money: 6000000000, Voidstone: 500, Gloomglass: 300, Dreamsilk: 150 }, openRoad(2, 'glass')),
+        // the Leviathan's Heart (won in the Deep Ocean this run) ends the run here
+        leviathan_cradle: exSeg('leviathan_cradle', { obl_path: 1 }, 40, { Money: 8000000000, Voidstone: 600, Gloomglass: 300 },
+            function(){ global.tech['lev_cradle'] = 1; },
+            { cond(){ return global.race['ex_heart'] || global.tech['ocean'] ? true : false; }, ready(){ return global.race['ex_heart'] ? true : false; }, need(){ return loc('ex8_need_heart'); } }),
+        leviathan_rise: {
+            id: 'eden-leviathan_rise',
+            title(){ return loc('ex_leviathan_rise_title'); },
+            desc(){ return `<div>${loc('ex_leviathan_rise_title')}</div><div class="has-text-danger">${loc('ex_extinction_warn')}</div>`; },
+            reqs: { lev_cradle: 1 },
+            condition(){ return global.race['ex_heart'] ? true : false; },
+            queue_complete(){ return 0; },
+            no_multi: true,
+            cost: {},
+            effect(wiki){
+                if (wiki){ return loc('ex_leviathan_rise_effect'); }
+                return `<div>${loc('ex_leviathan_rise_effect')}</div>${exProjection('leviathan')}`;
+            },
+            action(args){
+                if (global.race['ex_heart'] && global.tech['lev_cradle']){
+                    leviathanReset();
+                    return true;
+                }
+                return false;
+            },
+            flair(){ return loc('ex_leviathan_rise_flair'); }
+        }
     },
     obl_glass: {
         info: { name(){ return loc('ex_glass_name'); }, desc(){ return loc('ex_glass_desc'); }, prop(){ return exBanner('oblivion'); } },
@@ -2755,6 +2781,7 @@ export function exProjection(type){
     if (gains.harmony){ out += line(gains.harmony, loc('resource_Harmony_name')); }
     if (gains.artifact){ out += line(gains.artifact, loc('resource_Artifact_name')); }
     if (gains.relics){ out += line(gains.relics, loc('ex3_cur_relics')); }
+    if (gains.scales){ out += line(gains.scales, loc('ex3_cur_scales')); }
     return out;
 }
 

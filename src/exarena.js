@@ -585,7 +585,7 @@ export function arenaTerrain(theme, seed, opts){
     function sr(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }
     let list = [];
     let kinds = {
-        tower: ['rock','lava','pillar'], abyss: ['void','rock','pillar'], eclipse: ['pillar','sand','rock'],
+        tower: ['rock','lava','pillar'], deep: ['rock','pillar'], abyss: ['void','rock','pillar'], eclipse: ['pillar','sand','rock'],
         pyramid: ['wall','pillar','sand'], xmas: ['tree','snow','rock'], snow: ['tree','snow','rock'], spire: ['rock','pillar'], meadow: ['tree','water','rock'], beach: ['water','sand','rock'], harvest: ['tree','rock','pillar'], newyear: ['tree','rock','pillar']
     }[theme] || ['rock'];
     let n = opts.n || 7;
@@ -602,6 +602,7 @@ export function arenaTerrain(theme, seed, opts){
 // ------------------------------------------------------------------ drawing
 const themes = {
     tower:   { bg: '#2a0b06', bg2: '#3b1208', grid: 'rgba(255,120,60,.06)', title: '#ffb347' },
+    deep:    { bg: '#04182b', bg2: '#062742', grid: 'rgba(120,230,255,.06)', title: '#7ff0e0' },
     abyss:   { bg: '#13041f', bg2: '#22073a', grid: 'rgba(200,120,255,.07)', title: '#e07bff' },
     eclipse: { bg: '#2b2210', bg2: '#3a2d12', grid: 'rgba(255,220,120,.06)', title: '#ffd66b' },
     pyramid: { bg: '#3a2c14', bg2: '#4a3818', grid: 'rgba(255,230,160,.07)', title: '#ffe7a3' },
@@ -1356,6 +1357,19 @@ function drawEnemy(ctx, u, x, y, t, theme){
             ctx.fill(); ctx.globalAlpha = 1;
             circ(-r * 0.3, r * 0.2, r * 0.18, 'rgba(255,255,255,.35)'); circ(r * 0.1, -r * 0.4, r * 0.12, 'rgba(255,255,255,.35)');
             eyes(r * 0.5, r * 0.25, r * 0.15, '#111');
+            break;
+        }
+        case 'leviathan': {
+            // the Leviathan: a very long body with fins, a crest and glowing eyes
+            for (let k = 12; k >= 0; k--){
+                let x = r * 0.7 - k * r * 0.42, y = Math.sin(t * 2.5 - k * 0.55 + u.id) * r * 0.55, s = r * (0.62 - k * 0.035);
+                if (k % 3 === 1){ ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(x - s, y - s * 0.5); ctx.lineTo(x + s * 0.2, y - s * 2); ctx.lineTo(x + s, y - s * 0.4); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - s, y + s * 0.5); ctx.lineTo(x + s * 0.2, y + s * 2); ctx.lineTo(x + s, y + s * 0.4); ctx.fill(); }
+                circ(x, y, s, flash ? '#fff' : (k % 2 ? body : dark));
+                circ(x + s * 0.2, y, s * 0.3, 'rgba(127,240,224,.55)');
+            }
+            let hy = Math.sin(t * 2.5 + u.id) * r * 0.4;
+            circ(r * 1.1, hy, r * 0.72, fill);
+            circ(r * 1.45, hy - r * 0.28, r * 0.13, '#ffe27a'); circ(r * 1.45, hy + r * 0.28, r * 0.13, '#ffe27a');
             break;
         }
         case 'serpent': {

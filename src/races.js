@@ -6431,6 +6431,28 @@ export const races = {
         fanaticism: 'claws',
         basic(){ return true; }
     },
+    // Unlocked by the Leviathan reset (stats.ex3.lev_species)
+    leviathan: {
+        name: loc('race_leviathan'),
+        desc: loc('race_leviathan_desc'),
+        type: 'aquatic',
+        home: loc('race_leviathan_home'),
+        entity: loc('race_leviathan_entity'),
+        traits: {
+            armored: 1,
+            regenerative: 1,
+            heavy: 1
+        },
+        solar: {
+            red: loc('race_leviathan_solar_red'),
+            hell: loc('race_leviathan_solar_hell'),
+            gas: loc('race_leviathan_solar_gas'),
+            gas_moon: loc('race_leviathan_solar_gas_moon'),
+            dwarf: loc('race_leviathan_solar_dwarf'),
+        },
+        fanaticism: 'armored',
+        basic(){ return leviathanOpen(); }
+    },
     // Expansion 3.0 species
     krakenite: {
         name: loc('race_krakenite'),
@@ -9233,6 +9255,10 @@ function foxColor(){
         return loc(`color_${global.race.fox_color}`);
     }
     return loc(`color_red`);
+}
+
+export function leviathanOpen(){
+    return global.stats['ex3'] && global.stats.ex3['lev_species'] ? true : false;
 }
 
 export function basicRace(skip){

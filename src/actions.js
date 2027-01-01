@@ -4,7 +4,7 @@ import { skStart, skCanBuild, skPaid } from './exskilled.js';
 import { expPrestigeReq, expPrestige, landInfo, landWarMax, landRegionUnlocked, infLevel, isLandBuilding, landWeight, landSpaceRegion } from './functions.js';
 import { timeCheck, timeFormat, vBind, popover, clearPopper, flib, tagEvent, clearElement, costMultiplier, darkEffect, genCivName, powerModifier, powerCostMod, calcPrestige, adjustCosts, modRes, messageQueue, buildQueue, format_emblem, shrineBonusActive, calc_mastery, calcPillar, calcGenomeScore, getShrineBonus, eventActive, easterEgg, getHalloween, trickOrTreat, deepClone, hoovedRename, get_qlevel } from './functions.js';
 import { unlockAchieve, challengeIcon, alevel, universeAffix, checkAdept } from './achieve.js';
-import { races, traits, genus_def, neg_roll_traits, randomMinorTrait, cleanAddTrait, combineTraits, biomes, planetTraits, setJType, altRace, setTraitRank, setImitation, shapeShift, basicRace, fathomCheck, traitCostMod, renderSupernatural, blubberFill, traitRank } from './races.js';
+import { races, traits, genus_def, neg_roll_traits, randomMinorTrait, cleanAddTrait, combineTraits, biomes, planetTraits, setJType, altRace, setTraitRank, setImitation, shapeShift, basicRace, fathomCheck, traitCostMod, renderSupernatural, blubberFill, traitRank, leviathanOpen } from './races.js';
 import { defineResources, unlockCrates, unlockContainers, crateValue, containerValue, galacticTrade, spatialReasoning, resource_values, initResourceTabs, marketItem, containerItem, tradeSummery, faithBonus, templePlasmidBonus, faithTempleCount } from './resources.js';
 import { loadFoundry, defineJobs, jobScale, workerScale, job_desc } from './jobs.js';
 import { loadIndustry, defineIndustry, nf_resources, gridDefs, addSmelter, cancelRituals } from './industry.js';
@@ -21,6 +21,7 @@ import { bioseed } from './resets.js';
 import { loadTab } from './index.js';
 import { perkRank } from './functions.js';
 import { exScenarioList, exScenarioUnlocked, exScenarioArt, autoResOn } from './expansion2.js';
+import { towerHooks } from './expansion2.js';
 
 export const actions = {
     evolution: {
@@ -953,7 +954,7 @@ export const actions = {
                     else {
                         for (let idx in raceList){
                             let id = raceList[idx];
-                            if (races[id].type === type){
+                            if (races[id].type === type && (id !== 'leviathan' || leviathanOpen())){
                                 allowed.push(id);
                             }
                         }
@@ -5503,7 +5504,7 @@ const raceList = [
     'dwarf','raccoon','lichen','wyvern','beholder','djinn','narwhal','bombardier','nephilim',
     'golemite','strix','musteli','ovine','froglin','beetleborn','mycelid','thornkin','krakenite','emberling','frostkin','sprite',
     'lumenar','vesperi','stoatling','lynxar','pixelkin','colossan','skinkal','basilar','kestrian','mosskin','truffler','cicadan','mudskipper','anglerfin','pixiwing','willowisp','cinderkin','magmara','glaciar','snowhare','dunemole','mirageling','scarabin','cindrake','hexling','halcyon','cherubi','lumina','mechanoid','cybershade','nanoswarm','gazer','tentaclid','voidling',
-    'squeakling','burrowmaw','chitterkin','hamsterkin','volari','newtkin','froggan','axolotan','toadwart','caecilian',
+    'squeakling','burrowmaw','chitterkin','hamsterkin','volari','newtkin','froggan','axolotan','toadwart','caecilian','leviathan',
     'custom','hybrid'
 ];
 raceList.forEach(function(race){
@@ -5520,6 +5521,8 @@ raceList.forEach(function(race){
             reqs: { evo: 7 },
             grant: ['evo',8],
             condition(){
+                // the Leviathan is never found by chance: once unlocked it can be picked on any planet
+                if (race === 'leviathan'){ return leviathanOpen() && global.evolution.final === 100 && !global.race['evoFinalMenu']; }
                 let typeList = global.stats.achieve['godslayer'] && races[race].type === 'hybrid' ? races[race].hybrid : [races[race].type];
                 let typeCheck = false;
                 typeList.forEach(function(t){
@@ -8569,6 +8572,7 @@ export function orbitDecayed(){
         global.settings.spaceTabs = 1;
         global.settings.space.moon = false;
         global.settings.space.ocean = false;
+        if (global.race['ex_lev']){ towerHooks.oceanGone(); }
         ['pearl_diver','trench_mine','siren_hall'].forEach(function(b){ if (global.space[b]){ global.space[b].on = 0; } });
         global.settings.showCity = false;
 

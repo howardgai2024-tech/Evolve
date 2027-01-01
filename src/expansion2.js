@@ -10,7 +10,7 @@ export const exHooks = {
     obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
 
 // Expansion 3.0: hooks for extower.js (kept here because this file always loads first)
-export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){}, renderSpace(){} };
+export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){}, renderSpace(){}, oceanGone(){} };
 
 // ---------------------------------------------------------------- scenarios
 // t: what unlocks it, done: the reset that completes it, req: prestige needed for the safety nets

@@ -6,6 +6,8 @@ import { trialUnseal } from './functions.js';
 import { perkRank } from './functions.js';
 import { skRecord } from './exskilled.js';
 import { exStarGain, exHooks, towerHooks } from './expansion2.js';
+import { levScales } from './extower.js';
+import { ex3 } from './experm.js';
 
 // Mutual Assured Destruction
 export function warhead(){
@@ -895,6 +897,14 @@ function exResetGainsBase(type){
                 relics: Math.round((10 + stars * 6) * relicMult * (micro ? 0.25 : 1))
             };
         }
+        case 'leviathan':
+            // the Leviathan goes home: paid for with the Heart you won this run
+            return {
+                plasmid: Math.round(base.plasmid * 1.4), phage: Math.round(base.phage * 1.4),
+                supercoiled: Math.round(sc * 1.25), harmony: +(stars * (micro ? 0.4 : 1.5)).toFixed(2),
+                artifact: micro ? 1 : Math.max(1, Math.floor(stars)), pdebt: base.pdebt || 0,
+                scales: levScales(true)
+            };
         case 'transcend':
             return {
                 plasmid: base.plasmid, phage: base.phage,
@@ -926,6 +936,9 @@ export function abyssalReset(){
 }
 export function transcendReset(){
     exReset('transcend');
+}
+export function leviathanReset(){
+    exReset('leviathan');
 }
 export function pharaohReset(){
     exReset('pharaoh');
@@ -979,6 +992,11 @@ function exReset(type){
         global.stats.ex3.relics = (global.stats.ex3.relics || 0) + (gains.relics || 0);
         global.stats.ex3.pharaoh = (global.stats.ex3.pharaoh || 0) + 1;
         unlockAchieve('pharaoh_slayer');
+    }
+    if (type === 'leviathan'){
+        let e = ex3();
+        e.scales += gains.scales;
+        e.lev_species = 1; // the Leviathan can be picked as a species from now on
     }
     unlockAchieve(`extinct_${global.race.species}`);
     checkAchievements();
@@ -1539,7 +1557,7 @@ function grandDeathTour(type){
 // Expansion challenges: which resets complete which challenge
 const expansionResetTier = {
     'mad': 1, 'bioseed': 2, 'cataclysm': 2, 'blackhole': 3, 'vacuum': 3, 'terraform': 3,
-    'ascend': 4, 'ai apocalypse': 4, 'matrix': 4, 'retired': 4, 'descension': 5, 'eden': 5, 'apotheosis': 6, 'extinction': 6, 'abyssal': 5, 'transcend': 6
+    'ascend': 4, 'ai apocalypse': 4, 'matrix': 4, 'retired': 4, 'descension': 5, 'eden': 5, 'apotheosis': 6, 'extinction': 6, 'abyssal': 5, 'transcend': 6, 'leviathan': 6
 };
 function expansionChallengeCheck(type){
     // Expansion: every Ascension and Apotheosis gives one permanent extra gene for the race lab (no cap)

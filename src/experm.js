@@ -4,6 +4,7 @@
 //  - Harmony Upgrades (ARPA -> CRISPR): paid with Harmony Crystals
 //  - Tower of Hell Upgrades (ARPA -> CRISPR): paid with Demon Sigils from the Tower of Hell
 //  - Void Powers (ARPA -> Void Powers): paid with Abyss Shards from the Abyss in Oblivion
+//  - Leviathan Scales (Deep Ocean and ARPA -> CRISPR): paid with Scales from the Leviathan
 //  - Sun Altar (ARPA -> Sun Altar): paid with Sun Relics from the Pyramid's undead Pharaoh
 // Like every other perk they are switched off during Trial of the Gods.
 import { global } from './vars.js';
@@ -14,8 +15,8 @@ import { vBind, messageQueue } from './functions.js';
 export function ex3(){
     if (!global.stats['ex3'] || typeof global.stats.ex3 !== 'object'){ global.stats['ex3'] = {}; }
     let s = global.stats.ex3;
-    ['perm','hg','up_tower','up_void','up_altar','up_conq'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
-    ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord'].forEach(function(k){
+    ['perm','hg','up_tower','up_void','up_altar','up_conq','up_lev'].forEach(function(k){ if (!s[k] || typeof s[k] !== 'object'){ s[k] = {}; } });
+    ['sigils','embers','shards','relics','marks','pharaoh','toh_best','toh_runs','abyss_best','eclipse_best','gov_concord','scales','leviathan','lev_species'].forEach(function(k){
         if (typeof s[k] !== 'number' || !isFinite(s[k])){ s[k] = 0; }
     });
     if (!s.toh_perk || typeof s.toh_perk !== 'object'){ s.toh_perk = {}; }
@@ -101,6 +102,20 @@ export const exShops = {
             cq_spoils:  { kind: 'reward',    val: 2, base: 25 }
         }
     },
+    leviathan: {
+        store: 'up_lev', cur: 'scales',
+        items: {
+            lv_fang:    { kind: 'lev_dmg', val: 15, base: 5 },
+            lv_hide:    { kind: 'lev_hp',  val: 15, base: 5 },
+            lv_tide:    { kind: 'ocean',   val: 15, base: 6 },
+            lv_guard:   { kind: 'army',    val: 3,  base: 6 },
+            lv_kelp:    { kind: 'food',    val: 4,  base: 5 },
+            lv_hoard:   { kind: 'storage', val: 3,  base: 7 },
+            lv_toll:    { kind: 'tax',     val: 3,  base: 7 },
+            lv_memory:  { kind: 'know',    val: 1,  base: 9, max: 20 },
+            lv_song:    { kind: 'morale',  val: 1,  base: 12, max: 10 }
+        }
+    },
     altar: {
         store: 'up_altar', cur: 'relics',
         items: {
@@ -141,18 +156,18 @@ export function exShopCost(shop, key){
 function have(cur){
     let s = ex3();
     if (cur === 'Harmony'){ return global.prestige.Harmony ? global.prestige.Harmony.count : 0; }
-    if (['sigils','shards','relics','marks'].includes(cur)){ return s[cur]; }
+    if (['sigils','shards','relics','marks','scales'].includes(cur)){ return s[cur]; }
     return global.resource[cur] ? global.resource[cur].amount : 0;
 }
 function spend(cur, n){
     let s = ex3();
     if (cur === 'Harmony'){ global.prestige.Harmony.count -= n; }
-    else if (['sigils','shards','relics','marks'].includes(cur)){ s[cur] -= n; }
+    else if (['sigils','shards','relics','marks','scales'].includes(cur)){ s[cur] -= n; }
     else { global.resource[cur].amount -= n; }
 }
 export function exCurName(cur){
     if (cur === 'Harmony'){ return loc('resource_Harmony_name'); }
-    if (['sigils','shards','relics','embers','marks'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
+    if (['sigils','shards','relics','embers','marks','scales'].includes(cur)){ return loc(`ex3_cur_${cur}`); }
     return global.resource[cur] ? global.resource[cur].name : cur;
 }
 
@@ -422,6 +437,9 @@ export function exShopPanel(shop, parent, opts){
 }
 
 const kindIcon = {
+    ocean: ['#4dd0e1','<path d="M14 30 q6-8 12 0 t12 0 t12 0 M14 40 q6-8 12 0 t12 0 t12 0" stroke="#4dd0e1" stroke-width="3" fill="none"/>'],
+    lev_dmg: ['#4dd0e1','<path d="M20 44 L40 20 l4 4 -20 24z" fill="#80deea"/>'],
+    lev_hp: ['#4dd0e1','<path d="M32 14 l14 6 v10 c0 10-6 16-14 20 -8-4-14-10-14-20 v-10z" fill="#00697a" stroke="#b2ebf2" stroke-width="2"/>'],
     food: ['#7cc06a','<path d="M32 50 V22 M32 30 l-8-6 M32 36 l8-6 M32 24 l-6-8 M32 24 l6-8" stroke="#ffd66b" stroke-width="3" fill="none" stroke-linecap="round"/>'],
     storage: ['#c9a43b','<rect x="16" y="22" width="32" height="24" rx="2" fill="#8a6d3b" stroke="#ffd66b" stroke-width="2"/><path d="M16 30 h32" stroke="#ffd66b" stroke-width="2"/>'],
     tax: ['#ffd66b','<circle cx="32" cy="32" r="13" fill="#ffcf5c" stroke="#c9a43b" stroke-width="3"/><path d="M32 24 v16 M27 28 h8 a3 3 0 0 1 0 6 h-6 a3 3 0 0 0 0 6 h8" stroke="#8a6d12" stroke-width="2" fill="none"/>'],
@@ -457,6 +475,9 @@ exHooks.crispr = function(parent){
     let s = ex3();
     if (global.tech['hell_tower'] || s.toh_best > 0 || s.sigils > 0){
         exShopPanel('tower', parent);
+    }
+    if (s.leviathan > 0 || s.scales > 0){
+        exShopPanel('leviathan', parent);
     }
     if (s.marks > 0 || Object.keys(s.up_conq).length > 0){
         exShopPanel('conquest', parent);

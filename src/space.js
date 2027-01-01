@@ -16,8 +16,10 @@ import { loc } from './locale.js';
 import { perkRank } from './functions.js';
 import { exO, exProject } from './edenic.js';
 import { exBanner, towerHooks } from './expansion2.js';
+import { levPanel, levRetreat } from './extower.js';
 
 towerHooks.renderSpace = function(){ renderSpace(); };
+towerHooks.oceanGone = function(){ levRetreat(); };
 // Deep Ocean buildings: standard path only, and gone once the moon has hit the home planet
 function oceanB(act){
     let cond = act.condition;
@@ -229,7 +231,7 @@ const spaceProjects = {
         info: {
             name(){ return loc('ex_ocean_name',[races[global.race.species].home]); },
             desc(){ return loc('ex_ocean_desc'); },
-            prop(){ return exBanner('ocean'); },
+            prop(){ return exBanner('ocean') + levPanel(); },
             zone: 'inner',
             syndicate(){ return false; }
         },
