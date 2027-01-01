@@ -28,7 +28,7 @@ import { perkRank, tspeedSel, exSpeed } from './functions.js';
 import { mapTick } from './civmap.js';
 import { exMoraleBonus, exMoralePenalty, exDaily, exMinMorale, exHooks } from './expansion2.js';
 import { exBattleTick } from './exbattle.js';
-import { eventTick } from './exevent.js';
+import { eventTick, bossAuto, bossDraft } from './exevent.js';
 import { exArenaTick } from './exarena.js';
 import { exTowerDaily, exBattleLoad } from './extower.js';
 import { ex3 } from './experm.js';
@@ -8168,7 +8168,7 @@ function fastLoop(){
         }
     }
 
-    if (global.civic['garrison'] && global.civic.garrison.workers < global.civic.garrison.max){
+    if (global.civic['garrison'] && (global.civic.garrison.workers < global.civic.garrison.max || bossAuto())){
         let rate = 2.5;
         if (global.race['high_pop']){
             rate *= traits.high_pop.vars()[2];
@@ -8212,6 +8212,8 @@ function fastLoop(){
         global.civic.garrison.progress += skNoTraining() ? 0 : global.civic.garrison.rate;
         while (global.civic.garrison.progress >= 100){
             global.civic.garrison.progress -= 100;
+            // barracks full and auto-send on: this one goes to the world boss
+            if (global.civic.garrison.workers >= global.civic.garrison.max && bossAuto()){ bossDraft(); continue; }
             global.civic.garrison.workers++;
 
             if (global.portal['fortress'] && global.portal.fortress['assigned'] && global.portal.fortress.garrison < global.portal.fortress.assigned){

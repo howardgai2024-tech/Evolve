@@ -157,6 +157,7 @@ function state(){
     if (!s.keep || typeof s.keep !== 'object'){ s.keep = {}; }
     if (!s.q || typeof s.q !== 'object'){ s.q = { day: '', list: [] }; }
     if (!s.boss || typeof s.boss !== 'object'){ s.boss = { best: 0, day: '', paid: 0 }; }
+    if (typeof s.boss.auto !== 'boolean'){ s.boss.auto = false; }
     if (!s.snow || typeof s.snow !== 'object'){ s.snow = { day: '', won: {} }; }
     if (!s.bell || typeof s.bell !== 'object'){ s.bell = { day: '', best: 0, top: 0 }; }
     if (!s.reso || typeof s.reso !== 'object'){ s.reso = { k: '', n: 0, day: '' }; }
@@ -243,7 +244,7 @@ export function eventTick(){
         // they fought until the event's last second
         let eb = bossState(global.stats.ex_event);
         worldFight(eb, Math.max(eb.at, Math.min(eventNow().getTime(), global.stats.ex_event.end || 0)));
-        bossRecall();
+        bossRecall(true);
     }
     if (!ev || !global.race || global.race.species === 'protoplasm'){ return; }
     let tnow = Date.now();
@@ -343,8 +344,9 @@ function worldKey(){ return exEvents[seasonKey].boss.key; }
 // this counter's own key (anyone can read it in the game files; it only lets the game add damage)
 function worldTok(){ return exEvents[seasonKey].boss.tok; }
 const world = { total: null, err: false, busy: false, last: 0, synced: 0, key: '', others: 0, seen: [] };
-// share of the soldiers in the fight that fall every second
-const bossLoss = 0.01;
+// share of the soldiers in the fight that fall every second: 1% at tier 1, a quarter of a percent more each tier, 5% at most
+export function bossLossAt(tier){ return Math.min(0.05, 0.01 + 0.0025 * (Math.max(1, tier) - 1)); }
+function bossLoss(){ return bossLossAt(world.total !== null ? tyrantTier(world.total).tier : bossState(state()).lastTier); }
 // The shared counter only knows damage, so the other players' soldiers are worked out from it: the damage that wasn't yours
 // over the last minute, divided by what one of your soldiers deals.
 function worldOthers(dmg, secs){
@@ -448,8 +450,9 @@ function worldFight(b, until){
     let secs = b.at > 0 ? Math.max(0, (until - b.at) / 1000) : 0;
     b.at = until;
     if (!(b.sent > 0) || secs <= 0){ return { dmg: 0, dead: 0, secs: 0 }; }
-    let f = 1 - Math.exp(-bossLoss * secs);
-    let dmg = b.sent * soldierPower() * f / bossLoss;
+    let rate = bossLoss();
+    let f = 1 - Math.exp(-rate * secs);
+    let dmg = b.sent * soldierPower() * f / rate;
     b.lossAcc = (b.lossAcc || 0) + b.sent * f;
     let dead = Math.min(b.sent, Math.floor(b.lossAcc));
     b.lossAcc -= dead; b.sent -= dead; b.fallen = (b.fallen || 0) + dead;
@@ -461,7 +464,7 @@ function worldTick(ev, secs){
     // a new season's boss: start from its own counter, and look it up right away
     if (world.key !== worldKey()){ world.key = worldKey(); world.total = null; world.last = 0; world.synced = 0; world.others = 0; world.seen = []; }
     let b = bossState(ev.s);
-    let loss = 1 - Math.exp(-bossLoss * secs);
+    let loss = 1 - Math.exp(-bossLoss() * secs);
     world.others *= 1 - loss;
     if (world.total !== null){
         // the fight is hard: soldiers fall in battle however strong the army is
@@ -488,18 +491,43 @@ export function bossDeploy(n){
     let b = bossState(ev.s);
     global.civic.garrison.workers -= n;
     b.sent += n;
-    let day = ev.now.toISOString().slice(0, 10);
-    if (b.day !== day){ b.day = day; reward(ev, 15, sl('ex3_wboss_daily')); }
+    joinedToday(ev, b);
     worldArena(ev);
     return true;
 }
-export function bossRecall(){
+// 15 coins the first time each day that soldiers join the fight
+function joinedToday(ev, b){
+    let day = ev.now.toISOString().slice(0, 10);
+    if (b.day !== day){ b.day = day; reward(ev, 15, sl('ex3_wboss_daily')); }
+}
+// Auto-send: while it is on, training goes on after the barracks are full and every extra soldier joins the boss fight
+// (the army at home stays full). Called from the training code in main.js.
+export function bossAuto(){
+    let s = global.stats['ex_event'];
+    if (!s || !s.boss || s.boss.auto !== true || !(global.civic.garrison.max > 0)){ return false; }
+    // not while the boss can't be reached (like the Send button)
+    if (world.err || world.total === null){ return false; }
+    let now = eventNow();
+    return now !== null && now.getTime() < s.end;
+}
+export function bossDraft(){
+    let ev = current();
+    if (!ev){ return; }
+    let b = bossState(ev.s);
+    b.sent++;
+    joinedToday(ev, b);
+}
+// Soldiers come home as far as there is room in the barracks. The others keep fighting, unless the event is over (all).
+export function bossRecall(all){
     let s = state();
     let b = bossState(s);
-    if (b.sent > 0 && global.civic && global.civic.garrison){ global.civic.garrison.workers = Math.min(global.civic.garrison.workers + b.sent, global.civic.garrison.max || (global.civic.garrison.workers + b.sent)); }
-    b.sent = 0;
+    let g = global.civic && global.civic.garrison;
+    let home = g ? Math.max(0, Math.min(b.sent, g.max - g.workers)) : 0;
+    if (home > 0){ g.workers += home; }
+    b.sent = all ? 0 : b.sent - home;
+    if (b.sent > 0){ messageQueue(loc('ex9_wboss_full',[home.toLocaleString(), b.sent.toLocaleString()]),'info',false,['events']); }
     let ev = current();
-    if (ev){ worldArena(ev, 0, true); } else { arenaRemove('xmasboss'); }
+    if (ev){ worldArena(ev, 0, b.sent === 0); } else { arenaRemove('xmasboss'); }
 }
 // the battle picture: your troops and everyone else's against the shared Tyrant, whose health bar is the world's.
 // It is one long fight: soldiers join, fall and go home, and a new tier only refills the boss.
@@ -518,7 +546,7 @@ function worldArena(ev, secs, leave){
         arenaAddEnemies(a, { n: 4, kind: bo.minion, ai: 'melee', speed: 24, rate: 1.4, hp: 1e15, power: 1, color: bo.minionColor, immortal: true });
         a.bossBar = true;
     }
-    arenaCrowd(a, { mine: { n: b.sent, leave: !!leave }, others: { n: others } }, 1 - Math.exp(-bossLoss * (secs || 0)));
+    arenaCrowd(a, { mine: { n: b.sent, leave: !!leave }, others: { n: others } }, 1 - Math.exp(-bossLoss() * (secs || 0)));
     let boss = a.units.find(u => u.boss);
     if (a.tier !== w.tier){
         a.tier = w.tier;
@@ -538,7 +566,7 @@ export function bossInfoText(){
     if (world.total === null){ return sl('ex3_wboss_loading'); }
     let w = tyrantTier(world.total);
     let left = Math.max(0, w.hp - w.done - b.pending);
-    return loc('ex3_wboss_info',[w.tier, fmtBig(left), fmtBig(w.hp), Math.max(0, (1 - left / w.hp) * 100).toFixed(2), b.sent.toLocaleString(), fmtBig(b.dealt + b.pending), fmtBig(b.sent * soldierPower())]);
+    return loc('ex3_wboss_info',[w.tier, fmtBig(left), fmtBig(w.hp), Math.max(0, (1 - left / w.hp) * 100).toFixed(2), b.sent.toLocaleString(), fmtBig(b.dealt + b.pending), fmtBig(b.sent * soldierPower())]) + ' · ' + loc('ex9_wboss_loss',[+(bossLossAt(w.tier) * 100).toFixed(2)]);
 }
 function fmtBig(v){
     if (v < 1e4){ return Math.floor(v).toLocaleString(); }
@@ -968,6 +996,7 @@ export function drawEventTab(){
                 <button class="button is-small is-danger" @click="boss(send)">${loc('ex3_wboss_send')}</button>
                 <button class="button is-small is-danger is-outlined" @click="boss(1e15)">${loc('ex3_wboss_send_all')}</button>
                 <button class="button is-small" @click="recall()">${loc('ex3_wboss_recall')}</button>
+                <label class="checkbox"><input type="checkbox" v-model="s.boss.auto"> ${loc('ex9_wboss_auto')}</label>
             </div>
             <div class="has-text-advanced">{{ bossInfo() }}</div>
             <div>

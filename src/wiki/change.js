@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.6.3`,
+        date: `1/1/2027`,
+        changes: [
+            `World boss: new Auto-send option. Training goes on when your barracks are full, and every extra soldier joins the fight. Your army at home stays full.`,
+            `World boss: soldiers fall faster at higher tiers, from 1% each second at tier 1 up to 5% at tier 17.`,
+            `World boss: recalled soldiers who don't fit in your barracks keep fighting instead of disappearing.`
+        ]
+    },
+    {
         version: `3.6.2`,
         date: `1/1/2027`,
         changes: [
