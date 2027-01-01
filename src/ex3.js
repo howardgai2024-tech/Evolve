@@ -1,6 +1,6 @@
 // Expansion 3.0 core: superusers, the Trial of the Gods seal, low-FPS lite mode, offline play (service worker),
 // the movable changelog, new random events (with temporary buffs) and pets.
-import { global, exTrialSeal, exIsSuper, exSuperMint, webWorker, exTabClaim } from './vars.js';
+import { global, exTrialSeal, exIsSuper, webWorker, exTabClaim } from './vars.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
 import { messageQueue, vBind, drawPet } from './functions.js';
@@ -14,57 +14,13 @@ export function exSaveHook(){
 }
 
 // ------------------------------------------------------------------ superusers
-// The first two players to click Apotheosis, and the first two to click the Final Silence ending, become superusers.
-// Each has its own shared online counter. The claim is made the moment the button is clicked; if the player is offline
-// it is kept in the save (stats.ex_su_c) and tried again later. The token is kept in this browser and added to the end
-// of exported save codes, never inside the save data.
-const counterBase = 'https://abacus.jasoncameron.dev/hit/evolve-fanfork-v3/';
-const claimKeys = { apotheosis: 'su2-apotheosis', final_silence: 'su2-final-silence' };
-const claiming = {};
+// Superusers are only added by hand: they paste a superuser code into the import box once (see importGame). The token is kept
+// in their browser and added to the end of exported save codes, never inside the save data. No reset gives it.
 exHooks.exportSuffix = function(){
     if (!exIsSuper()){ return ''; }
     try { return '!EVSU.' + localStorage.getItem('evolve-su'); } catch (e){ return ''; }
 };
-function claims(){
-    if (!global.stats['ex_su_c'] || typeof global.stats.ex_su_c !== 'object'){ global.stats['ex_su_c'] = {}; }
-    return global.stats.ex_su_c;
-}
-// the game's own pop-up box
-function toast(text){
-    let el = $(`<div class="modal is-active" role="dialog" style="z-index:10000"><div class="modal-background"></div><div class="animation-content modal-content"><div id="exSuperBox" class="modalBox"><p class="has-text-warning modalTitle">${loc('ex3_super_title')}</p><div class="modalBody"><p>${text}</p><button class="button">${loc('ex5_accident_next')}</button></div></div></div></div>`);
-    el.find('button, .modal-background').on('click', function(){ el.remove(); });
-    $('body').append(el);
-}
 exHooks.obMorale = function(){ return obSum('morale'); };
-exHooks.superClaim = function(kind){
-    if (!claimKeys[kind] || exIsSuper() || claims()[kind] === 'done'){ return; }
-    claims()[kind] = 'wait';
-    tryClaim(kind);
-};
-function tryClaim(kind){
-    if (claiming[kind] || claims()[kind] !== 'wait' || exIsSuper() || typeof fetch !== 'function'){ return; }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false){ return; }
-    claiming[kind] = true;
-    // keepalive: the request still finishes if the reset reloads the page
-    fetch(counterBase + claimKeys[kind], { cache: 'no-store', keepalive: true }).then(r => r.json()).then(function(j){
-        let n = Number(j && j.value);
-        if (!isFinite(n) || n <= 0){ return; }
-        claims()[kind] = 'done';
-        if (n <= 2){
-            let id = '';
-            let chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-            for (let i = 0; i < 16; i++){ id += chars[Math.floor(Math.random() * chars.length)]; }
-            try { localStorage.setItem('evolve-su', exSuperMint(id)); } catch (e){}
-            let text = loc('ex3_super_granted',[n, loc(`ex3_super_${kind}`)]);
-            messageQueue(text,'special',true,['achievements']);
-            toast(text);
-        }
-    }).catch(function(){ /* offline: try again later */ }).then(function(){ claiming[kind] = false; });
-}
-function superCheck(){
-    if (!global.stats || !global.stats['ex_su_c']){ return; }
-    Object.keys(claimKeys).forEach(tryClaim);
-}
 export function exSuper(){ return exIsSuper(); }
 
 // ------------------------------------------------------------------ lite mode (pictures off when the game is slow)
@@ -440,7 +396,6 @@ export function exCoreInit(){
         delete global.race['ex_tainted_msg'];
         setTimeout(function(){ messageQueue(loc('ex3_trial_voided'),'danger',true,['progress']); }, 1500);
     }
-    setTimeout(superCheck, 5000);
 }
 let dayCount = 0;
 // small status line for Skilled Runs (buildings used, victories)
@@ -482,5 +437,4 @@ export function exCoreDaily(){
     if (global.race['ex_choice']){ delete global.race['ex_choice']; }
     dayCount++;
     pets().forEach(function(p){ if (p.cool > 0){ p.cool--; } });
-    if (dayCount % 120 === 0){ superCheck(); }
 }

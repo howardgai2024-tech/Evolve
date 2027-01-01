@@ -102,7 +102,7 @@ export function seededRandom(min, max, alt, useSeed) {
 }
 
 // ---- Expansion 3.0: superusers and the Trial of the Gods seal ----
-// Superusers (the first two players to click Apotheosis or Final Silence, checked online) keep a token that is added to the end of
+// Superusers (added by hand with a superuser code) keep a token that is added to the end of
 // their exported save code. It is never stored inside the save itself.
 const exSalt = 'evolve-fanfork-v3';
 // changing this word resets every superuser (old tokens stop working); keep save-editor.html the same
@@ -1343,7 +1343,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.10.0';
+global['version'] = '3.11.0';
 delete global['revision'];
 delete global['beta'];
 

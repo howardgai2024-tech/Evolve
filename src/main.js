@@ -10996,7 +10996,8 @@ function midLoop(){
         if (global.arpa['sequence'] && global.arpa.sequence.on && gene_sequence){
             let labs = sequenceLabs();
             global.arpa.sequence.labs = labs;
-            global.arpa.sequence.time -= global.arpa.sequence.boost ? labs * 2 : labs;
+            // Time Speed also speeds this up (the Knowledge it uses is already multiplied)
+            global.arpa.sequence.time -= (global.arpa.sequence.boost ? labs * 2 : labs) * exSpeed();
             global.arpa.sequence.progress = global.arpa.sequence.max - global.arpa.sequence.time;
             if (global.arpa.sequence.time <= 0){
                 global.arpa.sequence.max = 50000 * (1 + (global.race.mutation ** 2));
@@ -11377,7 +11378,9 @@ function midLoop(){
         }
 
         if (global.arpa.sequence && global.arpa.sequence['auto'] && global.tech['genetics'] && global.tech['genetics'] >= 8){
-            buildGene(blockGeneBuffer);
+            // Time Speed: up to one gene per sped-up tick, but never more than the Knowledge income of this tick pays back
+            let income = (global.resource.Knowledge.diff || 0) * exSpeed();
+            buildGene(blockGeneBuffer, Math.max(1, Math.min(exSpeed(), Math.floor(income / 200000))));
         }
 
         if (p_on['soul_forge']){
@@ -13070,12 +13073,13 @@ function longLoop(){
     }
 }
 
-function buildGene(blockGeneBuffer = false){
+function buildGene(blockGeneBuffer = false, times = 1){
     let buffer = blockGeneBuffer ? 0 : 10000;
     if (global.resource.Knowledge.amount >= 200000 && global.resource.Knowledge.amount >= global.resource.Knowledge.max - buffer){
-        global.resource.Knowledge.amount -= 200000;
+        times = Math.min(times, Math.floor(global.resource.Knowledge.amount / 200000));
+        global.resource.Knowledge.amount -= 200000 * times;
         let gene = global.genes['synthesis'] ? sythMap[global.genes['synthesis']] : 1;
-        global.resource.Genes.amount += gene;
+        global.resource.Genes.amount += gene * times;
     }
 }
 

@@ -315,6 +315,13 @@ export function trialCodeBlocked(code){
     return true;
 }
 window.importGame = function importGame(data,utf16){
+    // a superuser code pasted on its own ("!EVSU." + token): nothing to import, just remember it in this browser
+    if (!utf16 && typeof data === 'string' && data.trim().indexOf('!EVSU.') === 0){
+        let tok = data.trim().slice(6), ok = exSuperValid(tok);
+        if (ok){ try { localStorage.setItem('evolve-su', tok); } catch (e){ ok = false; } }
+        window.alert(loc(ok ? 'ex3_super_added' : 'ex3_super_bad'));
+        return;
+    }
     if (trialNoImport()){ return; }
     // Expansion 3.0: a superuser token at the end of the code ("!EVSU." + token) is kept on this computer only
     if (!utf16 && typeof data === 'string' && data.indexOf('!EVSU.') !== -1){

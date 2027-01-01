@@ -2360,8 +2360,6 @@ const edenicModules = {
                         global.stats.warlord.g = true;
                         checkWarlordAchieve();
                     }
-                    // the superuser claim is made right on this click, before the reset
-                    if (exHooks.superClaim){ exHooks.superClaim('apotheosis'); }
                     ascendLab(true);
                     return true;
                 }
@@ -2758,7 +2756,6 @@ const edenicModules = {
             },
             action(args){
                 if (global.tech['oblivion'] >= 4 || global.race['ex_obl_old']){
-                    if (exHooks.superClaim){ exHooks.superClaim('final_silence'); }
                     obAccident(function(){ extinction(); });
                 }
                 return false;

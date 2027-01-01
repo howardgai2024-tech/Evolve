@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.11.0`,
+        date: `1/1/2027`,
+        changes: [
+            `Fixed: Time Speed now also speeds up gene sequencing and automatic gene assembly. Before, sequencing used more Knowledge at higher speeds without getting any faster.`,
+            `Apotheosis and Final Silence no longer make anyone a superuser.`
+        ]
+    },
+    {
         version: `3.10.0`,
         date: `1/1/2027`,
         changes: [
