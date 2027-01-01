@@ -1343,7 +1343,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '3.11.0';
+global['version'] = '3.11.1';
 delete global['revision'];
 delete global['beta'];
 
