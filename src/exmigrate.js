@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 13;
+export const EX_SAVE_VERSION = 14;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -95,6 +95,9 @@ const steps = [
         let n = up ? Math.min(20, Math.floor(Number(up['lv_memory']) || 0)) : 0;
         if (up){ delete up['lv_memory']; }
         for (let i = 0; i < n; i++){ s.scales = (s.scales || 0) + Math.round(9 * 1.6 ** i); }
+    }},
+    { v: 14, note: 'Beating the Leviathan opens new ocean buildings: also for runs where it is already beaten', run(){
+        if (global.race && global.race['ex_lev'] && global.race.ex_lev.won && global.tech){ global.tech['ocean_lev'] = 1; }
     }}
 ];
 

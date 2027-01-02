@@ -8607,7 +8607,7 @@ export function orbitDecayed(){
         global.settings.space.moon = false;
         global.settings.space.ocean = false;
         if (global.race['ex_lev']){ towerHooks.oceanGone(); }
-        ['pearl_diver','trench_mine','siren_hall','tide_forge'].forEach(function(b){ if (global.space[b]){ global.space[b].on = 0; } });
+        ['pearl_diver','trench_mine','siren_hall','tide_forge','abyss_drill'].forEach(function(b){ if (global.space[b]){ global.space[b].on = 0; } });
         global.settings.showCity = false;
 
         clearElement($(`#infoTimer`));

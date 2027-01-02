@@ -52,6 +52,13 @@ export const obBuildings = {
     tide_fort:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_forge: 1 }, cost: { Money: 3500000, Sea_Amber: 60, Tidesteel: 50 }, mult: 1.25, troops: 8 },
     tablet_hall:     { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_tablet: 1 }, cost: { Money: 4000000, Glowkelp: 200, Sunken_Tablet: 40 }, mult: 1.25, know: 120000 },
     leviathan_gate:  { s: 'space', seg: 50, reqs: { ocean: 3 }, cost: { Money: 3000000, Stanene: 80000, Pearl: 120 }, power: 200, boost: 'ocean' },
+    // opened by beating the Leviathan (tech ocean_lev)
+    rib_halls:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1 }, cost: { Money: 5000000, Adamantite: 120000, Pearl: 250 }, mult: 1.25, house: 10 },
+    maelstrom:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1 }, cost: { Money: 5500000, Infernite: 800, Pearl: 280 }, mult: 1.25, power: 120 },
+    abyss_drill:     { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1 }, cost: { Money: 6000000, Titanium: 250000, Pearl: 300 }, mult: 1.25, use: 45, make: { Iridium: 5, Adamantite: 4, Infernite: 0.06 } },
+    sunken_hoard:    { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1, ocean_dive: 1 }, cost: { Money: 6000000, Pearl: 250, Black_Coral: 250 }, mult: 1.25, money: 8000000, store: { '@ocean': 1000 } },
+    scale_barracks:  { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1, ocean_forge: 1 }, cost: { Money: 7000000, Black_Coral: 250, Tidesteel: 150 }, mult: 1.25, troops: 14 },
+    calm_garden:     { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1, ocean_moon: 1 }, cost: { Money: 7000000, Glowkelp: 300, Moon_Jelly: 150 }, mult: 1.3, morale: 2, house: 4 },
     // Hell: the Abyss (Abyssal Path)
     abyss_forge:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }, mult: 1.25, troops: 10 },
     maw_cistern:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 1800000000, Infernite: 120000, Stanene: 6000000 }, mult: 1.25, store: { Infernite: 50000, Adamantite: 2000000, Stanene: 2000000 } },

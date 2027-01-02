@@ -268,7 +268,13 @@ const spaceProjects = {
         tide_forge: oceanB(exO('tide_forge')),
         tide_fort: oceanB(exO('tide_fort')),
         tablet_hall: oceanB(exO('tablet_hall')),
-        leviathan_gate: oceanB(exProject('leviathan_gate', ['ocean',4]))
+        leviathan_gate: oceanB(exProject('leviathan_gate', ['ocean',4])),
+        rib_halls: oceanB(exO('rib_halls')),
+        maelstrom: oceanB(exO('maelstrom')),
+        abyss_drill: oceanB(exO('abyss_drill')),
+        sunken_hoard: oceanB(exO('sunken_hoard')),
+        scale_barracks: oceanB(exO('scale_barracks')),
+        calm_garden: oceanB(exO('calm_garden'))
     },
     spc_moon: {
         info: {

@@ -445,6 +445,7 @@ function levWin(a, st){
     arenaRemove('leviathan');
     s.scales += n; s.leviathan++;
     global.race['ex_heart'] = 1;
+    global.tech['ocean_lev'] = 1;      // the new buildings behind the gate
     st.log = loc('ex8_lev_win',[n]);
     messageQueue(st.log,'special',false,['progress']);
     setTimeout(function(){ towerHooks.renderSpace(); }, 500);

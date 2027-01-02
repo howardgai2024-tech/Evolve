@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.18.0`,
+        date: `1/2/2027`,
+        changes: [
+            `Beating the Leviathan now opens six new Deep Ocean buildings for the rest of the run: Rib Halls (citizens), Maelstrom Engine (power), Abyss Drill (Iridium, Adamantite and Infernite), Sunken Hoard (Money and Deep Sea storage), Scale Barracks (soldiers) and Calm Water Garden (morale and citizens).`,
+            `The last three also need the Deep Sea research for the materials they are made of. If you already beat the Leviathan this run, they are open right away.`
+        ]
+    },
+    {
         version: `3.17.1`,
         date: `1/2/2027`,
         changes: [

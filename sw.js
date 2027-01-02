@@ -1,7 +1,7 @@
 // Offline support for the Evolve fan fork.
 // Every file the game needs is saved in the browser the first time you play online.
 // Online, the newest files are always used (network first). Offline, the saved copies are used.
-const CACHE = 'evolve-fanfork-3.17.1';
+const CACHE = 'evolve-fanfork-3.18.0';
 const CORE = [
     './',
     'index.html',
