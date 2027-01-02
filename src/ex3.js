@@ -6,7 +6,7 @@ import { exHooks } from './expansion2.js';
 import { messageQueue, vBind, drawPet } from './functions.js';
 import { arenaOpts } from './exarena.js';
 import { skStatusText } from './exskilled.js';
-import { obSum, obGhostShips } from './exobuild.js';
+import { obSum, obOceanDaily } from './exobuild.js';
 import { weeklyBadge, weeklyPlanetBack } from './exweekly.js';
 import { ex3 } from './experm.js';
 
@@ -367,6 +367,10 @@ function eventTick(){
     // buffs wear off
     e.buffs.forEach(b => b.d--);
     e.buffs = e.buffs.filter(b => b.d > 0);
+    // Siren Halls: the wait for the next event gets shorter
+    let sooner = Math.floor(obSum('luck') / 100 + Math.random());
+    e.t = Math.max(0, e.t - sooner);
+    e.m = Math.max(0, e.m - sooner);
     if (Math.floor(Math.random() * (e.t + 1)) === 0){
         let keys = Object.keys(exMajorEvents);
         let msg = exMajorEvents[pick(keys)]();
@@ -450,7 +454,7 @@ export function exCoreDaily(){
     sideCurrencies();
     weeklyBadge();
     eventTick();
-    obGhostShips();
+    obOceanDaily();
     // the decision events of 3.4.0 were removed in 3.6.2
     if (global.race['ex_choice']){ delete global.race['ex_choice']; }
     dayCount++;

@@ -29,6 +29,8 @@ const baseStore = 2500;
 // divers: % more found by every Pearl Diver, moon: days the Moon Jellies stay longer (both before and after the full moon),
 // forges: % more from Tide Forges, craft: % more from crafting, trade: trade routes,
 // cargo: % of your storage of one random resource, every day
+// tide: of every Deep Sea material you know, at each full moon, turbines: % more power from Tide Turbines,
+// genes: % faster gene sequencing, interest: % of your Money every day, luck: % more random events
 // (glow_village, tide_fort and scale_barracks were homes and barracks before 3.20.0; the names in the save stayed)
 const all = v => ({ '@obl': v });
 export const obBuildings = {
@@ -45,22 +47,22 @@ export const obBuildings = {
     vent_plant:      { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 2250000, Infernite: 450, Pearl: 100 }, mult: 1.25, power: 45 },
     pearl_vault:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1500000, Steel: 180000, Pearl: 75 }, mult: 1.22, store: { '@ocean': 1500 } },
     trench_mine:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 2250000, Titanium: 180000, Pearl: 125 }, mult: 1.25, use: 20, make: { Iridium: 2, Adamantite: 1.5, Infernite: 0.02 } },
-    coral_bank:      { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_dive: 1 }, cost: { Money: 2250000, Pearl: 200, Black_Coral: 150 }, mult: 1.25, money: 5000000 },
-    moon_well:       { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_moon: 1 }, cost: { Money: 2700000, Glowkelp: 300, Moon_Jelly: 150 }, mult: 1.25, power: 75 },
+    coral_bank:      { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_dive: 1 }, cost: { Money: 2250000, Pearl: 200, Black_Coral: 150 }, mult: 1.25, money: 5000000, interest: 0.02 },
+    moon_well:       { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_moon: 1 }, cost: { Money: 2700000, Glowkelp: 300, Moon_Jelly: 150 }, mult: 1.25, tide: 25 },
     octopus_shop:    { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_dive: 1 }, cost: { Money: 3000000, Pearl: 200, Black_Coral: 200 }, mult: 1.25, craft: 4 },
     pressure_lock:   { s: 'space', seg: 40, reqs: { ocean: 2 }, cost: { Money: 2250000, Adamantite: 75000, Pearl: 100 } },
     sunken_library:  { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 3750000, Graphene: 90000, Pearl: 500 }, mult: 1.25, know: 15000, libs: 10, bonus: { Sunken_Tablet: 0.01 } },
     whale_post:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 4000000, Graphene: 80000, Pearl: 400 }, mult: 1.25, trade: 2 },
     tide_guard:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 3750000, Adamantite: 120000, Pearl: 375 }, mult: 1.25, troops: 4 },
-    siren_hall:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 3000000, Nano_Tube: 90000, Pearl: 450 }, mult: 1.3, use: 15, morale: 1 },
-    amber_lab:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_dive: 2 }, cost: { Money: 4500000, Black_Coral: 375, Sea_Amber: 150 }, mult: 1.25, know: 20000 },
+    siren_hall:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 3000000, Nano_Tube: 90000, Pearl: 450 }, mult: 1.3, use: 15, luck: 5 },
+    amber_lab:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_dive: 2 }, cost: { Money: 4500000, Black_Coral: 375, Sea_Amber: 150 }, mult: 1.25, know: 10000, genes: 3 },
     tide_forge:      { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_forge: 1 }, cost: { Money: 5250000, Black_Coral: 500, Moon_Jelly: 200 }, mult: 1.25, use: 25, burn: { Black_Coral: 0.05, Titanium: 20 }, make: { Tidesteel: 0.04 } },
     tide_fort:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_forge: 1 }, cost: { Money: 5250000, Sea_Amber: 150, Tidesteel: 125 }, mult: 1.25, moon: 1, forges: 5 },
     tablet_hall:     { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_tablet: 1 }, cost: { Money: 6000000, Glowkelp: 500, Sunken_Tablet: 100 }, mult: 1.25, know: 30000 },
     leviathan_gate:  { s: 'space', seg: 50, reqs: { ocean: 3 }, cost: { Money: 4500000, Stanene: 120000, Pearl: 300 }, power: 200, boost: 'ocean' },
     // opened by beating the Leviathan (tech ocean_lev)
     rib_halls:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1 }, cost: { Money: 7500000, Adamantite: 180000, Pearl: 625 }, mult: 1.25, house: 10 },
-    maelstrom:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1 }, cost: { Money: 8250000, Infernite: 1200, Pearl: 700 }, mult: 1.25, power: 120 },
+    maelstrom:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1 }, cost: { Money: 8250000, Infernite: 1200, Pearl: 700 }, mult: 1.25, turbines: 10 },
     abyss_drill:     { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1 }, cost: { Money: 9000000, Titanium: 375000, Pearl: 750 }, mult: 1.25, use: 45, make: { Iridium: 5, Adamantite: 4, Infernite: 0.06 } },
     sunken_hoard:    { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1, ocean_dive: 1 }, cost: { Money: 9000000, Pearl: 625, Black_Coral: 625 }, mult: 1.25, money: 16000000, store: { '@ocean': 4000 } },
     scale_barracks:  { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_lev: 1, ocean_forge: 1 }, cost: { Money: 10500000, Black_Coral: 625, Tidesteel: 375 }, mult: 1.25, cargo: 0.5 },
@@ -236,7 +238,8 @@ export function obValue(k, kind, res){
     if (kind === 'make'){ return (makes(k)[res] || 0) * obMakeMult(k) * strong(k) * (isSeaMaterial(res) ? seaPrestige('make') : 1) * (k === 'tide_forge' ? 1 + obSum('forges') / 100 : 1); }
     if (kind === 'store'){ return obStores(k)[res] || 0; }
     let v = (b[kind] || 0) * strong(k) * (kind === 'house' && isObl(k) && tech('obl_shelter') ? 1.5 : 1);
-    if (isSea(k) && (kind === 'power' || kind === 'money')){ v = Math.round(v * seaPrestige(kind === 'power' ? 'power' : 'store')); }
+    if (isSea(k) && (kind === 'power' || kind === 'money')){ v = Math.round(v * seaPrestige(kind === 'power' ? 'power' : 'store') * (k === 'tide_turbine' ? 1 + obSum('turbines') / 100 : 1)); }
+    if (kind === 'tide'){ v = Math.round(v * obMakeMult(k) * seaPrestige('make')); }
     return ['house','troops','morale'].includes(kind) ? Math.round(v) : v;
 }
 // list of [building key, total] for one kind of effect
@@ -291,7 +294,7 @@ export function obHireDivers(){
 }
 // The Ghost Ships come home once a day, all with the same cargo
 const cargoes = ['Money','Titanium','Alloy','Polymer','Iridium','Adamantite','Infernite','Graphene','Stanene','Nano_Tube','Neutronium','Uranium'];
-export function obGhostShips(){
+function obGhostShips(){
     let part = obSum('cargo');
     if (!part){ return; }
     let can = cargoes.filter(r => global.resource[r] && global.resource[r].display && global.resource[r].max > 0);
@@ -300,6 +303,20 @@ export function obGhostShips(){
     let n = Math.round(o.max * Math.min(part, 25) / 100);
     o.amount = Math.max(o.amount, Math.min(o.max, o.amount + n));
     global.race['ex_cargo'] = [pick, n];
+}
+// once a day: the Moon Wells overflow at every full moon, and the Coral Banks pay interest
+export function obOceanDaily(){
+    obGhostShips();
+    let moon = global.city.calendar ? global.city.calendar.moon : 0, tide = obSum('tide');
+    if (moon === 14 && global.race['ex_moon'] !== 14 && tide){
+        groups.ocean.forEach(function(r){
+            let o = global.resource[r];
+            if (o && o.display){ o.amount = Math.max(o.amount, Math.min(o.max, o.amount + tide)); }
+        });
+    }
+    global.race['ex_moon'] = moon;
+    let pay = obSum('interest'), money = global.resource.Money;
+    if (pay && money){ money.amount = Math.max(money.amount, Math.min(money.max, money.amount + Math.round(money.amount * pay / 100))); }
 }
 // the parts of the Deep Ocean, by how far down you need to be
 export const obSectors = ['shelf','trench','city','lair'];
@@ -364,6 +381,12 @@ export function obEffect(k, wiki){
     if (b.divers){ line(loc('ex16_divers',[val('divers')])); }
     if (b.moon){ line(loc('ex16_moon',[val('moon')])); }
     if (b.forges){ line(loc('ex16_forges',[val('forges')])); }
+    if (b.tide){ line(loc('ex17_tide',[num(val('tide'))])); }
+    if (b.turbines){ line(loc('ex17_turbines',[val('turbines')])); }
+    if (b.genes){ line(loc('ex17_genes',[val('genes')])); }
+    if (b.interest){ line(loc('ex17_interest',[val('interest')])); }
+    if (b.luck){ line(loc('ex17_luck',[val('luck')])); }
+    if (k === 'tide_turbine' && !wiki && obSum('turbines')){ line(`${loc('ex_maelstrom_title')}: ${loc('ex17_turbines',[obSum('turbines')])}`, 'has-text-advanced'); }
     if (b.craft){ line(loc('ex16_craft',[val('craft')])); }
     if (b.trade){ line(loc('city_trade_effect',[val('trade')])); }
     if (b.cargo){
@@ -376,7 +399,7 @@ export function obEffect(k, wiki){
     if (b.boost){ line(loc(`ex5_boost_${b.boost}`)); }
     if (!wiki && isSea(k)){
         let seaMade = Object.keys(makes(k)).some(isSeaMaterial);
-        [['make', seaMade], ['store', b.store || b.money], ['power', b.power]].forEach(function(t){
+        [['make', seaMade || b.tide], ['store', b.store || b.money], ['power', b.power]].forEach(function(t){
             if (t[1]){ seaParts(t[0]).forEach(x => line(loc(`ex15_sea_${t[0]}`,[x[0], +x[1].toFixed(1)]), 'has-text-advanced')); }
         });
     }

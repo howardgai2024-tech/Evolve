@@ -97,12 +97,14 @@ function getString(locale) {
     $.ajaxSetup({ async: false });
 
     let defaultString;
-    $.getJSON("strings/strings.json", (data) => { defaultString = data; });
+    // the version is part of the address, so a browser can never pair new game code with an older saved copy of the texts
+    const ver = `?v=${global.version}`;
+    $.getJSON(`strings/strings.json${ver}`, (data) => { defaultString = data; });
 
     if (locale != "en-US"){
         let localeString;
         try {
-            $.getJSON(`strings/strings.${locale}.json`, (data) => { localeString = data; })
+            $.getJSON(`strings/strings.${locale}.json${ver}`, (data) => { localeString = data; })
         }
         catch (e) {
             console.error(e,e.stack);

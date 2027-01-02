@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.20.1`,
+        date: `1/2/2027`,
+        changes: [
+            `Fixed: right after an update, new buildings could show code names like ex16_sec_shelf, because the browser still had the old texts.`,
+            `Fixed: your dog or cat had no kind in the Events tab.`,
+            `More Deep Ocean buildings with a job of their own. Moon Well: a gift of every Deep Sea material you know at each full moon, instead of power. Maelstrom Engine: more power from your Tide Turbines, instead of its own. Siren Hall: random events come sooner, instead of morale. Coral Bank: also pays interest on your Money. Amber Laboratory: faster gene sequencing, and 10,000 max Knowledge instead of 20,000.`
+        ]
+    },
+    {
         version: `3.20.0`,
         date: `1/2/2027`,
         changes: [

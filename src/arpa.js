@@ -9,6 +9,7 @@ import { highPopAdjust } from './prod.js';
 import { unlockFeat } from './achieve.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
+import { obSum } from './exobuild.js';
 
 export function arpa(type) {
     switch(type){
@@ -1985,10 +1986,10 @@ function genetics(){
                 timer(val){
                     if (global.arpa.sequence.on && global.arpa.sequence.labs > 0){
                         if (global.arpa.sequence.boost){
-                            return timeFormat(val / (global.arpa.sequence.labs * 2));
+                            return timeFormat(val / (global.arpa.sequence.labs * 2 * (1 + obSum('genes') / 100)));
                         }
                         else {
-                            return timeFormat(val / global.arpa.sequence.labs);
+                            return timeFormat(val / (global.arpa.sequence.labs * (1 + obSum('genes') / 100)));
                         }
                     }
                     else {

@@ -35,7 +35,7 @@ import { ex3 } from './experm.js';
 import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
-import { obLibraries, obStations, obDiverRoom, obDiverFinds, obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
+import { obSum, obLibraries, obStations, obDiverRoom, obDiverFinds, obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
 import { exCoreInit, exTabStart, exCoreDaily } from './ex3.js';
 import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
 import { autoResTick } from './exautores.js';
@@ -11035,7 +11035,7 @@ function midLoop(){
             let labs = sequenceLabs();
             global.arpa.sequence.labs = labs;
             // Time Speed also speeds this up (the Knowledge it uses is already multiplied)
-            global.arpa.sequence.time -= (global.arpa.sequence.boost ? labs * 2 : labs) * exSpeed();
+            global.arpa.sequence.time -= (global.arpa.sequence.boost ? labs * 2 : labs) * exSpeed() * (1 + obSum('genes') / 100);
             global.arpa.sequence.progress = global.arpa.sequence.max - global.arpa.sequence.time;
             if (global.arpa.sequence.time <= 0){
                 global.arpa.sequence.max = 50000 * (1 + (global.race.mutation ** 2));
