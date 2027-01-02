@@ -6553,7 +6553,7 @@ export function drawTech(){
     let old_categories = [];
     let all_categories = [];
 
-    ['primitive','civilized','discovery','industrialized','globalized','early_space','deep_space','interstellar','intergalactic'].forEach(function (era){
+    ['primitive','civilized','discovery','industrialized','globalized','early_space','deep_space','interstellar','deep_sea','intergalactic'].forEach(function (era){
         new_techs[era] = [];
     });
 
@@ -6606,6 +6606,7 @@ export function drawTech(){
             }
 
             let era = global.race['truepath'] && tp_era[c_action.era] ? tp_era[c_action.era] : c_action.era;
+            if (c_action['group']){ era = c_action.group; }     // research with a heading of its own
 
             if (!new_techs.hasOwnProperty(era)){
                 new_techs[era] = [];

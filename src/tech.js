@@ -16,6 +16,25 @@ import { setPowerGrid, defineIndustry, addSmelter, setupRituals } from './indust
 import { defineGovernor, removeTask } from './governor.js';
 import { big_bang, cataclysm_end, descension, aiApocalypse } from './resets.js';
 
+// Research about the divers of the Deep Ocean
+function oceanTech(key, reqs, grant, costs){
+    return {
+        id: `tech-${key}`,
+        title(){ return loc(`tech_${key}`); },
+        desc(){ return loc(`tech_${key}`); },
+        category: 'deep_sea',
+        group: 'deep_sea',
+        era: 'interstellar',
+        path: ['standard'],
+        not_trait: ['cataclysm','orbit_decayed'],
+        reqs: reqs,
+        grant: grant,
+        cost: Object.fromEntries(Object.keys(costs).map(r => [r, function(){ return costs[r]; }])),
+        effect(){ return loc(`tech_${key}_effect`); },
+        action(){ return payCosts($(this)[0]) ? true : false; }
+    };
+}
+
 const techs = {
     club: {
         id: 'tech-club',
@@ -16139,7 +16158,8 @@ const techs = {
         id: 'tech-ex_deep_sea',
         title(){ return loc('tech_ex_deep_sea'); },
         desc(){ return loc('tech_ex_deep_sea'); },
-        category: 'space_exploration',
+        category: 'deep_sea',
+        group: 'deep_sea',
         era: 'interstellar',
         path: ['standard'],
         not_trait: ['cataclysm','orbit_decayed'],
@@ -16148,7 +16168,7 @@ const techs = {
         cost: {
             Knowledge(){ return 400000; }
         },
-        effect(){ return loc('tech_ex_deep_sea_effect'); },
+        effect(){ return loc('tech_ex_deep_sea_effect',[races[global.race.species].home]); },
         action(){
             if (payCosts($(this)[0])){
                 global.settings.space['ocean'] = true;
@@ -16162,7 +16182,8 @@ const techs = {
         id: 'tech-ex_pressure_forging',
         title(){ return loc('tech_ex_pressure_forging'); },
         desc(){ return loc('tech_ex_pressure_forging'); },
-        category: 'space_exploration',
+        category: 'deep_sea',
+        group: 'deep_sea',
         era: 'interstellar',
         path: ['standard'],
         not_trait: ['cataclysm','orbit_decayed'],
@@ -16172,7 +16193,7 @@ const techs = {
             Knowledge(){ return 550000; },
             Pearl(){ return 300; }
         },
-        effect(){ return loc('tech_ex_pressure_forging_effect'); },
+        effect(){ return loc('tech_ex_pressure_forging_effect',[races[global.race.species].home]); },
         action(){
             if (payCosts($(this)[0])){
                 return true;
@@ -16180,6 +16201,11 @@ const techs = {
             return false;
         }
     },
+    ex_diver_bunks: oceanTech('ex_diver_bunks', { ocean: 2 }, ['ocean_house',1], { Knowledge: 480000, Pearl: 150 }),
+    ex_coral_cutting: oceanTech('ex_coral_cutting', { ocean: 2, ocean_house: 1 }, ['ocean_dive',1], { Knowledge: 580000, Pearl: 350 }),
+    ex_twin_airlocks: oceanTech('ex_twin_airlocks', { ocean: 2, ocean_house: 1, ocean_dive: 1 }, ['ocean_house',2], { Knowledge: 650000, Pearl: 400, Black_Coral: 250 }),
+    ex_amber_lamps: oceanTech('ex_amber_lamps', { ocean: 3, ocean_dive: 1 }, ['ocean_dive',2], { Knowledge: 750000, Pearl: 500, Black_Coral: 400 }),
+    ex_living_pods: oceanTech('ex_living_pods', { ocean: 3, ocean_house: 2, ocean_dive: 2 }, ['ocean_house',3], { Knowledge: 850000, Black_Coral: 500, Sea_Amber: 300 }),
     ex_ember_charts: {
         id: 'tech-ex_ember_charts',
         title(){ return loc('tech_ex_ember_charts'); },

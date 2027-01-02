@@ -35,7 +35,7 @@ import { ex3 } from './experm.js';
 import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
-import { obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
+import { obStations, obDiverRoom, obDiverFinds, obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
 import { exCoreInit, exTabStart, exCoreDaily } from './ex3.js';
 import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
 import { autoResTick } from './exautores.js';
@@ -1276,7 +1276,7 @@ function fastLoop(){
         'Cement','Coal','Oil','Uranium','Aluminium','Steel','Titanium','Alloy','Polymer','Iridium','Helium_3',
         'Water','Deuterium','Neutronium','Adamantite','Infernite','Elerium','Nano_Tube','Graphene','Stanene',
         'Bolognium','Vitreloy','Orichalcum','Asphodel_Powder','Elysanite','Unobtainium','Quantium',
-        'Pearl','Brimstone','Hellsteel','Ichor','Ambrosia','Sunsteel','Halolight','Voidstone','Gloomglass','Dreamsilk','Starbone','Stillwater',
+        'Pearl','Black_Coral','Sea_Amber','Brimstone','Hellsteel','Ichor','Ambrosia','Sunsteel','Halolight','Voidstone','Gloomglass','Dreamsilk','Starbone','Stillwater',
         'Plywood','Brick','Wrought_Iron','Sheet_Metal','Mythril','Aerogel','Nanoweave','Scarletite',
         'Cipher','Nanite','Mana','Authority'
     ];
@@ -7402,8 +7402,9 @@ function fastLoop(){
 
         // Expansion 3.1 buildings (Hell, Eden, Oblivion)
         obReveal();
-        obMakers().forEach(function(m){
-            let title = loc(`ex_${m[0]}_title`), n = m[1];
+        let divers = highPopAdjust(workerScale(global.civic.pearl_diver.workers,'pearl_diver'));
+        obMakers().concat(divers > 0 ? [['pearl_diver', divers, obDiverFinds(), {}, jobName('pearl_diver')]] : []).forEach(function(m){
+            let title = m[4] || loc(`ex_${m[0]}_title`), n = m[1];
             // work only as much as the materials they burn allow
             Object.keys(m[3]).forEach(function(res){
                 n = Math.min(n, global.resource[res].amount / (m[3][res] * time_multiplier));
@@ -8403,6 +8404,8 @@ function midLoop(){
             Asphodel_Powder: 0,
             Elysanite: 0,
             Pearl: 0,
+            Black_Coral: 0,
+            Sea_Amber: 0,
             Brimstone: 0,
             Hellsteel: 0,
             Ichor: 0,
@@ -8449,6 +8452,7 @@ function midLoop(){
             archaeologist: 0,
             ghost_trapper: 0,
             elysium_miner: 0,
+            pearl_diver: 0,
             pit_miner: 0,
             crew: 0
         };
@@ -10026,6 +10030,10 @@ function midLoop(){
         }
         if (p_on['elysanite_mine']){
             lCaps['elysium_miner'] += jobScale(p_on['elysanite_mine'] * 2);
+        }
+        if (obStations()){
+            global.civic.pearl_diver.display = true;
+            lCaps['pearl_diver'] += jobScale(obDiverRoom());
         }
         if (p_on['nexus']){
             let helium_gain = p_on['nexus'] * spatialReasoning(4000);

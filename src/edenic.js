@@ -2674,7 +2674,7 @@ const edenicModules = {
         // the Leviathan's Heart (won in the Deep Ocean this run) ends the run here
         leviathan_cradle: exSeg('leviathan_cradle', { obl_path: 1 }, 40, { Money: 8000000000, Voidstone: 600, Gloomglass: 300 },
             function(){ global.tech['lev_cradle'] = 1; },
-            { cond(){ return global.race['ex_heart'] || global.tech['ocean'] ? true : false; }, ready(){ return global.race['ex_heart'] ? true : false; }, need(){ return loc('ex8_need_heart'); } }),
+            { cond(){ return global.race['ex_heart'] || global.tech['ocean'] ? true : false; }, ready(){ return global.race['ex_heart'] ? true : false; }, need(){ return loc('ex8_need_heart',[races[global.race.species].home]); } }),
         leviathan_rise: {
             id: 'eden-leviathan_rise',
             title(){ return loc('ex_leviathan_rise_title'); },

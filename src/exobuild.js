@@ -3,6 +3,7 @@
 import { global, p_on } from './vars.js';
 import { loc } from './locale.js';
 import { powerCostMod } from './functions.js';
+import { jobScale } from './jobs.js';
 import { exHooks } from './expansion2.js';
 
 // ------------------------------------------------------------------ resources
@@ -11,8 +12,9 @@ export const obResources = { Voidstone: 0, Gloomglass: 0, Dreamsilk: 1, Starbone
 export const hellResources = { Brimstone: 1, Hellsteel: 2, Ichor: 3 };      // number: how far along Hell's new road (tech hell_march)
 export const edenResources = { Ambrosia: 0, Sunsteel: 2, Halolight: 3 };    // same for Eden (tech heaven)
 export const oceanResources = { Pearl: 2 };                                 // same for the Deep Ocean (tech ocean)
-export const exMaterials = Object.keys(oceanResources).concat(Object.keys(hellResources), Object.keys(edenResources), Object.keys(obResources));
-const groups = { ocean: Object.keys(oceanResources), obl: Object.keys(obResources), hell: Object.keys(hellResources), eden: Object.keys(edenResources) };
+export const diveResources = { Black_Coral: 1, Sea_Amber: 2 };              // what divers learn to find later (tech ocean_dive)
+export const exMaterials = Object.keys(oceanResources).concat(Object.keys(diveResources), Object.keys(hellResources), Object.keys(edenResources), Object.keys(obResources));
+const groups = { ocean: Object.keys(oceanResources).concat(Object.keys(diveResources)), obl: Object.keys(obResources), hell: Object.keys(hellResources), eden: Object.keys(edenResources) };
 const baseStore = 2500;
 
 // ------------------------------------------------------------------ buildings
@@ -30,14 +32,16 @@ export const obBuildings = {
     reef_homes:      { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 900000, Titanium: 80000, Nano_Tube: 20000 }, mult: 1.25, house: 3 },
     sub_pen:         { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 650000, Steel: 80000, Iridium: 8000 }, mult: 1.25, store: { Steel: 60000, Titanium: 40000, Alloy: 30000, Polymer: 30000, Iridium: 20000, Adamantite: 15000 } },
     descent_cable:   { s: 'space', seg: 25, reqs: { ocean: 1 }, cost: { Money: 900000, Steel: 90000, Nano_Tube: 25000 } },
-    pearl_diver:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1200000, Adamantite: 30000 }, mult: 1.25, use: 12, make: { Pearl: 0.05 } },
+    pearl_diver:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1200000, Adamantite: 30000 }, mult: 1.25, use: 12, seats: 1 },
     vent_plant:      { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1500000, Infernite: 300, Pearl: 40 }, mult: 1.25, power: 45 },
     pearl_vault:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1000000, Steel: 120000, Pearl: 30 }, mult: 1.22, store: { '@ocean': 500 } },
     trench_mine:     { s: 'space', zone: 'ocean', reqs: { ocean: 2 }, cost: { Money: 1500000, Titanium: 120000, Pearl: 50 }, mult: 1.25, use: 20, make: { Iridium: 2, Adamantite: 1.5, Infernite: 0.02 } },
+    coral_bank:      { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_dive: 1 }, cost: { Money: 1500000, Pearl: 80, Black_Coral: 60 }, mult: 1.25, money: 2500000 },
     pressure_lock:   { s: 'space', seg: 40, reqs: { ocean: 2 }, cost: { Money: 1500000, Adamantite: 50000, Pearl: 40 } },
     sunken_library:  { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2500000, Graphene: 60000, Pearl: 200 }, mult: 1.25, know: 40000 },
     tide_guard:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2500000, Adamantite: 80000, Pearl: 150 }, mult: 1.25, troops: 4 },
     siren_hall:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2000000, Nano_Tube: 60000, Pearl: 180 }, mult: 1.3, use: 15, morale: 1 },
+    amber_lab:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_dive: 2 }, cost: { Money: 3000000, Black_Coral: 150, Sea_Amber: 60 }, mult: 1.25, know: 60000 },
     leviathan_gate:  { s: 'space', seg: 50, reqs: { ocean: 3 }, cost: { Money: 3000000, Stanene: 80000, Pearl: 120 }, power: 200, boost: 'ocean' },
     // Hell: the Abyss (Abyssal Path)
     abyss_forge:     { s: 'portal', zone: 'abyss', reqs: { abyss: 1 }, cost: { Money: 2000000000, Infernite: 150000, Adamantite: 6000000 }, mult: 1.25, troops: 10 },
@@ -202,6 +206,22 @@ export function obList(kind, res){
     return out;
 }
 export function obSum(kind){ return obList(kind).reduce((t, o) => t + o[1], 0); }
+// The Pearl Diver Stations hold divers, and the divers do the work. seats: how many one station holds
+const diverFinds = { Pearl: 0.05, Black_Coral: 0.02, Sea_Amber: 0.008 };
+const diverRoom = [1, 2, 3, 5];     // for each level of tech ocean_house
+function stationRoom(){ return diverRoom[Math.min(tech('ocean_house'), diverRoom.length - 1)]; }
+export function obStations(){ return built('pearl_diver'); }
+export function obDiverRoom(){ return count('pearl_diver') * stationRoom(); }
+// what one diver brings up every second
+export function obDiverFinds(wiki){
+    let out = {}, m = wiki ? 1 : obMakeMult('pearl_diver');
+    Object.keys(diverFinds).forEach(function(r){ if (!diveResources[r] || (!wiki && tech('ocean_dive') >= diveResources[r])){ out[r] = diverFinds[r] * m; } });
+    return out;
+}
+export function obDiverText(wiki){
+    let finds = obDiverFinds(wiki);
+    return loc('ex13_diver_finds',[Object.keys(finds).map(r => `${num(finds[r])} ${global.resource[r] ? global.resource[r].name : loc(`resource_${r}_name`)}`).join(', ')]);
+}
 // buildings that make something: [key, how many work, { made }, { used up }]
 export function obMakers(){
     return Object.keys(obBuildings).filter(k => obBuildings[k].make && count(k)).map(function(k){
@@ -217,7 +237,7 @@ export function obStored(){
     return Object.keys(set);
 }
 export function obBaseStore(res){
-    if (oceanResources[res]){ return tech('ocean') >= 2 ? 500 : 0; }
+    if (oceanResources[res] || diveResources[res]){ return tech('ocean') >= 2 ? 500 : 0; }
     if (hellResources[res]){ return tech('hell_march') ? baseStore : 0; }
     if (edenResources.hasOwnProperty(res)){ return tech('gardens') ? baseStore : 0; }
     return obResources.hasOwnProperty(res) && tech('oblivion') ? baseStore : 0;
@@ -230,6 +250,7 @@ export function obReveal(){
     }); } };
     show(obResources, tech('oblivion'), tech('obl_path'));
     show(oceanResources, tech('ocean'), tech('ocean'));
+    show(diveResources, tech('ocean_dive'), tech('ocean_dive'));
     show(hellResources, tech('hell_march'), tech('hell_march'));
     show(edenResources, tech('gardens'), tech('heaven'));
 }
@@ -246,6 +267,10 @@ export function obEffect(k, wiki){
             if (r[0] === '@'){ line(loc(`ex5_stores_${r.slice(1)}`,[num(st[groups[r.slice(1)][0]])])); }
             else { line(loc('plus_max_resource',[num(st[r]), name(r)])); }
         });
+    }
+    if (b.seats){
+        line(loc('plus_max_resource',[jobScale(wiki ? b.seats : stationRoom()), loc('job_pearl_diver')]));
+        line(obDiverText(wiki), 'has-text-advanced');
     }
     if (b.house){ line(loc('plus_max_citizens',[val('house')])); }
     if (b.troops){ line(loc('plus_max_soldiers',[val('troops')])); }

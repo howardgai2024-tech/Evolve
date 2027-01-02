@@ -1,3 +1,4 @@
+import { obDiverText } from './exobuild.js';
 import { global, keyMultiplier, p_on, support_on, tmp_vars } from './vars.js';
 import { vBind, clearElement, popover, darkEffect, eventActive, easterEgg, getHalloween } from './functions.js';
 import { loc } from './locale.js';
@@ -357,6 +358,9 @@ export const job_desc = {
         }
         return desc;
     },
+    pearl_diver(){
+        return `${loc('job_pearl_diver_desc',[races[global.race.species].home])} ${obDiverText()}.`;
+    },
     pit_miner(){
         return loc('job_pit_miner_desc',[loc('tau_planet',[races[global.race.species].home])]);
     },
@@ -397,6 +401,7 @@ export function defineJobs(define){
     loadJob('archaeologist',define,1,1,'advanced');
     loadJob('ghost_trapper',define,1,3,'advanced');
     loadJob('elysium_miner',define,1,3,'advanced');
+    loadJob('pearl_diver',define,1,4,'advanced');
     loadJob('pit_miner',define,1,4.5,'advanced');
     loadJob('crew',define,1,4,'alert');
     if (!define && !global.race['start_cataclysm']){

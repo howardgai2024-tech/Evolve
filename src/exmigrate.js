@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 10;
+export const EX_SAVE_VERSION = 11;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -78,6 +78,12 @@ const steps = [
         }
         if (global.queue && Array.isArray(global.queue.queue)){
             global.queue.queue = global.queue.queue.filter(q => !q || q.type !== 'soul_sifter');
+        }
+    }},
+    { v: 11, note: 'Pearl Diver Stations need divers now: stations that were running get theirs right away', run(){
+        let b = global.space && global.space['pearl_diver'];
+        if (b && b.count > 0 && global.civic && !global.civic['pearl_diver']){
+            global.civic['pearl_diver'] = { job: 'pearl_diver', display: true, workers: 0, max: 0, impact: 1, assigned: Math.min(b.count, b.on || 0) * (global.race && global.race['high_pop'] ? 10 : 1) };
         }
     }}
 ];

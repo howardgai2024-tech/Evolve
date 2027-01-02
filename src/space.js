@@ -245,10 +245,12 @@ const spaceProjects = {
         vent_plant: oceanB(exO('vent_plant')),
         pearl_vault: oceanB(exO('pearl_vault')),
         trench_mine: oceanB(exO('trench_mine')),
+        coral_bank: oceanB(exO('coral_bank')),
         pressure_lock: oceanB(exProject('pressure_lock', ['ocean',3])),
         sunken_library: oceanB(exO('sunken_library')),
         tide_guard: oceanB(exO('tide_guard')),
         siren_hall: oceanB(exO('siren_hall')),
+        amber_lab: oceanB(exO('amber_lab')),
         leviathan_gate: oceanB(exProject('leviathan_gate', ['ocean',4]))
     },
     spc_moon: {

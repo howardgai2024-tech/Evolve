@@ -3,6 +3,17 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.16.0`,
+        date: `1/2/2027`,
+        changes: [
+            `New job: the Pearl Diver. Each powered Pearl Diver Station has room for one, and every diver finds 0.05 Deep Pearls a second. The station makes none by itself any more. Stations that were already running get their divers from your default job.`,
+            `New research: Diver Bunks, Twin Airlocks and Living Pods make room for 2, 3 and then 5 divers in every station.`,
+            `New research: Coral Cutting and Amber Lamps let divers also find Black Coral and Sea Amber, used for research and for two new buildings, the Coral Bank and the Amber Laboratory.`,
+            `The research tab has a new category for all of this: Deep Sea.`,
+            `The Deep Ocean is named after your planet in the research and Leviathan texts too.`
+        ]
+    },
+    {
         version: `3.15.1`,
         date: `1/2/2027`,
         changes: [
