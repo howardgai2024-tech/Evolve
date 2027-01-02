@@ -1276,7 +1276,7 @@ function fastLoop(){
         'Cement','Coal','Oil','Uranium','Aluminium','Steel','Titanium','Alloy','Polymer','Iridium','Helium_3',
         'Water','Deuterium','Neutronium','Adamantite','Infernite','Elerium','Nano_Tube','Graphene','Stanene',
         'Bolognium','Vitreloy','Orichalcum','Asphodel_Powder','Elysanite','Unobtainium','Quantium',
-        'Pearl','Black_Coral','Sea_Amber','Brimstone','Hellsteel','Ichor','Ambrosia','Sunsteel','Halolight','Voidstone','Gloomglass','Dreamsilk','Starbone','Stillwater',
+        'Pearl','Black_Coral','Sea_Amber','Glowkelp','Moon_Jelly','Tidesteel','Sunken_Tablet','Brimstone','Hellsteel','Ichor','Ambrosia','Sunsteel','Halolight','Voidstone','Gloomglass','Dreamsilk','Starbone','Stillwater',
         'Plywood','Brick','Wrought_Iron','Sheet_Metal','Mythril','Aerogel','Nanoweave','Scarletite',
         'Cipher','Nanite','Mana','Authority'
     ];
@@ -8406,6 +8406,10 @@ function midLoop(){
             Pearl: 0,
             Black_Coral: 0,
             Sea_Amber: 0,
+            Glowkelp: 0,
+            Moon_Jelly: 0,
+            Tidesteel: 0,
+            Sunken_Tablet: 0,
             Brimstone: 0,
             Hellsteel: 0,
             Ichor: 0,

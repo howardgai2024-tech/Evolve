@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.17.0`,
+        date: `1/2/2027`,
+        changes: [
+            `Four new Deep Sea resources, each from a different place: Glowkelp grows in Kelp Farms, Moon Jelly is only caught by divers around a full moon, Tidesteel is forged from Black Coral and Titanium, and Sunken Tablets are found by Sunken Libraries.`,
+            `Five new Deep Sea researches and five new buildings that use them: Glowkelp Village, Moon Well, Tide Forge, Tidesteel Fort and Hall of Tablets.`,
+            `Buying a Pearl Diver Station fills every free diver place right away with workers from your default job.`
+        ]
+    },
+    {
         version: `3.16.1`,
         date: `1/2/2027`,
         changes: [

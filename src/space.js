@@ -15,6 +15,7 @@ import { loadTab } from './index.js';
 import { loc } from './locale.js';
 import { perkRank } from './functions.js';
 import { exO, exProject } from './edenic.js';
+import { obHireDivers } from './exobuild.js';
 import { exBanner, towerHooks } from './expansion2.js';
 import { levPanel, levRetreat } from './extower.js';
 import { scenRank } from './functions.js';
@@ -25,6 +26,17 @@ towerHooks.oceanGone = function(){ levRetreat(); };
 function oceanB(act){
     let cond = act.condition;
     return Object.assign(act, { region: 'space', path: ['standard'], condition(){ return !global.race['orbit_decayed'] && !global.race['cataclysm'] && (!cond || cond()); } });
+}
+
+function pearlStation(act){
+    let buy = act.action;
+    act.action = function(args){
+        let on = global.space['pearl_diver'] ? global.space.pearl_diver.on || 0 : 0;
+        if (!buy.call(this, args)){ return false; }
+        if (global.space.pearl_diver.on > on){ obHireDivers(); }     // without power nobody can live there yet
+        return true;
+    };
+    return act;
 }
 
 const spaceProjects = {
@@ -237,20 +249,25 @@ const spaceProjects = {
             syndicate(){ return false; }
         },
         kelp_farm: oceanB(exO('kelp_farm')),
+        glow_village: oceanB(exO('glow_village')),
         tide_turbine: oceanB(exO('tide_turbine')),
         reef_homes: oceanB(exO('reef_homes')),
         sub_pen: oceanB(exO('sub_pen')),
         descent_cable: oceanB(exProject('descent_cable', ['ocean',2])),
-        pearl_diver: oceanB(exO('pearl_diver')),
+        pearl_diver: oceanB(pearlStation(exO('pearl_diver'))),
         vent_plant: oceanB(exO('vent_plant')),
         pearl_vault: oceanB(exO('pearl_vault')),
         trench_mine: oceanB(exO('trench_mine')),
         coral_bank: oceanB(exO('coral_bank')),
+        moon_well: oceanB(exO('moon_well')),
         pressure_lock: oceanB(exProject('pressure_lock', ['ocean',3])),
         sunken_library: oceanB(exO('sunken_library')),
         tide_guard: oceanB(exO('tide_guard')),
         siren_hall: oceanB(exO('siren_hall')),
         amber_lab: oceanB(exO('amber_lab')),
+        tide_forge: oceanB(exO('tide_forge')),
+        tide_fort: oceanB(exO('tide_fort')),
+        tablet_hall: oceanB(exO('tablet_hall')),
         leviathan_gate: oceanB(exProject('leviathan_gate', ['ocean',4]))
     },
     spc_moon: {
