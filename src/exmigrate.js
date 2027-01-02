@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 12;
+export const EX_SAVE_VERSION = 13;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -89,6 +89,12 @@ const steps = [
     { v: 12, note: 'Kelp Farms got an on/off switch: the ones already built are on', run(){
         let b = global.space && global.space['kelp_farm'];
         if (b){ b.on = b.count || 0; }
+    }},
+    { v: 13, note: 'Ancient Memory left the Leviathan shop: give the Scales back', run(){
+        let s = global.stats['ex3'], up = s && s['up_lev'];
+        let n = up ? Math.min(20, Math.floor(Number(up['lv_memory']) || 0)) : 0;
+        if (up){ delete up['lv_memory']; }
+        for (let i = 0; i < n; i++){ s.scales = (s.scales || 0) + Math.round(9 * 1.6 ** i); }
     }}
 ];
 

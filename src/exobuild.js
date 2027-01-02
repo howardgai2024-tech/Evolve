@@ -22,7 +22,8 @@ const baseStore = 2500;
 // ------------------------------------------------------------------ buildings
 // s: which section it is saved in (eden unless given), zone: what upgrades it, make: per second, burn: used up per second,
 // use: MW needed (gets an on/off switch), toggle: an on/off switch without using power, power: MW made, store: storage (@obl, @hell, @eden: each material of that place),
-// house: citizens, troops: soldiers, know / money: storage for those, morale: max morale,
+// house: citizens, troops: soldiers, know / omni / money: storage for those, morale: max morale,
+// libs: % more max Knowledge from the city's Libraries,
 // bonus: made on the side, once you know the research of that resource,
 // seg: a project that only works once every segment is built
 const all = v => ({ '@obl': v });
@@ -43,10 +44,10 @@ export const obBuildings = {
     coral_bank:      { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_dive: 1 }, cost: { Money: 1500000, Pearl: 80, Black_Coral: 60 }, mult: 1.25, money: 2500000 },
     moon_well:       { s: 'space', zone: 'ocean', reqs: { ocean: 2, ocean_moon: 1 }, cost: { Money: 1800000, Glowkelp: 120, Moon_Jelly: 60 }, mult: 1.25, power: 75 },
     pressure_lock:   { s: 'space', seg: 40, reqs: { ocean: 2 }, cost: { Money: 1500000, Adamantite: 50000, Pearl: 40 } },
-    sunken_library:  { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2500000, Graphene: 60000, Pearl: 200 }, mult: 1.25, know: 40000, bonus: { Sunken_Tablet: 0.01 } },
+    sunken_library:  { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2500000, Graphene: 60000, Pearl: 200 }, mult: 1.25, know: 15000, libs: 10, bonus: { Sunken_Tablet: 0.01 } },
     tide_guard:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2500000, Adamantite: 80000, Pearl: 150 }, mult: 1.25, troops: 4 },
     siren_hall:      { s: 'space', zone: 'ocean', reqs: { ocean: 3 }, cost: { Money: 2000000, Nano_Tube: 60000, Pearl: 180 }, mult: 1.3, use: 15, morale: 1 },
-    amber_lab:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_dive: 2 }, cost: { Money: 3000000, Black_Coral: 150, Sea_Amber: 60 }, mult: 1.25, know: 60000 },
+    amber_lab:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_dive: 2 }, cost: { Money: 3000000, Black_Coral: 150, Sea_Amber: 60 }, mult: 1.25, know: 20000 },
     tide_forge:      { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_forge: 1 }, cost: { Money: 3500000, Black_Coral: 200, Moon_Jelly: 80 }, mult: 1.25, use: 25, burn: { Black_Coral: 0.05, Titanium: 20 }, make: { Tidesteel: 0.04 } },
     tide_fort:       { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_forge: 1 }, cost: { Money: 3500000, Sea_Amber: 60, Tidesteel: 50 }, mult: 1.25, troops: 8 },
     tablet_hall:     { s: 'space', zone: 'ocean', reqs: { ocean: 3, ocean_tablet: 1 }, cost: { Money: 4000000, Glowkelp: 200, Sunken_Tablet: 40 }, mult: 1.25, know: 120000 },
@@ -111,7 +112,7 @@ export const obBuildings = {
     world_tree:      { seg: 100, reqs: { heaven: 3 }, cost: { Money: 6000000000, Ambrosia: 1500, Sunsteel: 800, Halolight: 200 }, house: 500, boost: 'heaven' },
     // Oblivion: buildings from before 3.1
     void_anchor:     { reqs: { oblivion: 1 }, cost: { Money: 5000000000, Neutronium: 5000000, Orichalcum: 6000000 }, mult: 1.25, store: { '@obl': 1000, Neutronium: 2000000, Orichalcum: 2000000 } },
-    void_lantern:    { reqs: { oblivion: 1 }, cost: { Money: 6000000000, Neutronium: 6000000, Soul_Gem: 10 }, mult: 1.24, know: 1500000 },
+    void_lantern:    { reqs: { oblivion: 1 }, cost: { Money: 6000000000, Neutronium: 6000000, Soul_Gem: 10 }, mult: 1.24, know: 750000, omni: 300 },
     entropy_siphon:  { reqs: { oblivion: 2 }, cost: { Money: 8000000000, Orichalcum: 10000000, Stanene: 40000000 }, mult: 1.25, use: 100, make: { Money: 300000 } },
     memory_well:     { reqs: { oblivion: 2 }, cost: { Money: 9000000000, Orichalcum: 9000000, Asphodel_Powder: 9000 }, mult: 1.24, morale: 2 },
     hollow_forge:    { reqs: { oblivion: 2 }, cost: { Money: 9500000000, Neutronium: 9000000, Adamantite: 40000000 }, mult: 1.25, troops: 15 },
@@ -139,13 +140,13 @@ export const obBuildings = {
     wreck_salvager:  { reqs: { obl_path: 1 }, cost: { Money: 5000000000, Voidstone: 700, Dreamsilk: 200 }, mult: 1.16, make: { Adamantite: 60, Stanene: 90 } },
     // The Glass Forest
     prism_grove:     { reqs: { obl_path: 2 }, cost: { Money: 7000000000, Voidstone: 900, Dreamsilk: 350 }, mult: 1.15, make: { Gloomglass: 0.6 } },
-    glass_library:   { reqs: { obl_path: 2 }, cost: { Money: 8000000000, Gloomglass: 900, Dreamsilk: 400 }, mult: 1.17, know: 1500000 },
+    glass_library:   { reqs: { obl_path: 2 }, cost: { Money: 8000000000, Gloomglass: 900, Dreamsilk: 400 }, mult: 1.17, know: 750000, omni: 400 },
     mirror_barracks: { reqs: { obl_path: 2 }, cost: { Money: 7000000000, Voidstone: 1000, Gloomglass: 800 }, mult: 1.17, troops: 20 },
     amber_cellar:    { reqs: { obl_path: 2 }, cost: { Money: 6000000000, Voidstone: 1200, Gloomglass: 700 }, mult: 1.15, store: all(4000) },
     // The Sleeping City
     bone_dig:        { reqs: { obl_path: 3 }, cost: { Money: 9000000000, Voidstone: 1500, Dreamsilk: 700 }, mult: 1.15, make: { Starbone: 0.2 } },
     dream_hostel:    { reqs: { obl_path: 3 }, cost: { Money: 9000000000, Dreamsilk: 900, Starbone: 150 }, mult: 1.16, house: 40 },
-    lost_archive:    { reqs: { obl_path: 3 }, cost: { Money: 10000000000, Gloomglass: 1600, Starbone: 200 }, mult: 1.17, know: 4000000 },
+    lost_archive:    { reqs: { obl_path: 3 }, cost: { Money: 10000000000, Gloomglass: 1600, Starbone: 200 }, mult: 1.17, know: 2000000, omni: 800 },
     soul_well:       { reqs: { obl_path: 3 }, cost: { Money: 12000000000, Dreamsilk: 1000, Starbone: 300 }, mult: 1.2, make: { Soul_Gem: 0.004 } },
     // The Quiet Stair
     still_spring:    { reqs: { obl_path: 4 }, cost: { Money: 12000000000, Gloomglass: 2000, Starbone: 500 }, mult: 1.15, make: { Stillwater: 0.15 } },
@@ -307,6 +308,8 @@ export function obEffect(k, wiki){
     if (b.morale){ line(loc('ex_bonus_morale',[val('morale')])); }
     if (b.power){ line(loc('space_dwarf_reactor_effect1',[num(val('power'))])); }
     if (b.know){ line(loc('plus_max_resource',[num(val('know')), name('Knowledge')])); }
+    if (b.libs){ line(loc('ex14_libs',[num(val('libs'))])); }
+    if (b.omni){ line(loc('plus_max_resource',[num(val('omni')), name('Omniscience')])); }
     if (b.money){ line(loc('ex5_money',[num(val('money'))])); }
     if (b.boost){ line(loc(`ex5_boost_${b.boost}`)); }
     let need = [];

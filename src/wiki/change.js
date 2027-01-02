@@ -3,6 +3,18 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.17.1`,
+        date: `1/2/2027`,
+        changes: [
+            `The Sunken Library gives 15,000 max Knowledge instead of 40,000, but every one makes your city's Libraries store 10% more Knowledge.`,
+            `The Amber Lab gives 20,000 max Knowledge instead of 60,000.`,
+            `The Void Lantern, Glass Library and Lost Archive in Oblivion give half as much max Knowledge as before, and now also raise max Omniscience (by 300, 400 and 800).`,
+            `Fixed: with Time Speed on, people starved far too slowly, which made Great Leap Backwards take much longer than it should.`,
+            `The Trial progress list shows how many people have starved this run, for Great Leap Backwards.`,
+            `The Leviathan shop no longer sells lower Knowledge costs (Ancient Memory). The Leviathan Scales you spent on it are given back.`
+        ]
+    },
+    {
         version: `3.17.0`,
         date: `1/2/2027`,
         changes: [

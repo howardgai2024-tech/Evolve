@@ -181,7 +181,6 @@ export const exShops = {
             lv_kelp:    { kind: 'food',    val: 4,  base: 5 },
             lv_hoard:   { kind: 'storage', val: 3,  base: 7 },
             lv_toll:    { kind: 'tax',     val: 3,  base: 7 },
-            lv_memory:  { kind: 'know',    val: 1,  base: 9, max: 20 },
             lv_song:    { kind: 'morale',  val: 1,  base: 12, max: 10 }
         }
     },

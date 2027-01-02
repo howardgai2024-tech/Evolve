@@ -25,6 +25,7 @@ import { towerHooks } from './expansion2.js';
 import { scenRank } from './functions.js';
 import { suTrait, suVal } from './races.js';
 import { weeklyCan, weeklyBegin, weeklyNow, weeklyDesc } from './exweekly.js';
+import { obSum } from './exobuild.js';
 
 export const actions = {
     evolution: {
@@ -4047,7 +4048,8 @@ export const actions = {
                 if (muckVal1){
                     gain *= 1 + (muckVal1 / 100);
                 }
-                gain = +(gain).toFixed(0);
+                let sunken = obSum('libs');
+                gain = +(gain * (1 + sunken / 100)).toFixed(0);
                 let muckVal2 = govActive('muckraker',2);
                 let know = muckVal2 ? (5 - muckVal2) : 5;
                 if (global.race['autoignition']){
@@ -4056,7 +4058,7 @@ export const actions = {
                         know = 0;
                     }
                 }
-                return `<div>${loc('city_max_knowledge',[gain.toLocaleString()])}</div><div>${loc('city_library_effect',[know])}</div>`;
+                return `<div>${loc('city_max_knowledge',[gain.toLocaleString()])}</div><div>${loc('city_library_effect',[know])}</div>${sunken ? `<div class="has-text-advanced">${loc('ex_sunken_library_title')}: ${loc('ex14_libs',[sunken])}</div>` : ''}`;
             },
             action(args){
                 if (payCosts($(this)[0])){

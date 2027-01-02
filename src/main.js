@@ -35,7 +35,7 @@ import { ex3 } from './experm.js';
 import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
-import { obStations, obDiverRoom, obDiverFinds, obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
+import { obSum, obStations, obDiverRoom, obDiverFinds, obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
 import { exCoreInit, exTabStart, exCoreDaily } from './ex3.js';
 import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
 import { autoResTick } from './exautores.js';
@@ -3968,7 +3968,9 @@ function fastLoop(){
                         }
                         // threshold can be thought of as the inverse of nutrition ratio per unit of food.
                         // So if the generated food doesn't have enough nutrition for the consuming population, they starve.
-                        if (Math.rand(0, 10) === 0){
+                        // (Time Speed: one chance for every sped-up tick, like births)
+                        for (let meal = 0; meal < exSpeed() && global.resource[global.race.species].amount > 0; meal++){
+                            if (Math.rand(0, 10) !== 0){ continue; }
                             if(global.race['fasting']){
                                 let starved = (global.resource[global.race.species].amount) / 100 * food_consume_mod - threshold;
                                 if(starved < 0){
@@ -9540,6 +9542,11 @@ function midLoop(){
             let gain = Math.round(global.city.library.count * shelving);
             caps['Knowledge'] += gain;
             breakdown.c.Knowledge[loc('city_library')] = gain+'v';
+            let sunken = Math.round(gain * obSum('libs') / 100);
+            if (sunken){
+                caps['Knowledge'] += sunken;
+                breakdown.c.Knowledge[`${loc('city_library')} (${loc('ex_sunken_library_title')})`] = sunken+'v';
+            }
             if (global.tech['science'] && global.tech['science'] >= 3){
                 global.civic.professor.impact = 0.5 + (global.city.library.count * 0.01)
             }
@@ -9727,6 +9734,10 @@ function midLoop(){
                 caps['Omniscience'] += gain;
                 breakdown.c.Omniscience[loc('eden_archive_bd')] = gain+'v';
             }
+            obList('omni').forEach(function(o){
+                caps['Omniscience'] += o[1];
+                breakdown.c.Omniscience[loc(`ex_${o[0]}_title`)] = o[1]+'v';
+            });
         }
 
         if (global.tech['isolation'] && global.tauceti['alien_outpost'] && global.resource.Cipher.display){

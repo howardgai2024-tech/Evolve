@@ -50,7 +50,7 @@ export function progList(){
     let won = Array.isArray(global.race['ex_div']) ? global.race.ex_div : [];
     return Object.keys(achievements).map(function(a){
         let divine = progDivine(a), need = divine ? '' : progNeed(a);
-        return { key: a, name: achievements[a].name, desc: achievements[a].desc, type: achievements[a].type, divine: divine, run: won.includes(a), need: need };
+        return { key: a, name: achievements[a].name, desc: achievements[a].desc + (a === 'mass_starvation' && !divine ? ` ${loc('ex14_starved',[Math.min(100, global.stats.starved || 0)])}` : ''), type: achievements[a].type, divine: divine, run: won.includes(a), need: need };
     });
 }
 const filters = {
