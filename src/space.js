@@ -1615,7 +1615,6 @@ const spaceProjects = {
                 };
             }
         },
-        soul_sifter: Object.assign(exO('soul_sifter'), { path: ['standard'] }),
         spc_casino: {
             id: 'space-spc_casino',
             title(){ return structName('casino'); },

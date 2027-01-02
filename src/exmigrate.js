@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 9;
+export const EX_SAVE_VERSION = 10;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -66,6 +66,19 @@ const steps = [
         delete global.stats['ex_trial_lock'];
         if (!kept || !global.race || global.race.species !== 'protoplasm'){ return; }
         ['divine_trial','no_plasmid','weak_mastery','no_trade','no_craft','no_crispr','nerfed','badgenes','slow_growth','weak_army','poor_taxes','dull_minds'].forEach(k => { delete global.race[k]; });
+    }},
+    { v: 10, note: 'The Soul Sifter moved from the Hell planet to the Hell Dimension and needs research; whoever has some knows it already', run(){
+        let b = global.space && global.space['soul_sifter'];
+        if (b){
+            if (b.count > 0 && global.portal && !global.portal['soul_sifter']){
+                global.portal['soul_sifter'] = b;
+                if (global.tech){ global.tech['soul_sift'] = 1; }
+            }
+            delete global.space['soul_sifter'];
+        }
+        if (global.queue && Array.isArray(global.queue.queue)){
+            global.queue.queue = global.queue.queue.filter(q => !q || q.type !== 'soul_sifter');
+        }
     }}
 ];
 

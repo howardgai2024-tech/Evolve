@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.15.0`,
+        date: `1/1/2027`,
+        changes: [
+            `New in the New Year Festival: Sled Run (steer between the trees), Dragon Dance (lead a growing dragon to the lanterns) and Snowball Fling (aim against the wind and throw).`,
+            `Removed from the New Year Festival: the Midnight Countdown, the Daily Promise, Lantern Wishes and the Time Capsule. Coins still buried in a capsule are given back with what they earned.`,
+            `The Soul Sifter moved from the Hell planet to the Hell Dimension. It is now unlocked by a new interstellar research, Soul Sifting, after Fortifications. Soul Sifters you already have moved along and keep working.`
+        ]
+    },
+    {
         version: `3.14.3`,
         date: `1/1/2027`,
         changes: [

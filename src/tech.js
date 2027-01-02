@@ -10588,6 +10588,27 @@ const techs = {
             drawHellObservations();
         }
     },
+    ex_soul_sifting: {
+        id: 'tech-ex_soul_sifting',
+        title(){ return loc('tech_ex_soul_sifting'); },
+        desc(){ return loc('tech_ex_soul_sifting'); },
+        category: 'hell_dimension',
+        era: 'interstellar',
+        reqs: { portal: 2 },
+        not_trait: ['warlord'],
+        grant: ['soul_sift',1],
+        cost: {
+            Knowledge(){ return 600000; }
+        },
+        effect(){ return loc('tech_ex_soul_sifting_effect'); },
+        action(){
+            if (payCosts($(this)[0])){
+                initStruct(actions.portal.prtl_fortress.soul_sifter);
+                return true;
+            }
+            return false;
+        }
+    },
     war_drones: {
         id: 'tech-war_drones',
         title: loc('tech_war_drones'),

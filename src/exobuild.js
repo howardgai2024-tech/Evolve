@@ -23,7 +23,7 @@ const baseStore = 2500;
 const all = v => ({ '@obl': v });
 export const obBuildings = {
     // The Hell planet: Soul Gems long before the fortress, so there are some saved up for the Black Hole reset
-    soul_sifter:     { s: 'space', zone: 'early', reqs: { hell: 1 }, cost: { Money: 90000, Steel: 20000, Polymer: 10000 }, mult: 1.3, use: 50, make: { Soul_Gem: 1 / 3600 } },
+    soul_sifter:     { s: 'portal', zone: 'early', reqs: { soul_sift: 1 }, cost: { Money: 90000, Steel: 20000, Polymer: 10000 }, mult: 1.3, use: 50, make: { Soul_Gem: 1 / 3600 } },
     // The Deep Ocean of the home planet (interstellar age): the Coral Shelf, the Twilight Trench and the Sunken City
     kelp_farm:       { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 600000, Titanium: 60000, Polymer: 30000 }, mult: 1.25, make: { Food: 40 } },
     tide_turbine:    { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 700000, Steel: 90000, Alloy: 40000 }, mult: 1.25, power: 18 },

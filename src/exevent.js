@@ -12,6 +12,7 @@ import { exFreeSoldiers } from './exbattle.js';
 import { arenaCreate, arenaGet, arenaRemove, arenaAddAllies, arenaAddEnemies, arenaCrowd, arenaAlive, arenaMount, arenaTerrain, arenaBanner, W, H } from './exarena.js';
 import { exPetPanel } from './ex3.js';
 import { weeklyPanel } from './exweekly.js';
+import { gameDefs, gamePay, gameMount } from './exgames.js';
 
 // ------------------------------------------------------------------ verified time
 const net = { offset: null, checked: 0, error: false, busy: false };
@@ -56,7 +57,7 @@ function newYearEarly(now){ return now.getTime() >= Date.UTC(2026, 11, 31, 22) &
 export const exEvents = {
     newyear:   season('newyear', 0, { cur: 'coin', theme: 'newyear', big: 1,
         boss: { from: 10114448, keep: 101144, key: 'midnight-dragon', tok: '51588339-4965-4570-8c8a-9b778124821f', look: 'dragon', color: '#5b34c4', minion: 'elemental', minionColor: '#ffd23a' },
-        // no fort game here: New Year has the Midnight Countdown and Resolutions instead (see below)
+        // no fort game here: New Year has Sled Run, Dragon Dance and Snowball Fling instead (see exgames.js)
         // the first festival opened early, on December 31, 2026; it is the same event as January 2027
         active(now){ return now.getUTCMonth() === 0 || newYearEarly(now); },
         id(now){ return `newyear${now.getUTCFullYear() + (newYearEarly(now) ? 1 : 0)}`; },
@@ -162,11 +163,10 @@ function state(){
     if (!s.boss || typeof s.boss !== 'object'){ s.boss = { best: 0, day: '', paid: 0 }; }
     if (typeof s.boss.auto !== 'boolean'){ s.boss.auto = false; }
     if (!s.snow || typeof s.snow !== 'object'){ s.snow = { day: '', won: {} }; }
-    if (!s.bell || typeof s.bell !== 'object'){ s.bell = { day: '', best: 0, top: 0 }; }
-    if (!s.reso || typeof s.reso !== 'object'){ s.reso = { k: '', n: 0, day: '' }; }
-    if (!s.lan || typeof s.lan !== 'object'){ s.lan = { day: '', best: 0, top: 0 }; }
+    if (!s.gm || typeof s.gm !== 'object'){ s.gm = { day: '', best: {}, top: {} }; }
+    ['bell','reso','lan'].forEach(function(k){ delete s[k]; });     // games that are gone
+    (s.q.list || []).forEach(function(q){ if (q.type === 'lantern'){ Object.assign(q, { type: 'dragon', need: 8 }); } });
     if (!s.town || typeof s.town !== 'object'){ s.town = { day: '', lit: 0, moves: 0, done: 0 }; }
-    if (!s.cap || typeof s.cap !== 'object'){ s.cap = { n: 0, at: 0 }; }
     ['boss_best','realT'].forEach(function(k){ if (typeof s[k] !== 'number'){ s[k] = 0; } });
     return s;
 }
@@ -184,11 +184,11 @@ function current(){
             if (s.boss && s.boss.sent > 0 && global.civic && global.civic.garrison){ global.civic.garrison.workers += s.boss.sent; }
             s.id = id; s.canes = 50; s.earned = 50; s.spent = 0; s.perks = {}; s.bought = {}; s.gift = ''; s.frac = 0;
             s.q = { day: '', list: [] }; s.boss = { best: 0, day: '', paid: 0 }; s.snow = { day: '', won: {} };
-            s.bell = { day: '', best: 0, top: s.bell.top || 0 }; s.reso = { k: '', n: 0, day: '' };
-            s.lan = { day: '', best: 0, top: s.lan.top || 0 }; s.town = { day: '', lit: 0, moves: 0, done: 0 }; s.cap = { n: 0, at: 0 };
+            s.gm = { day: '', best: {}, top: s.gm.top || {} }; s.town = { day: '', lit: 0, moves: 0, done: 0 }; delete s.cap;
             s.end = sea.end(now);
             messageQueue(sl('ex_xmas_start'),'special',false,['events']);
         }
+        if (s.cap){ capReturn(s, now); }
         return { key: sea.key, sea: sea, now: now, s: s };
     }
     return null;
@@ -216,7 +216,7 @@ export function eventBonus(kind){
         let p = xmasPrizes[k];
         if (p.kind === kind && p.limited && perkActive(k)){ total += p.val; }
     });
-    total += worldPerk(kind) + resoBonus(kind);
+    total += worldPerk(kind);
     let s = global.stats['ex_event'];
     if (kind === 'reward'){
         total += s && s.ornaments ? s.ornaments * xmasPrizes.ornament.val : 0;
@@ -273,7 +273,7 @@ export function eventTick(){
 
 // ------------------------------------------------------------------ daily quests (3 new ones every real day)
 const questPool = ['build','citizens','research','knowledge','days','snowball','boss','spend','soldiers'];
-const questExtra = { newyear: ['lantern','town'] };     // quests only one season has
+const questExtra = { newyear: ['dragon','town'] };     // quests only one season has
 function cityCount(){
     let n = 0;
     Object.keys(global.city || {}).forEach(function(k){ if (global.city[k] && typeof global.city[k].count === 'number'){ n += global.city[k].count; } });
@@ -288,11 +288,11 @@ function questValue(type, s){
         case 'knowledge': return global.stats.know || 0;
         case 'days': return global.stats.days || 0;
         case 'snowball':
-            if (seasonKey === 'newyear'){ return s.bell.day === s.q.day && s.bell.best >= 5 ? 1 : 0; }
+            if (seasonKey === 'newyear'){ return gameBest(s, 'sled', s.q.day) >= 500 ? 1 : 0; }
             return Object.keys(s.snow.won || {}).length && s.snow.day === s.q.day ? 1 : 0;
         case 'boss': return s.boss.day === s.q.day ? 1 : 0;   // sent troops to the Frost Tyrant today
         case 'spend': return s.spent;
-        case 'lantern': return s.lan.day === s.q.day ? s.lan.best : 0;
+        case 'dragon': return gameBest(s, 'dragon', s.q.day);
         case 'town': return s.town.day === s.q.day && s.town.done ? 1 : 0;
         case 'soldiers': return global.civic && global.civic.garrison ? global.civic.garrison.workers : 0;
     }
@@ -310,7 +310,7 @@ function questMake(type, s){
         case 'snowball': return { type, base: 0, need: 1, reward: 60 };
         case 'boss': return { type, base: 0, need: 1, reward: 50 };
         case 'spend': return { type, base, need: 100, reward: 40 };
-        case 'lantern': return { type, base: 0, need: 5, reward: 50 };
+        case 'dragon': return { type, base: 0, need: 8, reward: 50 };
         case 'town': return { type, base: 0, need: 1, reward: 50 };
         case 'soldiers': return { type, base: 0, need: Math.max(5, Math.round(base * 1.05) + 2), reward: 40 };
     }
@@ -641,218 +641,26 @@ function snowEnd(a, won){
     setTimeout(function(){ arenaRemove('snowball'); }, 4000);
 }
 
-// ------------------------------------------------------------------ New Year: the Midnight Countdown
-// A clock hand goes round, faster every time: ring the bell while it is in the green part at 12. One miss ends the round.
-// Each bell above your best of the day pays coins, so you can try as often as you like.
-const bellMax = 10, bellPay = 10;
-export function bellPeriod(n){ return 3000 * 0.88 ** n; }      // ms for one trip around the clock
-export function bellZone(n){ return 25 - n; }                  // degrees on each side of 12 that count
-const bell = { on: false, n: 0, t0: 0, msg: '' };
+// ------------------------------------------------------------------ New Year: the games of exgames.js
+// Play as often as you like: only what you do better than your best of the day pays coins.
 function today(now){ return now.toISOString().slice(0, 10); }
-// how far the hand is past its starting point (the far edge of the green part), in degrees
-function bellAngle(t){ return (t - bell.t0) / bellPeriod(bell.n) * 360; }
-export function bellStart(t){
+function gameBest(s, kind, day){ return s.gm.day === day ? s.gm.best[kind] || 0 : 0; }
+export function gameFinish(kind, score){
     let ev = current();
-    if (!ev || ev.key !== 'newyear' || bell.on){ return false; }
-    bell.on = true; bell.n = 0; bell.t0 = t; bell.msg = '';
-    return true;
+    if (!ev || ev.key !== 'newyear' || !gameDefs[kind]){ return 0; }
+    let g = ev.s.gm, day = today(ev.now);
+    if (g.day !== day){ g.day = day; g.best = {}; }
+    let best = g.best[kind] || 0, won = gamePay(kind, best, score);
+    g.best[kind] = Math.max(best, score);
+    g.top[kind] = Math.max(g.top[kind] || 0, score);
+    if (won){ reward(ev, won, loc(`ex12_${kind}_won`,[score])); }
+    return won;
 }
-export function bellRing(t){
-    if (!bell.on){ return false; }
-    let a = bellAngle(t), z = bellZone(bell.n);
-    if (Math.abs(a - 360) > z){ bellOver(loc(a < 360 ? 'ex9_bell_early' : 'ex9_bell_late')); return false; }
-    bell.n++;
-    if (bell.n >= bellMax){ bellOver(loc('ex9_bell_all')); return true; }
-    bell.t0 = t - (a - 360) / 360 * bellPeriod(bell.n);     // the hand goes on from where it is
-    return true;
-}
-// the hand went past the green part without a ring
-export function bellCheck(t){
-    if (bell.on && bellAngle(t) - 360 > bellZone(bell.n)){ bellOver(loc('ex9_bell_late')); }
-}
-function bellOver(why){
-    bell.on = false;
-    bell.msg = `${why} ${loc('ex9_bell_score',[bell.n])}`;
-    let ev = current();
-    if (!ev){ return; }
-    let b = ev.s.bell, day = today(ev.now);
-    if (b.day !== day){ b.day = day; b.best = 0; }
-    b.top = Math.max(b.top || 0, bell.n);
-    if (bell.n > b.best){
-        let n = (bell.n - b.best) * bellPay;
-        b.best = bell.n;
-        reward(ev, n, loc('ex9_bell_best',[bell.n]));
-        bell.msg += ` ${sl('ex3_canes_won',[n])}`;
-    }
-}
-function bellMount(el){
-    let ticks = '';
-    for (let i = 0; i < 12; i++){ ticks += `<path d="M100 14 V${i % 3 ? 20 : 26}" stroke="#ffd66b" stroke-width="${i % 3 ? 2 : 4}" transform="rotate(${i * 30} 100 100)"/>`; }
-    el.innerHTML = `<div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
-        <svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="${loc('ex9_bell_head')}">
-            <circle cx="100" cy="100" r="96" fill="#141a3c" stroke="#ffd66b" stroke-width="4"/>
-            <path class="zone" fill="#3fae5a" opacity=".75"/>${ticks}
-            <g class="hand"><path d="M100 108 L96 100 L100 20 L104 100 z" fill="#fff"/></g><circle cx="100" cy="100" r="6" fill="#ffd66b"/>
-        </svg>
-        <div style="flex:1;min-width:14rem"><button class="button is-warning" style="min-width:11rem;height:3.5rem;touch-action:manipulation"></button>
-        <div class="has-text-warning count" style="margin-top:.4rem"></div><div class="has-text-advanced msg" role="status"></div></div></div>`;
-    let zone = el.querySelector('.zone'), hand = el.querySelector('.hand'), btn = el.querySelector('button'), count = el.querySelector('.count'), msg = el.querySelector('.msg');
-    let drawn = '';
-    function draw(t){
-        let n = bell.on ? bell.n : 0, z = bellZone(n) * Math.PI / 180;
-        hand.setAttribute('transform', `rotate(${bell.on ? bellAngle(t) % 360 : 0} 100 100)`);
-        let key = `${bell.on}|${n}|${bell.msg}|${state().bell.best}|${state().bell.day}`;
-        if (key === drawn){ return; }
-        drawn = key;
-        let x = 92 * Math.sin(z), y = 92 * Math.cos(z);
-        zone.setAttribute('d', `M100 100 L${100 - x} ${100 - y} A92 92 0 0 1 ${100 + x} ${100 - y} z`);
-        btn.textContent = loc(bell.on ? 'ex9_bell_ring' : 'ex9_bell_start');
-        let now = eventNow(), b = state().bell;
-        count.textContent = bell.on ? loc('ex9_bell_now',[bell.n, bellMax]) : loc('ex9_bell_today',[now && b.day === today(now) ? b.best : 0, bellMax]);
-        msg.textContent = bell.msg;
-    }
-    function frame(t){
-        if (!document.body.contains(el)){ bell.on = false; return; }
-        bellCheck(t);
-        draw(t);
-        if (bell.on){ requestAnimationFrame(frame); }
-    }
-    function press(){
-        let t = performance.now();
-        if (bell.on){ bellRing(t); draw(t); }
-        else if (bellStart(t)){ requestAnimationFrame(frame); }
-    }
-    // on press, not on release, so the timing is right; keyboard presses arrive as a click with no pointer
-    btn.addEventListener('pointerdown', function(e){ if (e.button === 0){ press(); } });
-    btn.addEventListener('click', function(e){ if (e.detail === 0){ press(); } });
-    bell.on = false;
-    draw(performance.now());
-}
-
-// ------------------------------------------------------------------ New Year: Resolutions
-// Promise one thing a day: it gives a bonus and costs a little of something else. Keeping the same promise every day makes
-// the bonus grow; picking another one or missing a day starts it over. It works until the end of the next day.
-export const resolutions = {
-    thrift: { kind: 'tax',     step: 2, bad: 'food' },
-    garden: { kind: 'food',    step: 2, bad: 'army' },
-    train:  { kind: 'army',    step: 2, bad: 'growth' },
-    tidy:   { kind: 'storage', step: 2, bad: 'tax' },
-    study:  { kind: 'know',    step: 1, bad: 'storage' }
+const gameApi = {
+    best(kind){ let now = eventNow(); return now ? gameBest(state(), kind, today(now)) : 0; },
+    top(kind){ return state().gm.top[kind] || 0; },
+    finish: gameFinish
 };
-const resoMax = 6, resoBad = 2;
-function resoDays(r, now){ return r.day ? Math.round((Date.parse(today(now)) - Date.parse(r.day)) / 86400000) : 99; }
-function resoBonus(kind){
-    let s = global.stats['ex_event'], r = s && s.reso, p = r && resolutions[r.k];
-    if (!p || (p.kind !== kind && p.bad !== kind)){ return 0; }
-    let now = eventNow();
-    if (!now || now.getTime() >= s.end || resoDays(r, now) > 1){ return 0; }
-    return p.kind === kind ? p.step * r.n : -resoBad;
-}
-export function resoPick(k){
-    let ev = current();
-    if (!ev || ev.key !== 'newyear' || !resolutions[k]){ return false; }
-    let r = ev.s.reso, d = resoDays(r, ev.now);
-    if (d <= 0){ return false; }
-    r.n = r.k === k && d === 1 ? Math.min(resoMax, r.n + 1) : 1;
-    r.k = k; r.day = today(ev.now);
-    reward(ev, 5 * r.n, loc('ex9_reso_done',[loc(`ex9_reso_${k}`), r.n]));
-    return true;
-}
-function resoList(){
-    let now = eventNow(), r = state().reso;
-    if (!now){ return []; }
-    let d = resoDays(r, now);
-    return Object.keys(resolutions).map(function(k){
-        let p = resolutions[k], mine = r.k === k && d <= 1;
-        let n = mine ? (d === 1 ? Math.min(resoMax, r.n + 1) : r.n) : 1;
-        return {
-            key: k, name: loc(`ex9_reso_${k}`), mine: mine, can: d > 0,
-            desc: `${loc(`ex_bonus_${p.kind}`,[p.step * n]).replace(/\.$/, '')}, ${loc(`ex9_bad_${p.bad}`,[resoBad])}`,
-            day: mine ? loc('ex9_reso_day',[r.n, resoMax]) : '',
-            label: d <= 0 ? loc(mine ? 'ex9_reso_kept' : 'ex9_reso_wait') : loc(mine ? 'ex9_reso_keep' : 'ex9_reso_pick',[5 * n])
-        };
-    });
-}
-
-// ------------------------------------------------------------------ New Year: Lantern Wishes (a memory game)
-// The lanterns light up in an order, one more every round: repeat it. One mistake ends the game. Every round above your best
-// of the day pays coins.
-export const lanMax = 10, lanPay = 6;
-const lan = { on: false, seq: [], at: 0, show: false, msg: '' };
-export function lanState(){ return lan; }
-export function lanStart(){
-    let ev = current();
-    if (!ev || ev.key !== 'newyear' || lan.on){ return false; }
-    lan.on = true; lan.seq = []; lan.msg = '';
-    lanNext();
-    return true;
-}
-function lanNext(){ lan.seq.push(Math.floor(Math.random() * 5)); lan.at = 0; lan.show = true; }
-export function lanPress(i){
-    if (!lan.on || lan.show){ return false; }
-    if (lan.seq[lan.at] !== i){ lanOver(loc('ex11_lan_wrong'), lan.seq.length - 1); return false; }
-    lan.at++;
-    if (lan.at >= lan.seq.length){
-        if (lan.seq.length >= lanMax){ lanOver(loc('ex11_lan_all'), lanMax); }
-        else { lanNext(); }
-    }
-    return true;
-}
-function lanOver(why, n){
-    lan.on = false; lan.show = false;
-    lan.msg = `${why} ${loc('ex11_lan_score',[n])}`;
-    let ev = current();
-    if (!ev || ev.key !== 'newyear'){ return; }
-    let l = ev.s.lan, day = today(ev.now);
-    if (l.day !== day){ l.day = day; l.best = 0; }
-    l.top = Math.max(l.top || 0, n);
-    if (n > l.best){
-        let coins = (n - l.best) * lanPay;
-        l.best = n;
-        reward(ev, coins, loc('ex11_lan_best',[n]));
-        lan.msg += ` ${sl('ex3_canes_won',[coins])}`;
-    }
-}
-const lanColors = ['#ff5a5a','#ffb02e','#5fd068','#4aa8ff','#c77dff'];
-function lanMount(el){
-    el.innerHTML = `<div style="display:flex;gap:.5rem;flex-wrap:wrap">${lanColors.map((c, i) => `<button class="exLan" data-i="${i}" aria-label="${loc('ex11_lan_one',[i + 1])}" style="width:3.6rem;height:5rem;padding:0;border:.125rem solid rgba(128,128,128,.6);border-radius:.5rem;background:#141a3c;cursor:pointer;touch-action:manipulation">
-            <svg viewBox="0 0 40 56" width="44" height="62" aria-hidden="true"><path d="M20 2 v8" stroke="#ffd66b" stroke-width="2"/><rect x="12" y="9" width="16" height="4" fill="#c9a43b"/><ellipse class="glow" cx="20" cy="28" rx="15" ry="15" fill="${c}"/><rect x="12" y="43" width="16" height="4" fill="#c9a43b"/><text x="20" y="33" text-anchor="middle" font-size="14" fill="#fff">${i + 1}</text></svg></button>`).join('')}</div>
-        <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.4rem"><button class="button is-warning exLanGo">${loc('ex11_lan_start')}</button><span class="has-text-warning count"></span><span class="has-text-advanced msg" role="status"></span></div>`;
-    let lamps = [...el.querySelectorAll('.exLan')], go = el.querySelector('.exLanGo'), count = el.querySelector('.count'), msg = el.querySelector('.msg');
-    let glow = function(i, on){ lamps[i].querySelector('.glow').setAttribute('opacity', on ? 1 : .28); lamps[i].style.borderColor = on ? '#fff' : 'rgba(128,128,128,.6)'; };
-    let draw = function(){
-        go.disabled = lan.on;
-        let now = eventNow(), l = state().lan;
-        count.textContent = lan.on ? loc('ex11_lan_round',[lan.seq.length, lanMax]) : loc('ex11_lan_today',[now && l.day === today(now) ? l.best : 0, lanMax]);
-        msg.textContent = lan.on ? loc(lan.show ? 'ex11_lan_watch' : 'ex11_lan_turn') : lan.msg;
-    };
-    // show the order, a little faster every round
-    let play = function(){
-        let step = Math.max(260, 620 - lan.seq.length * 36), i = 0;
-        draw();
-        let next = function(){
-            if (!document.body.contains(el)){ lan.on = false; lan.show = false; return; }
-            if (!lan.on){ draw(); return; }
-            if (i >= lan.seq.length){ lan.show = false; draw(); return; }
-            let n = lan.seq[i++];
-            glow(n, true);
-            setTimeout(function(){ glow(n, false); setTimeout(next, step * 0.35); }, step);
-        };
-        setTimeout(next, 500);
-    };
-    go.addEventListener('click', function(){ if (lanStart()){ play(); } });
-    lamps.forEach(function(b, i){
-        glow(i, false);
-        b.addEventListener('click', function(){
-            if (!lan.on || lan.show){ return; }
-            glow(i, true); setTimeout(function(){ glow(i, false); }, 180);
-            lanPress(i);
-            if (lan.on && lan.show){ play(); } else { draw(); }
-        });
-    });
-    lan.on = false; lan.show = false;
-    draw();
-}
 
 // ------------------------------------------------------------------ New Year: Light the Town (a puzzle a day)
 // 16 windows; clicking one switches it and its neighbors. Everyone gets the same town each day. It is made by clicking a lit
@@ -904,27 +712,15 @@ export function townRestart(){
     if (!t.done){ t.lit = townMake(t.day).lit; t.moves = 0; }
 }
 
-// ------------------------------------------------------------------ New Year: Time Capsule
-// Bury coins and leave them alone: they grow for every full day they stay buried. Uses the verified date.
-export const capLimit = 300, capRate = 5, capDays = 10;
-function capAge(c, now){ return c.n > 0 && now ? Math.max(0, Math.min(capDays, Math.floor((now.getTime() - c.at) / 86400000))) : 0; }
-export function capWorth(c, now){ return Math.floor(c.n * (1 + capAge(c, now) * capRate / 100)); }
-export function capBury(n){
-    let ev = current();
-    n = Math.floor(Math.min(Number(n) || 0, capLimit));
-    if (!ev || ev.key !== 'newyear' || ev.s.cap.n > 0 || n < 1 || ev.s.canes < n){ return false; }
-    ev.s.canes -= n;
-    ev.s.cap = { n: n, at: ev.now.getTime() };
-    return true;
-}
-export function capOpen(){
-    let ev = current();
-    if (!ev || ev.key !== 'newyear' || !(ev.s.cap.n > 0)){ return 0; }
-    let n = capWorth(ev.s.cap, ev.now), won = n - ev.s.cap.n;
-    ev.s.cap = { n: 0, at: 0 };
-    ev.s.canes += n; ev.s.earned += won;
-    messageQueue(loc('ex11_cap_got',[n, won]),'success',false,['events']);
-    return n;
+// The Time Capsule is gone: coins still buried in one come back with what they had grown by (5% for every full day, up to 10)
+function capReturn(s, now){
+    let c = s.cap;
+    delete s.cap;
+    if (!(c.n > 0)){ return; }
+    let days = Math.max(0, Math.min(10, Math.floor((now.getTime() - c.at) / 86400000)));
+    let n = Math.floor(c.n * (1 + days * 0.05));
+    s.canes += n; s.earned += n - c.n;
+    messageQueue(loc('ex12_cap_back',[n]),'success',false,['events']);
 }
 
 function buy(key){
@@ -1057,33 +853,21 @@ function snowPanel(){
             </div>`;
 }
 function newYearPanel(){
-    return `<h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex9_bell_head')}</h3>
-            <div class="has-text-advanced">${loc('ex9_bell_desc',[bellPay, bellMax])}</div>
-            <div class="ex-bell" v-pre style="margin:.4rem 0"></div>
-            <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex9_reso_head')}</h3>
-            <div class="has-text-advanced">${loc('ex9_reso_desc',[resoMax])}</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;margin:.4rem 0">
-                <div v-for="r in resos()" :key="r.key" :class="['ex-card', r.mine ? 'ex-can' : '']" style="border:.0625rem solid rgba(128,128,128,.5);padding:.4rem">
-                    <div class="has-text-warning">{{ r.name }} <span class="has-text-success">{{ r.day }}</span></div><div>{{ r.desc }}</div>
-                    <button class="button is-small" style="margin-top:.2rem" :disabled="!r.can" @click="reso(r.key)">{{ r.label }}</button>
-                </div>
-            </div>
-            <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex11_lan_head')}</h3>
-            <div class="has-text-advanced">${loc('ex11_lan_desc',[lanPay, lanMax])}</div>
-            <div class="ex-lan" v-pre style="margin:.4rem 0"></div>
+    let games = Object.keys(gameDefs).map(function(k){
+        let g = gameDefs[k];
+        return `<div style="border:.0625rem solid rgba(128,128,128,.5);padding:.5rem"><h3 class="has-text-warning">${loc(`ex12_${k}_head`)}</h3>
+                <div class="has-text-advanced">${loc(`ex12_${k}_desc`,[g.pay, g.cap / g.step * g.pay])}</div>
+                <div class="ex-game" data-g="${k}" v-pre style="margin-top:.4rem"></div></div>`;
+    }).join('');
+    return `<h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex12_games')}</h3>
+            <div class="has-text-advanced">${loc('ex12_games_desc')}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:.6rem;margin:.4rem 0">${games}</div>
             <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex11_town_head')}</h3>
             <div class="has-text-advanced">{{ townText() }}</div>
             <div class="exTown" style="display:grid;grid-template-columns:repeat(4,3rem);gap:.25rem;margin:.4rem 0;padding:.5rem;background:#141233;border-radius:.4rem;width:max-content">
                 <button v-for="w in windows()" :key="w.i" :aria-label="w.name" :aria-pressed="String(w.lit)" :disabled="w.done" @click="townGo(w.i)" :style="{ width: '3rem', height: '3rem', border: '.125rem solid #4a4580', borderRadius: '.2rem', cursor: 'pointer', touchAction: 'manipulation', background: w.lit ? '#ffd66b' : '#25214d' }"></button>
             </div>
-            <div><button class="button is-small" :disabled="townDone()" @click="townAgain()">${loc('ex11_town_again')}</button> <span class="has-text-warning" role="status">{{ townInfo() }}</span></div>
-            <h3 class="has-text-warning" style="margin-top:.8rem">${loc('ex11_cap_head')}</h3>
-            <div class="has-text-advanced">${loc('ex11_cap_desc',[capRate, capDays, capLimit])}</div>
-            <div class="exCap" style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.4rem 0">
-                <template v-if="!(s.cap.n > 0)"><input class="input is-small" type="number" min="1" max="${capLimit}" style="width:7rem" aria-label="${loc('ex11_cap_amount')}" v-model.number="bury">
-                <button class="button is-small" :disabled="!(bury >= 1) || s.canes < Math.min(bury, ${capLimit})" @click="capIn()">${loc('ex11_cap_bury')}</button></template>
-                <template v-else><span class="has-text-success">{{ capInfo() }}</span> <button class="button is-small" @click="capOut()">${loc('ex11_cap_open')}</button></template>
-            </div>`;
+            <div><button class="button is-small" :disabled="townDone()" @click="townAgain()">${loc('ex11_town_again')}</button> <span class="has-text-warning" role="status">{{ townInfo() }}</span></div>`;
 }
 
 function seasonBanner(){
@@ -1207,7 +991,7 @@ export function drawEventTab(){
     let tick = { n: 0 };
     vBind({
         el: '#exEvent',
-        data: { s: state(), t: tick, send: 100, bury: 100 },
+        data: { s: state(), t: tick, send: 100 },
         methods: {
             fmt(v){ return Math.floor(v || 0).toLocaleString(); },
             mode(){
@@ -1254,8 +1038,6 @@ export function drawEventTab(){
             recall(){ bossRecall(); this.t.n++; },
             free(){ this.t.n; return exFreeSoldiers().toLocaleString(); },
             bossInfo(){ this.t.n; return bossInfoText(); },
-            resos(){ this.t.n; return resoList(); },
-            reso(k){ resoPick(k); this.t.n++; },
             windows(){
                 this.t.n;
                 let ev = current();
@@ -1269,9 +1051,6 @@ export function drawEventTab(){
             townDone(){ this.t.n; return !!this.s.town.done; },
             townText(){ this.t.n; let ev = current(); return ev && ev.key === 'newyear' ? loc('ex11_town_desc',[townPay, townBonus, townMake(town(ev).day).par]) : ''; },
             townInfo(){ this.t.n; return loc(this.s.town.done ? 'ex11_town_done' : 'ex11_town_moves',[this.s.town.moves]); },
-            capIn(){ capBury(this.bury); this.t.n++; },
-            capOut(){ capOpen(); this.t.n++; },
-            capInfo(){ this.t.n; let now = eventNow(), c = this.s.cap; return loc('ex11_cap_now',[c.n, capAge(c, now), capDays, capWorth(c, now)]); },
             snow(d){ if (!snowStart(d)){ messageQueue(loc('ex3_need_soldiers',[5]),'warning',false,['events']); } this.t.n++; },
             snowLabel(d){
                 this.t.n;
@@ -1304,10 +1083,7 @@ export function drawEventTab(){
     let mountArenas = function(){
         let b = $('#exEvent .ex-boss-arena')[0], sn = $('#exEvent .ex-snow-arena')[0];
         if (b && !b.dataset.bound){ b.dataset.bound = 1; arenaMount('xmasboss', b, { theme: evNow ? evNow.sea.theme : 'xmas', idle: sl('ex3_boss_idle'), maxHeight: '260px' }); }
-        let be = $('#exEvent .ex-bell')[0];
-        if (be && !be.dataset.bound){ be.dataset.bound = 1; bellMount(be); }
-        let la = $('#exEvent .ex-lan')[0];
-        if (la && !la.dataset.bound){ la.dataset.bound = 1; lanMount(la); }
+        $('#exEvent .ex-game').each(function(){ if (!this.dataset.bound){ this.dataset.bound = 1; gameMount(this, this.dataset.g, gameApi); } });
         if (sn && !sn.dataset.bound){ sn.dataset.bound = 1; arenaMount('snowball', sn, { theme: evNow && evNow.key !== 'xmas' ? evNow.sea.theme : 'snow', idle: sl('ex3_snow_idle'), maxHeight: '260px' }); }
     };
     setTimeout(mountArenas, 50);

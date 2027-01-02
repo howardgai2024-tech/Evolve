@@ -31,12 +31,6 @@ battleHooks.renderFortress = function(){ renderFortress(); };
 towerHooks.unlockAchieve = function(a){ unlockAchieve(a); };
 towerHooks.render = function(){ renderFortress(); };
 
-// The Soul Sifters of the Hell planet, shown in the Hell Dimension tab too. It is the same building (region: saved in space).
-function hellSifter(){
-    let base = exO('soul_sifter');
-    return Object.assign({}, base, { id: 'portal-soul_sifter', region: 'space', path: ['standard'], action(args){ return base.action(args); } });
-}
-
 const fortressModules = {
     prtl_fortress: {
         info: {
@@ -50,7 +44,7 @@ const fortressModules = {
                 return Math.round(repair);
             }
         },
-        soul_sifter: hellSifter(),
+        soul_sifter: Object.assign(exO('soul_sifter'), { not_trait: ['warlord'] }),
         turret: {
             id: 'portal-turret',
             title(){
@@ -8060,7 +8054,7 @@ function drawHellAnalysis(){
                 <div v-show="p.soul_forge"><h2>{{ st.${type}.gems.crafted, 'gems_crafted', s.average | genericSub }}</h2></div>
                 <div v-show="p.gate_turret"><h2>{{ st.${type}.gems.turrets, 'gems_turrets', s.average | genericSub }}</h2></div>
                 <div v-show="p.war_drone && p.carport"><h2>{{ st.${type}.gems.surveyors, 'gems_surveyors', s.average | genericSub }}</h2></div>
-                <div v-show="sp.soul_sifter && sp.soul_sifter.count"><h2>{{ st.${type}.gems.sifters || 0, 'gems_sifters', s.average | genericSub }}</h2></div>
+                <div v-show="p.soul_sifter && p.soul_sifter.count"><h2>{{ st.${type}.gems.sifters || 0, 'gems_sifters', s.average | genericSub }}</h2></div>
                 <div v-show="e.soul_compactor"><h2>{{ st.${type}.gems.compactor, 'gems_compactor', s.average | genericSub }}</h2></div>
             </div>
             <div><h2>{{ st.${type}.wounded, 'wounded', s.average | generic }}</h2></div>
@@ -8078,7 +8072,6 @@ function drawHellAnalysis(){
                 p: global.portal,
                 r: global.race,
                 sg: global.resource.Soul_Gem,
-                sp: global.space,
                 e: global.eden,
             },
             methods: {
