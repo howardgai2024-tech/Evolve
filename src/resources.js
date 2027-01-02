@@ -12,6 +12,7 @@ import { loc } from './locale.js';
 import { expMod } from './functions.js';
 import { perkRank } from './functions.js';
 import { exHooks } from './expansion2.js';
+import { obList } from './exobuild.js';
 
 export const resource_values = {
     Food: 5,
@@ -315,6 +316,9 @@ export const craftingRatio = (function(){
                     });
                 }
             }
+            obList('craft').forEach(function(o){
+                crafting.general.add.push({ name: loc(`ex_${o[0]}_title`), manual: o[1] / 100, auto: o[1] / 100 });
+            });
             if (global.portal['demon_forge'] && p_on['demon_forge']){
                 crafting.general.add.push({
                     name: loc(`portal_demon_forge_title`),

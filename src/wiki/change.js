@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.20.0`,
+        date: `1/2/2027`,
+        changes: [
+            `The Deep Ocean is divided into four parts: the Coral Shelf, the Twilight Trench, the Sunken City and the Leviathan's Lair.`,
+            `Fewer buildings that only give citizens or soldiers. The ones you have turn into the new ones: Glowkelp Village is now Glowkelp Lanterns (Pearl Divers find more), Tidesteel Fort is now the Tide Clock (Moon Jellies stay longer, Tide Forges make more) and Scale Barracks is now the Ghost Ship Dock (brings home a random resource every day). The Calm Water Garden only gives morale.`,
+            `Two new buildings: the Octopus Workshop (more crafted materials) in the Twilight Trench and the Whale Post (Trade Routes) in the Sunken City.`
+        ]
+    },
+    {
         version: `3.19.2`,
         date: `1/2/2027`,
         changes: [

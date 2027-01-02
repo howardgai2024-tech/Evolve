@@ -10108,6 +10108,10 @@ function midLoop(){
             global.city.market.mtrade++;
             breakdown.t_route[loc('base')] = 1;
         }
+        obList('trade').forEach(function(o){
+            global.city.market.mtrade += o[1];
+            breakdown.t_route[loc(`ex_${o[0]}_title`)] = o[1];
+        });
         if (global.city['trade']){
             let routes = global.race['nomadic'] || global.race['xenophobic'] ? global.tech.trade : global.tech.trade + 1;
             if (global.tech['trade'] && global.tech['trade'] >= 3){

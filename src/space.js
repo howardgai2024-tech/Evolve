@@ -15,7 +15,7 @@ import { loadTab } from './index.js';
 import { loc } from './locale.js';
 import { perkRank } from './functions.js';
 import { exO, exProject } from './edenic.js';
-import { obHireDivers } from './exobuild.js';
+import { obHireDivers, obSector, obSectors } from './exobuild.js';
 import { exBanner, towerHooks } from './expansion2.js';
 import { levPanel, levRetreat } from './extower.js';
 import { scenRank } from './functions.js';
@@ -244,7 +244,7 @@ const spaceProjects = {
         info: {
             name(){ return loc('ex_ocean_name',[races[global.race.species].home]); },
             desc(){ return loc('ex_ocean_desc'); },
-            prop(){ return exBanner('ocean') + levPanel(); },
+            prop(){ return exBanner('ocean'); },
             zone: 'inner',
             syndicate(){ return false; }
         },
@@ -260,8 +260,10 @@ const spaceProjects = {
         trench_mine: oceanB(exO('trench_mine')),
         coral_bank: oceanB(exO('coral_bank')),
         moon_well: oceanB(exO('moon_well')),
+        octopus_shop: oceanB(exO('octopus_shop')),
         pressure_lock: oceanB(exProject('pressure_lock', ['ocean',3])),
         sunken_library: oceanB(exO('sunken_library')),
+        whale_post: oceanB(exO('whale_post')),
         tide_guard: oceanB(exO('tide_guard')),
         siren_hall: oceanB(exO('siren_hall')),
         amber_lab: oceanB(exO('amber_lab')),
@@ -6849,10 +6851,14 @@ export function drawOcean(){
     let info = spaceProjects.spc_ocean.info;
     $('#city').append(`<div id="cityOcean"><div id="spc_ocean" class="space"><div><h3 class="name has-text-warning">${info.name()}</h3>${info.prop()}</div></div></div>`);
     popover('spc_ocean', function(){ return info.desc(); }, { elm: `#spc_ocean h3.name`, classes: `has-background-light has-text-dark` });
-    Object.keys(spaceProjects.spc_ocean).forEach(function (tech){
-        if (tech !== 'info' && checkRequirements(spaceProjects,'spc_ocean',tech)){
-            setAction(spaceProjects.spc_ocean[tech],'cityOcean',tech);
-        }
+    let list = Object.keys(spaceProjects.spc_ocean).filter(tech => tech !== 'info' && checkRequirements(spaceProjects,'spc_ocean',tech));
+    obSectors.forEach(function(s){
+        let here = list.filter(tech => obSector(tech) === s), panel = s === 'lair' ? levPanel() : '';
+        if (!here.length && !panel){ return; }
+        $('#cityOcean').append(`<div id="ocean_${s}" style="display:flow-root"><div class="space"><div><h3 class="name has-text-warning">${loc(`ex16_sec_${s}`)}</h3></div></div></div>`);
+        popover(`ocean_${s}`, function(){ return loc(`ex16_sec_${s}_desc`); }, { elm: `#ocean_${s} h3.name`, classes: `has-background-light has-text-dark` });
+        here.forEach(tech => setAction(spaceProjects.spc_ocean[tech],`ocean_${s}`,tech));
+        if (panel){ $(`#ocean_${s}`).append(`<div style="clear:both">${panel}</div>`); }     // the fight and its shop go below the buildings
     });
 }
 

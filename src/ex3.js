@@ -6,7 +6,7 @@ import { exHooks } from './expansion2.js';
 import { messageQueue, vBind, drawPet } from './functions.js';
 import { arenaOpts } from './exarena.js';
 import { skStatusText } from './exskilled.js';
-import { obSum } from './exobuild.js';
+import { obSum, obGhostShips } from './exobuild.js';
 import { weeklyBadge, weeklyPlanetBack } from './exweekly.js';
 import { ex3 } from './experm.js';
 
@@ -450,6 +450,7 @@ export function exCoreDaily(){
     sideCurrencies();
     weeklyBadge();
     eventTick();
+    obGhostShips();
     // the decision events of 3.4.0 were removed in 3.6.2
     if (global.race['ex_choice']){ delete global.race['ex_choice']; }
     dayCount++;
