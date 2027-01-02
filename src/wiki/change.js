@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.19.1`,
+        date: `1/2/2027`,
+        changes: [
+            `New Deep Sea research: Tablet Shelves. Use Sunken Tablets in your Libraries, so each one stores 50% more max Knowledge. It comes after Tablet Diving.`
+        ]
+    },
+    {
         version: `3.19.0`,
         date: `1/2/2027`,
         changes: [

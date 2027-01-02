@@ -16210,6 +16210,7 @@ const techs = {
     ex_moon_nets: oceanTech('ex_moon_nets', { ocean: 2, ocean_dive: 1, ocean_glow: 1 }, ['ocean_moon',1], { Knowledge: 680000, Black_Coral: 500, Glowkelp: 500 }),
     ex_tide_forging: oceanTech('ex_tide_forging', { ocean: 3, ocean_moon: 1 }, ['ocean_forge',1], { Knowledge: 780000, Black_Coral: 1125, Moon_Jelly: 500 }),
     ex_tablet_diving: oceanTech('ex_tablet_diving', { ocean: 3, ocean_dive: 2, ocean_glow: 1 }, ['ocean_tablet',1], { Knowledge: 800000, Sea_Amber: 500, Glowkelp: 875 }),
+    ex_tablet_shelves: oceanTech('ex_tablet_shelves', { ocean: 3, ocean_tablet: 1 }, ['ocean_shelf',1], { Knowledge: 850000, Pearl: 1000, Sunken_Tablet: 300 }),
     ex_sea_tongue: oceanTech('ex_sea_tongue', { ocean: 3, ocean_tools: 1, ocean_forge: 1, ocean_tablet: 1 }, ['ocean_tools',2], { Knowledge: 1000000, Moon_Jelly: 750, Tidesteel: 500, Sunken_Tablet: 250 }),
     ex_ember_charts: {
         id: 'tech-ex_ember_charts',

@@ -14585,6 +14585,8 @@
   "ex15_sea_make": "%0: +%1% Deep Sea materials (included)",
   "ex15_sea_store": "%0: +%1% storage (included)",
   "ex15_sea_power": "%0: +%1% power (included)",
+  "tech_ex_tablet_shelves": "Tablet Shelves",
+  "tech_ex_tablet_shelves_effect": "Use Sunken Tablets in your Libraries. Every Library in the city stores 50% more max Knowledge.",
   "ex14_starved": "So far this run: %0 / 100. Having no Food isn't enough: people only starve while you make much less Food than they eat.",
   "ex14_libs": "+%0% max Knowledge from Libraries",
   "ex_soul_sifter_title": "Soul Sifter",

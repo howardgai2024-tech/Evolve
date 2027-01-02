@@ -25,7 +25,7 @@ import { towerHooks } from './expansion2.js';
 import { scenRank } from './functions.js';
 import { suTrait, suVal } from './races.js';
 import { weeklyCan, weeklyBegin, weeklyNow, weeklyDesc } from './exweekly.js';
-import { obSum } from './exobuild.js';
+import { obLibraries } from './exobuild.js';
 
 export const actions = {
     evolution: {
@@ -4048,7 +4048,7 @@ export const actions = {
                 if (muckVal1){
                     gain *= 1 + (muckVal1 / 100);
                 }
-                let sunken = obSum('libs');
+                let sea = obLibraries(), sunken = sea.reduce((t, x) => t + x[1], 0);
                 gain = +(gain * (1 + sunken / 100)).toFixed(0);
                 let muckVal2 = govActive('muckraker',2);
                 let know = muckVal2 ? (5 - muckVal2) : 5;
@@ -4058,7 +4058,7 @@ export const actions = {
                         know = 0;
                     }
                 }
-                return `<div>${loc('city_max_knowledge',[gain.toLocaleString()])}</div><div>${loc('city_library_effect',[know])}</div>${sunken ? `<div class="has-text-advanced">${loc('ex_sunken_library_title')}: ${loc('ex14_libs',[sunken])}</div>` : ''}`;
+                return `<div>${loc('city_max_knowledge',[gain.toLocaleString()])}</div><div>${loc('city_library_effect',[know])}</div>${sea.map(x => `<div class="has-text-advanced">${x[0]}: ${loc('ex14_libs',[x[1]])}</div>`).join('')}`;
             },
             action(args){
                 if (payCosts($(this)[0])){

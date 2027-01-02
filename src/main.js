@@ -35,7 +35,7 @@ import { ex3 } from './experm.js';
 import { exMigrate, exSanitize } from './exmigrate.js';
 import { skClamp, skNoTraining } from './exskilled.js';
 import { edenicTech } from './edenic.js';
-import { obSum, obStations, obDiverRoom, obDiverFinds, obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
+import { obLibraries, obStations, obDiverRoom, obDiverFinds, obList, obMakers, obReveal, obStored, obBaseStore, exMaterials } from './exobuild.js';
 import { exCoreInit, exTabStart, exCoreDaily } from './ex3.js';
 import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
 import { autoResTick } from './exautores.js';
@@ -9543,11 +9543,11 @@ function midLoop(){
             let gain = Math.round(global.city.library.count * shelving);
             caps['Knowledge'] += gain;
             breakdown.c.Knowledge[loc('city_library')] = gain+'v';
-            let sunken = Math.round(gain * obSum('libs') / 100);
-            if (sunken){
-                caps['Knowledge'] += sunken;
-                breakdown.c.Knowledge[`${loc('city_library')} (${loc('ex_sunken_library_title')})`] = sunken+'v';
-            }
+            obLibraries().forEach(function(x){
+                let more = Math.round(gain * x[1] / 100);
+                caps['Knowledge'] += more;
+                breakdown.c.Knowledge[`${loc('city_library')} (${x[0]})`] = more+'v';
+            });
             if (global.tech['science'] && global.tech['science'] >= 3){
                 global.civic.professor.impact = 0.5 + (global.city.library.count * 0.01)
             }

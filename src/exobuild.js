@@ -245,6 +245,10 @@ export function obList(kind, res){
     });
     return out;
 }
+// what the Deep Ocean adds to the city's Libraries: [name, %]
+export function obLibraries(){
+    return [[loc('ex_sunken_library_title'), obSum('libs')], [loc('tech_ex_tablet_shelves'), tech('ocean_shelf') ? 50 : 0]].filter(x => x[1]);
+}
 export function obSum(kind){ return obList(kind).reduce((t, o) => t + o[1], 0); }
 // The Pearl Diver Stations hold divers, and the divers do the work. seats: how many one station holds
 const diverFinds = { Pearl: 0.05, Black_Coral: 0.02, Sea_Amber: 0.008 };
