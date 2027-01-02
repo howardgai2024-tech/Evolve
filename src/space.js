@@ -24,7 +24,7 @@ towerHooks.oceanGone = function(){ levRetreat(); };
 // Deep Ocean buildings: standard path only, and gone once the moon has hit the home planet
 function oceanB(act){
     let cond = act.condition;
-    return Object.assign(act, { path: ['standard'], condition(){ return !global.race['orbit_decayed'] && !global.race['cataclysm'] && (!cond || cond()); } });
+    return Object.assign(act, { region: 'space', path: ['standard'], condition(){ return !global.race['orbit_decayed'] && !global.race['cataclysm'] && (!cond || cond()); } });
 }
 
 const spaceProjects = {
@@ -6816,7 +6816,23 @@ export function checkRequirements(action_set,region,action){
     return isMet;
 }
 
+// The Deep Ocean is part of your home planet: it is saved with the space buildings, but shown under the city
+export function drawOcean(){
+    clearElement($('#cityOcean'),true);
+    if (!global.settings.tabLoad && (global.settings.civTabs !== 1 || global.settings.spaceTabs !== 0)){ return; }
+    if (!global.settings.showCity || !global.settings.space['ocean'] || global.race['orbit_decayed'] || global.race['cataclysm'] || !$('#city').length){ return; }
+    let info = spaceProjects.spc_ocean.info;
+    $('#city').append(`<div id="cityOcean"><div id="spc_ocean" class="space"><div><h3 class="name has-text-warning">${info.name()}</h3>${info.prop()}</div></div></div>`);
+    popover('spc_ocean', function(){ return info.desc(); }, { elm: `#spc_ocean h3.name`, classes: `has-background-light has-text-dark` });
+    Object.keys(spaceProjects.spc_ocean).forEach(function (tech){
+        if (tech !== 'info' && checkRequirements(spaceProjects,'spc_ocean',tech)){
+            setAction(spaceProjects.spc_ocean[tech],'cityOcean',tech);
+        }
+    });
+}
+
 export function renderSpace(){
+    drawOcean();
     if (!global.settings.tabLoad && global.settings.civTabs !== 1){
         return;
     }
@@ -6864,7 +6880,7 @@ function space(zone){
 
     regionOrder.forEach(function (region){
         let show = region.replace("spc_","");
-        if (region === 'spc_ocean' && (global.race['orbit_decayed'] || global.race['cataclysm'])){ return; }
+        if (region === 'spc_ocean'){ return; }     // on the home planet's own tab, see drawOcean
         if (global.settings.space[`${show}`]){
             if (global.race['truepath'] && spaceProjects[region].info.zone !== zone){
                 return;

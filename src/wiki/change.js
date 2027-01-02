@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.15.1`,
+        date: `1/2/2027`,
+        changes: [
+            `The Deep Ocean is now on the first tab, below your city, instead of in the solar system.`
+        ]
+    },
+    {
         version: `3.15.0`,
         date: `1/1/2027`,
         changes: [

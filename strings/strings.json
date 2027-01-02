@@ -14168,7 +14168,7 @@
   "ex5_stores_ocean": "+%0 Max Deep Pearls",
   "ex5_boost_ocean": "The Deep Ocean buildings make twice as much",
   "tech_ex_deep_sea": "Deep Sea Exploration",
-  "tech_ex_deep_sea_effect": "Starship hulls also work the other way round: under water. Opens the Deep Ocean on your home planet (Space tab).",
+  "tech_ex_deep_sea_effect": "Starship hulls also work the other way round: under water. Opens the Deep Ocean on your home planet, below your city.",
   "tech_ex_pressure_forging": "Pressure Forging",
   "tech_ex_pressure_forging_effect": "Everything the Deep Ocean buildings make goes up by 50%.",
   "ex_kelp_farm_title": "Kelp Farm",
