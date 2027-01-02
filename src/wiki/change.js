@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.19.2`,
+        date: `1/2/2027`,
+        changes: [
+            `Random event messages show the whole amount of a gift, also when your storage is full (it still can't go over your storage).`,
+            `Fixed: the pet rocks, squirrel, penguin and owl letter events didn't do what they said.`
+        ]
+    },
+    {
         version: `3.19.1`,
         date: `1/2/2027`,
         changes: [

@@ -306,30 +306,32 @@ function resPct(name, pct){
     let r = global.resource[name];
     if (!r || !r.display){ return 0; }
     let base = r.max > 0 ? r.max : Math.max(r.amount, 100);
-    return res(name, base * pct);
+    // the message says how big the gift is, also when your storage has no room for (all of) it
+    res(name, base * pct);
+    return Math.round(base * pct);
 }
 function pick(list){ return list[Math.floor(Math.random() * list.length)]; }
 const civRes = ['Lumber','Stone','Furs','Copper','Iron','Aluminium','Cement','Coal'];
 
 export const exMinorEvents = {
-    squirrel_tax(){ return loc('ex3_ev_squirrel_tax'); },
+    squirrel_tax(){ let n = 0 - res('Money', -Math.min(global.resource.Money ? global.resource.Money.amount * 0.01 : 0, 1e9)); return loc('ex3_ev_squirrel_tax',[n.toLocaleString()]); },
     sandwich(){ let n = resPct('Knowledge', 0.03); return loc('ex3_ev_sandwich',[n.toLocaleString()]); },
     bard(){ buff('tax', 1, 10); return loc('ex3_ev_bard'); },
     goose(){ buff('morale', 2, 5); return loc('ex3_ev_goose'); },
-    pet_rock(){ return loc('ex3_ev_pet_rock'); },
+    pet_rock(){ buff('morale', 1, 5); return loc('ex3_ev_pet_rock'); },
     hotdog(){ let n = resPct('Knowledge', 0.02); return loc('ex3_ev_hotdog',[n.toLocaleString()]); },
     hammers(){ let r = pick(['Iron','Copper','Stone']); let n = resPct(r, 0.05); return loc('ex3_ev_hammers',[n.toLocaleString(), global.resource[r] ? global.resource[r].name : r]); },
     duck_cloud(){ buff('morale', 1, 8); return loc('ex3_ev_duck_cloud'); },
-    penguins(){ return loc('ex3_ev_penguins'); },
+    penguins(){ let n = resPct('Food', 0.05); return loc('ex3_ev_penguins',[n.toLocaleString()]); },
     pushups(){ buff('army', 2, 10); return loc('ex3_ev_pushups'); },
     revolving(){ return loc('ex3_ev_revolving'); },
     tuesday(){ return loc('ex3_ev_tuesday'); },
-    fake_map(){ let n = -res('Money', -Math.min(global.resource.Money ? global.resource.Money.amount * 0.02 : 0, 1e9)); return loc('ex3_ev_fake_map',[n.toLocaleString()]); },
+    fake_map(){ let n = 0 - res('Money', -Math.min(global.resource.Money ? global.resource.Money.amount * 0.02 : 0, 1e9)); return loc('ex3_ev_fake_map',[n.toLocaleString()]); },
     sourdough(){ buff('food', 2, 10); return loc('ex3_ev_sourdough'); },
     potato(){ let n = resPct('Food', 0.1); return loc('ex3_ev_potato',[n.toLocaleString()]); },
-    chairs(){ let n = -res('Lumber', -(global.resource.Lumber ? global.resource.Lumber.amount * 0.03 : 0)); return loc('ex3_ev_chairs',[n.toLocaleString()]); },
+    chairs(){ let n = 0 - res('Lumber', -(global.resource.Lumber ? global.resource.Lumber.amount * 0.03 : 0)); return loc('ex3_ev_chairs',[n.toLocaleString()]); },
     toast(){ let n = resPct('Knowledge', 0.04); return loc('ex3_ev_toast',[n.toLocaleString()]); },
-    owl_mail(){ return loc('ex3_ev_owl_mail'); },
+    owl_mail(){ let n = resPct('Knowledge', 0.02); return loc('ex3_ev_owl_mail',[n.toLocaleString()]); },
     socks(){ buff('morale', 3, 4); return loc('ex3_ev_socks'); },
     toaster(){ buff('growth', 3, 6); return loc('ex3_ev_toaster'); },
     stray(){
@@ -345,7 +347,7 @@ export const exMajorEvents = {
     stock_boom(){ buff('tax', 10, 30); return loc('ex3_ev_stock_boom'); },
     frog_plague(){ buff('food', -8, 15); return loc('ex3_ev_frog_plague'); },
     alignment(){ buff('storage', 8, 20); buff('tax', 5, 20); buff('food', 5, 20); return loc('ex3_ev_alignment'); },
-    sinkhole(){ let r = pick(civRes); let n = -res(r, -(global.resource[r] ? global.resource[r].amount * 0.1 : 0)); return loc('ex3_ev_sinkhole',[n.toLocaleString(), global.resource[r] ? global.resource[r].name : r]); },
+    sinkhole(){ let have = civRes.filter(r => global.resource[r] && global.resource[r].display), r = pick(have.length ? have : civRes); let n = 0 - res(r, -(global.resource[r] ? global.resource[r].amount * 0.1 : 0)); return loc('ex3_ev_sinkhole',[n.toLocaleString(), global.resource[r] ? global.resource[r].name : r]); },
     recruits(){
         let g = global.civic && global.civic.garrison;
         if (!g || !g.display){ return loc('ex3_ev_parade'); }
