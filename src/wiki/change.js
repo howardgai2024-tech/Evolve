@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.14.3`,
+        date: `1/1/2027`,
+        changes: [
+            `Fixed: with a Knowledge or storage penalty (such as in a Trial of the Gods), the price of some buildings like the Wardenclyffe stuck to your storage limit for a while and then suddenly jumped. Prices now rise evenly with every copy.`
+        ]
+    },
+    {
         version: `3.14.2`,
         date: `1/1/2027`,
         changes: [

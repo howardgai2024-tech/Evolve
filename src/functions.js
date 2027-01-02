@@ -4187,6 +4187,16 @@ export function trialUnseal(){
 // Safety net for the expansion penalties: higher costs (Knowledge penalties, Trial of the Gods +50%) and lower
 // storage never make something unaffordable that would fit your storage without those penalties.
 // Such a cost becomes exactly your current maximum, so you still have to fill up: slower, never walled in.
+// Copies of a building that are already built or queued
+function builtCount(c_action, offset){
+    let id = typeof c_action.id === 'string' ? c_action.id : '';
+    let split = id.indexOf('-');
+    let struct = split > 0 && global[id.substring(0,split)] ? global[id.substring(0,split)][id.substring(split + 1)] : false;
+    return (struct && struct.count ? struct.count : 0) + (typeof offset === 'number' ? offset : 0);
+}
+
+// Keeps one-time costs payable. Buildings that get more expensive with every copy are only helped with the
+// first one: each copy can raise the storage limit, so a held down price would follow the limit and then jump.
 function knowledgeSafety(costs, c_action, offset, wiki){
     let store = expMod('storage');
     if (wiki || !c_action.cost || !expSafety() || (expMod('know') <= 1 && store >= 1 && !global.race['divine_trial'])){
@@ -4202,7 +4212,8 @@ function knowledgeSafety(costs, c_action, offset, wiki){
                 if (cap > 0 && cost > cap){
                     let base = c_action.cost[res](offset, wiki);
                     let normalCap = res === 'Knowledge' ? cap : cap / Math.min(store, 1);
-                    if (typeof base === 'number' && base <= normalCap){
+                    let grows = builtCount(c_action, offset) > 0 && c_action.cost[res]((typeof offset === 'number' ? offset : 0) + 1, wiki) > base;
+                    if (typeof base === 'number' && base <= normalCap && !grows){
                         return res === 'Knowledge' && cap >= 200000 ? Math.floor(cap - Math.max(15000, cap * 0.02)) : cap;
                     }
                 }
