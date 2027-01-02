@@ -3,6 +3,15 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.20.3`,
+        date: `1/2/2027`,
+        changes: [
+            `Less Mastery from very high stars: every star above 5 counts as 0.4, so a Divine achievement is worth 7 levels instead of 10. Reset rewards already worked this way.`,
+            `During a Trial of the Gods, the Mastery from perks and relics is never more than the Mastery from the achievements you won in Trials (or 10%, if that is more).`,
+            `The production tooltip shows the Mastery from perks and relics on its own line.`
+        ]
+    },
+    {
         version: `3.20.2`,
         date: `1/2/2027`,
         changes: [

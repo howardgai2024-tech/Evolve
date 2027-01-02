@@ -1492,6 +1492,9 @@ function darkBase(universe, flag, info, inputs){
     return 0;
 }
 
+// the part of the Mastery that comes from perks and relics, not from achievements that count here (for the tooltip)
+let extraMastery = 0;
+export function masteryExtra(){ return extraMastery; }
 export const calc_mastery = (function(){
     var mastery;
     return function(recalc){
@@ -1499,7 +1502,9 @@ export const calc_mastery = (function(){
             return mastery;
         }
         else if (global.genes['challenge'] && global.genes.challenge >= 2){
-            mastery = (masteryType(global.race.universe) + favorMastery()) * presBoost();
+            let extra = favorMastery() * presBoost();
+            mastery = masteryType(global.race.universe) * presBoost() + extra;
+            extraMastery = extra;
             return mastery;
         }
         return 0;
@@ -1522,13 +1527,16 @@ function favorMastery(){
         let room = masteryType(global.race.universe, false, false, true) * 0.75 - masteryType(global.race.universe);
         total += Math.max(0, Math.min(room, (masteryType(global.race.universe, false, true, true) - masteryType(global.race.universe, false, true)) * own));
     }
+    // in a Trial the achievements won there have to do the work: everything else together is never more than they give
+    // (or 10%, so the perks also help at the start)
+    if (global.race['divine_trial']){ total = Math.min(total, Math.max(10, masteryType(global.race.universe))); }
     return total;
 }
 
 export function masteryType(universe,detailed,unmodified,sealed){
     if (global.genes['challenge'] && global.genes.challenge >= 2){
         universe = universe || global.race.universe;
-        let ua_level = universeLevel(universe,sealed);
+        let ua_level = universeLevel(universe,sealed,true);
         let m_rate = universe === 'standard' ? 0.25 : 0.15;
         let u_rate = global.genes.challenge >= 3 ? 0.15 : 0.1;
         if (global.genes.challenge >= 4 && universe !== 'standard'){

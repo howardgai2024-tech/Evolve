@@ -6,7 +6,7 @@ import { universe_affixes, universe_types, piracy } from './space.js';
 import { monsters } from './portal.js';
 import { loc } from './locale.js'
 import { perkRank, scenarioAchieves, scenRank } from './functions.js';
-import { exPerkData, exMilestoneHTML, towerHooks, exProgressBar, autoResUnlocked } from './expansion2.js';
+import { exPerkData, exMilestoneHTML, towerHooks, exProgressBar, autoResUnlocked, exStarGain } from './expansion2.js';
 import { exOwnedUpgrades } from './experm.js';
 
 const achieve_list = {
@@ -300,7 +300,9 @@ export const feats = {
 }
 
 // sealed: also count what a Trial of the Gods has put away (stats.achieve_sealed)
-export function universeLevel(universe,sealed){
+// worth: for Mastery, where every star above 5 counts as 0.4 (10 stars count as 7), like in the reset rewards
+export function universeLevel(universe,sealed,worth){
+    let val = n => worth ? exStarGain(Math.min(10, n || 0)) : Math.min(10, n || 0);
     universe = universe || global.race.universe;
     let affix = universeAffix(universe);
     let lvl = 0;
@@ -309,13 +311,13 @@ export function universeLevel(universe,sealed){
     Object.keys(achievements).forEach(function (achievement){
         if (away && away[achievement]){
             let a = global.stats.achieve[achievement] || {}, b = away[achievement];
-            lvl += Math.min(10, Math.max(a.l || 0, b.l || 0));
-            ulvl += Math.min(10, Math.max(a[affix] || 0, b[affix] || 0));
+            lvl += val(Math.max(a.l || 0, b.l || 0));
+            ulvl += val(Math.max(a[affix] || 0, b[affix] || 0));
         }
         else if (global.stats.achieve[achievement]){
-            lvl += global.stats.achieve[achievement].l > 10 ? 10 : global.stats.achieve[achievement].l;
+            lvl += val(global.stats.achieve[achievement].l);
             if (global.stats.achieve[achievement][affix]){
-                ulvl += global.stats.achieve[achievement][affix] > 10 ? 10 : global.stats.achieve[achievement][affix];
+                ulvl += val(global.stats.achieve[achievement][affix]);
             }
         }
     });
