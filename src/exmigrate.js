@@ -4,7 +4,7 @@
 // back untouched if the building ever returns (so loading a code from another version never breaks the game).
 import { global } from './vars.js';
 
-export const EX_SAVE_VERSION = 11;
+export const EX_SAVE_VERSION = 12;
 
 // each step: { v, note, run() }. Steps must be safe to run on a save that already has the change.
 const steps = [
@@ -85,6 +85,10 @@ const steps = [
         if (b && b.count > 0 && global.civic && !global.civic['pearl_diver']){
             global.civic['pearl_diver'] = { job: 'pearl_diver', display: true, workers: 0, max: 0, impact: 1, assigned: Math.min(b.count, b.on || 0) * (global.race && global.race['high_pop'] ? 10 : 1) };
         }
+    }},
+    { v: 12, note: 'Kelp Farms got an on/off switch: the ones already built are on', run(){
+        let b = global.space && global.space['kelp_farm'];
+        if (b){ b.on = b.count || 0; }
     }}
 ];
 

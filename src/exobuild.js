@@ -19,7 +19,7 @@ const baseStore = 2500;
 
 // ------------------------------------------------------------------ buildings
 // s: which section it is saved in (eden unless given), zone: what upgrades it, make: per second, burn: used up per second,
-// use: MW needed (gets an on/off switch), power: MW made, store: storage (@obl, @hell, @eden: each material of that place),
+// use: MW needed (gets an on/off switch), toggle: an on/off switch without using power, power: MW made, store: storage (@obl, @hell, @eden: each material of that place),
 // house: citizens, troops: soldiers, know / money: storage for those, morale: max morale,
 // seg: a project that only works once every segment is built
 const all = v => ({ '@obl': v });
@@ -27,7 +27,7 @@ export const obBuildings = {
     // The Hell planet: Soul Gems long before the fortress, so there are some saved up for the Black Hole reset
     soul_sifter:     { s: 'portal', zone: 'early', reqs: { soul_sift: 1 }, cost: { Money: 90000, Steel: 20000, Polymer: 10000 }, mult: 1.3, use: 50, make: { Soul_Gem: 1 / 3600 } },
     // The Deep Ocean of the home planet (interstellar age): the Coral Shelf, the Twilight Trench and the Sunken City
-    kelp_farm:       { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 600000, Titanium: 60000, Polymer: 30000 }, mult: 1.25, make: { Food: 40 } },
+    kelp_farm:       { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 600000, Titanium: 60000, Polymer: 30000 }, mult: 1.25, toggle: true, make: { Food: 40 } },
     tide_turbine:    { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 700000, Steel: 90000, Alloy: 40000 }, mult: 1.25, power: 18 },
     reef_homes:      { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 900000, Titanium: 80000, Nano_Tube: 20000 }, mult: 1.25, house: 3 },
     sub_pen:         { s: 'space', zone: 'ocean', reqs: { ocean: 1 }, cost: { Money: 650000, Steel: 80000, Iridium: 8000 }, mult: 1.25, store: { Steel: 60000, Titanium: 40000, Alloy: 30000, Polymer: 30000, Iridium: 20000, Adamantite: 15000 } },
@@ -159,6 +159,7 @@ function count(k){
     if (k === 'leviathan_gate' && !(global.race['ex_lev'] && global.race.ex_lev.won)){ return 0; }
     if (b.seg){ return n >= b.seg ? 1 : 0; }
     if (b.use && n){ return Math.min(n, global[obSec(k)][k].on || 0, p_on[k] || 0); }
+    if (b.toggle && n){ return Math.min(n, global[obSec(k)][k].on || 0); }
     return n;
 }
 function tech(k){ return global.tech && global.tech[k] ? global.tech[k] : 0; }

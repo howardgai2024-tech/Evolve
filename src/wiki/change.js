@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.16.1`,
+        date: `1/2/2027`,
+        changes: [
+            `Kelp Farms can be switched on and off.`
+        ]
+    },
+    {
         version: `3.16.0`,
         date: `1/2/2027`,
         changes: [

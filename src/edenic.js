@@ -85,10 +85,13 @@ export function exO(key){
     let base = exB(key, b.reqs, b.cost, b.mult, sec);
     base.effect = function(wiki){ return obEffect(key, wiki); };
     if (b.path){ base.condition = function(){ return global.race[b.path] ? true : false; }; }
-    if (b.use){
+    if (b.use || b.toggle){
         let buy = base.action;
-        base.desc = function(){ return `<div>${loc(`ex_${key}_title`)}</div><div class="has-text-special">${loc('requires_power')}</div>`; };
-        base.powered = function(){ return powerCostMod(b.use); };
+        if (b.use){
+            base.desc = function(){ return `<div>${loc(`ex_${key}_title`)}</div><div class="has-text-special">${loc('requires_power')}</div>`; };
+            base.powered = function(){ return powerCostMod(b.use); };
+        }
+        else { base.switchable = function(){ return true; }; }
         base.action = function(args){
             if (buy.call(this, args)){ powerOnNewStruct($(this)[0]); return true; }
             return false;
