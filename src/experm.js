@@ -9,7 +9,7 @@
 // Like every other perk they are switched off during Trial of the Gods.
 import { global } from './vars.js';
 import { loc } from './locale.js';
-import { exHooks, trialRelics, relicMax, relicKey, relicLevel } from './expansion2.js';
+import { exHooks, trialRelics, relicWorth, relicNeed, relicDone, relicKey, relicLevel } from './expansion2.js';
 import { vBind, messageQueue } from './functions.js';
 
 const gonePerks = {
@@ -276,7 +276,7 @@ export function godFavor(kind){
         let items = exShops[shop].items;
         Object.keys(items).forEach(function(k){ if (items[k].kind === kind){ total += Math.min(exLevel(shop, k), items[k].max || Infinity) * items[k].val; } });
     });
-    Object.keys(trialRelics).forEach(function(t){ if (trialRelics[t].kind === kind){ total += relicLevel(t) * trialRelics[t].val; } });
+    Object.keys(trialRelics).forEach(function(t){ if (trialRelics[t].kind === kind){ total += relicWorth(t, relicLevel(t)); } });
     return total;
 }
 exHooks.favor = godFavor;
@@ -317,7 +317,7 @@ export function exOwnedUpgrades(){
     });
     Object.keys(trialRelics).forEach(function(t){
         let lvl = relicLevel(t);
-        if (lvl > 0){ out.push({ name: loc(`ex11_relic_${relicKey(t)}`), lvl: loc('ex3_lvl_max',[lvl, relicMax]), desc: loc(`ex3_kind_${trialRelics[t].kind}`,[+(lvl * trialRelics[t].val).toFixed(2)]) }); }
+        if (lvl > 0){ out.push({ name: loc(`ex11_relic_${relicKey(t)}`), lvl: loc('ex3_lvl',[lvl]), desc: loc(`ex3_kind_${trialRelics[t].kind}`,[relicWorth(t, lvl)]) }); }
     });
     return out;
 }
@@ -583,17 +583,18 @@ export function shopIcon(kind, size){
 function relicPanel(parent){
     let cards = Object.keys(trialRelics).map(function(t){
         let r = trialRelics[t], lvl = relicLevel(t);
-        return `<div class="ex-card exRelic ${lvl >= relicMax ? 'ex-maxed' : (lvl ? 'ex-can' : 'ex-cant')}" style="border:.0625rem solid rgba(128,128,128,.5);padding:.35rem .5rem;display:flex;gap:.45rem;align-items:flex-start">
+        return `<div class="ex-card exRelic ${lvl ? 'ex-can' : 'ex-cant'}" style="border:.0625rem solid rgba(128,128,128,.5);padding:.35rem .5rem;display:flex;gap:.45rem;align-items:flex-start">
             ${shopIcon(r.kind)}<div style="flex:1;min-width:0">
-                <div class="has-text-warning">${loc(`ex11_relic_${relicKey(t)}`)} <span class="has-text-advanced">${loc('ex3_lvl_max',[lvl, relicMax])}</span></div>
-                <div>${loc('ex11_relic_each',[loc(`ex3_kind_${r.kind}`,[r.val])])}</div>
-                ${lvl ? `<div class="has-text-success">${loc('ex3_now',[loc(`ex3_kind_${r.kind}`,[+(lvl * r.val).toFixed(2)])])}</div>` : ''}
+                <div class="has-text-warning">${loc(`ex11_relic_${relicKey(t)}`)} <span class="has-text-advanced">${loc('ex3_lvl',[lvl])}</span></div>
+                ${lvl ? `<div class="has-text-success">${loc('ex3_now',[loc(`ex3_kind_${r.kind}`,[relicWorth(t, lvl)])])}</div>` : ''}
+                <div>${loc('ex14_relic_next',[loc(`ex3_kind_${r.kind}`,[relicWorth(t, lvl + 1)])])}</div>
+                <div>${loc('ex14_relic_need',[relicDone(t), relicNeed(lvl)])}</div>
                 <div class="has-text-advanced">${loc('ex11_relic_from',[loc(`ex9_reset_${relicKey(t)}`)])}</div>
             </div></div>`;
     }).join('');
     parent.append(`<div id="exRelics" style="margin:.6rem 0 1rem 0;max-width:62rem">
         <h3 class="has-text-warning">${loc('ex11_relic_head')}</h3>
-        <div class="has-text-advanced" style="margin-bottom:.3rem">${loc('ex11_relic_desc',[relicMax])}</div>
+        <div class="has-text-advanced" style="margin-bottom:.3rem">${loc('ex11_relic_desc')}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.4rem">${cards}</div></div>`);
 }
 

@@ -4,7 +4,7 @@
 // Everything lives in global.race.godstones, so it belongs to the current run and resets with it.
 import { global } from './vars.js';
 import { loc } from './locale.js';
-import { exHooks, trialResets, trialGains, trialRelics, relicMax, relicKey, relicLevel } from './expansion2.js';
+import { exHooks, trialResets, trialGains, trialRelics, relicWorth, relicNeed, relicDone, relicKey, relicLevel } from './expansion2.js';
 import { vBind, clearElement, messageQueue } from './functions.js';
 import { progressPanel } from './exprogress.js';
 
@@ -120,7 +120,7 @@ export function godPenalty(blessing){
     let v = b.base + b.step * Math.min(lvl, godMaxLevel);
     // Divine Favor makes every penalty a little weaker (towards 1, or 0 for morale)
     let none = blessing === 'spirit' ? 0 : 1;
-    return +(none + (v - none) * (1 - exHooks.favor('gods_mercy') / 100)).toFixed(4);
+    return +(none + (v - none) * (1 - Math.min(90, exHooks.favor('gods_mercy')) / 100)).toFixed(4);
 }
 
 // Called every game tick: keeps the tab visible during a Trial and hands out stones for finished quest sets
@@ -205,7 +205,7 @@ export function drawTrialTab(){
                 return Object.keys(trialResets).map(function(t){
                     let g = trialGains(t);
                     return { key: t, name: loc(`ex9_reset_${t.replace(' ', '_')}`), list: Object.keys(g).map(c => `${g[c]} ${loc(`ex3_cur_${c}`)}`).join(', '),
-                        relic: `${loc(`ex11_relic_${relicKey(t)}`)} (${loc('ex3_lvl_max',[relicLevel(t), relicMax])}): ${loc(`ex3_kind_${trialRelics[t].kind}`,[trialRelics[t].val])}` };
+                        relic: `${loc(`ex11_relic_${relicKey(t)}`)} (${loc('ex3_lvl',[relicLevel(t)])}): ${loc('ex14_relic_next',[loc(`ex3_kind_${trialRelics[t].kind}`,[relicWorth(t, relicLevel(t) + 1)])])} ${loc('ex14_relic_need',[relicDone(t), relicNeed(relicLevel(t))])}` };
                 });
             },
             canAwaken(){

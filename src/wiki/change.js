@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.14.1`,
+        date: `1/1/2027`,
+        changes: [
+            `Trial Relics have no highest level any more. Each level adds a bit less than the one before and needs more Trials (1, 1, 2, 2, 3, 3...). The levels you have stay, and none of them got weaker.`
+        ]
+    },
+    {
         version: `3.14.0`,
         date: `1/1/2027`,
         changes: [

@@ -246,9 +246,26 @@ export const trialResets = {
     'leviathan':     { favor: 20, spark: 3, ichor: 3, curse: 3 },
     'extinction':    { favor: 40, spark: 14, ichor: 14, curse: 14, echo: 5 }
 };
-// A relic only that reset gives: one level every time you end a Trial with it. They are kept, never spent, and work during a
-// Trial too. kind and val work like the shop perks in experm.js (val per level)
-export const relicMax = 10;
+// A relic only that reset gives, raised by ending Trials with it. They are kept, never spent, and work during a Trial too.
+// There is no highest level, but every level adds less than the one before and needs more Trials. Level 10 gives val x 10
+export function relicWorth(type, lvl){ return lvl > 0 ? +(trialRelics[type].val * 10 * Math.log(1 + lvl / 5) / Math.log(3)).toFixed(2) : 0; }
+// Trials needed to go from this level to the next: 1, 1, 2, 2, 3, 3...
+export function relicNeed(lvl){ return 1 + Math.floor(lvl / 2); }
+// Trials already done toward the next level
+export function relicDone(type){
+    let d = global.stats && global.stats['ex3'] && global.stats.ex3['relic_p'];
+    return d && d[type] > 0 ? Math.floor(d[type]) : 0;
+}
+// one more Trial ended with this reset; true if the relic went up a level
+export function relicGain(type){
+    let s = global.stats.ex3, lvl = relicLevel(type);
+    if (!s['relic_p'] || typeof s.relic_p !== 'object'){ s['relic_p'] = {}; }
+    s.relic_p[type] = relicDone(type) + 1;
+    if (s.relic_p[type] < relicNeed(lvl)){ return false; }
+    s.relic_p[type] = 0;
+    s.relic[type] = lvl + 1;
+    return true;
+}
 export const trialRelics = {
     'mad':           { kind: 'army',         val: 1 },
     'bioseed':       { kind: 'growth',       val: 2 },
@@ -272,7 +289,7 @@ export const trialRelics = {
 export function relicKey(type){ return type.replace(' ', '_'); }
 export function relicLevel(type){
     let r = global.stats && global.stats['ex3'] && global.stats.ex3['relic'];
-    return r && r[type] > 0 ? Math.min(relicMax, Math.floor(r[type])) : 0;
+    return r && r[type] > 0 ? Math.floor(r[type]) : 0;
 }
 // {resource: amount} for ending the current run with this reset; empty outside a Trial and for saves changed outside the game
 export function trialGains(type){

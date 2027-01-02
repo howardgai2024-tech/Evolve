@@ -5,7 +5,7 @@ import { unlockAchieve, unlockFeat, checkAchievements, universeAffix, alevel } f
 import { trialUnseal } from './functions.js';
 import { perkRank } from './functions.js';
 import { skRecord } from './exskilled.js';
-import { exStarGain, exHooks, towerHooks, trialGains, trialRelics, relicMax, relicKey, relicLevel } from './expansion2.js';
+import { exStarGain, exHooks, towerHooks, trialGains, trialRelics, relicGain, relicNeed, relicDone, relicKey, relicLevel } from './expansion2.js';
 import { levScales } from './extower.js';
 import { ex3 } from './experm.js';
 import { loc } from './locale.js';
@@ -1573,9 +1573,9 @@ function expansionChallengeCheck(type){
         won.forEach(function(c){ ex3()[c] += gains[c]; });
         ex3().trials++;
         // and the relic only this reset gives
-        if (trialRelics[type] && relicLevel(type) < relicMax){
-            ex3().relic[type] = relicLevel(type) + 1;
-            messageQueue(loc('ex11_relic_won',[loc(`ex11_relic_${relicKey(type)}`), ex3().relic[type]]),'special',false,['progress']);
+        if (trialRelics[type]){
+            let up = relicGain(type), name = loc(`ex11_relic_${relicKey(type)}`);
+            messageQueue(up ? loc('ex11_relic_won',[name, relicLevel(type)]) : loc('ex14_relic_part',[name, relicDone(type), relicNeed(relicLevel(type))]),'special',false,['progress']);
         }
         messageQueue(loc('ex9_favor_won',[won.map(c => `${gains[c]} ${loc(`ex3_cur_${c}`)}`).join(', ')]),'special',false,['progress']);
     }
