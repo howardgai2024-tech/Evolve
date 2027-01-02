@@ -1,14 +1,14 @@
 // Expansion 3.0 core: superusers, the Trial of the Gods seal, low-FPS lite mode, offline play (service worker),
 // the movable changelog, new random events (with temporary buffs) and pets.
-import { global, exTrialSeal, exIsSuper, webWorker, exTabClaim } from './vars.js';
+import { global, sizeApproximation, exTrialSeal, exIsSuper, webWorker, exTabClaim } from './vars.js';
 import { loc } from './locale.js';
 import { exHooks } from './expansion2.js';
-import { messageQueue, vBind, drawPet } from './functions.js';
+import { messageQueue, vBind, drawPet, popover } from './functions.js';
 import { arenaOpts } from './exarena.js';
 import { skStatusText } from './exskilled.js';
 import { obSum, obOceanDaily } from './exobuild.js';
 import { weeklyBadge, weeklyPlanetBack } from './exweekly.js';
-import { ex3 } from './experm.js';
+import { ex3, trialHold, holdValue, emberBonus } from './experm.js';
 
 // ------------------------------------------------------------------ save hook (called right before every save)
 export function exSaveHook(){
@@ -410,6 +410,8 @@ export function exCoreInit(){
     registerOffline();
     if (!global.settings['exLite']){ global.settings['exLite'] = 'auto'; }
     applyLite(global.settings['exLite'] === 'on');
+    sideCurrencies();
+    setInterval(sideCurrencies, 1000);     // also before you have a species, when no days pass
     requestAnimationFrame(fpsWatch);
     if (global.race && global.race['ex_tainted_msg']){
         let back = global.race['ex_tainted_msg'] === 2;
@@ -431,27 +433,34 @@ function skStatus(){
     }
     el.textContent = t;
 }
-// sidebar: the permanent currencies you hold (only those you have earned)
+// sidebar: every permanent currency you hold, as a row of its own under Plasmids, Phage and the others (value: its shop)
+const sideRows = { favor: 'gods', spark: 'spark', ichor: 'ichor', curse: 'curse', echo: 'echo', sigils: 'tower', embers: '', shards: 'void', relics: 'altar', marks: 'conquest', scales: 'leviathan' };
+function sideText(c){
+    let out = '', held = trialHold[c] ? holdValue(c, ex3()[c]) : 0;
+    if (held){ out += `<div class="has-text-success">${loc('ex18_side_hold',[loc(c === 'echo' ? 'ex9_hold_all' : `ex3_kind_${trialHold[c].kinds[0]}`,[held])])}</div>`; }
+    if (!sideRows[c]){ let b = emberBonus(ex3()[c]); return `<div>${loc('ex18_side_embers',[+b.toFixed(2), +(b / 2).toFixed(2)])}</div>`; }
+    return `${out}<div>${loc(`ex3_shop_${sideRows[c]}_desc`)}</div><div class="has-text-caution">${loc('ex18_side_where')}</div>`;
+}
 function sideCurrencies(){
-    let e = global.stats && global.stats.ex3 ? global.stats.ex3 : null;
-    let host = document.getElementById('resources');
-    if (!e || !host){ return; }
-    let rows = [['sigils','#e0884a'],['embers','#ff6a3a'],['shards','#b57cff'],['relics','#ffd66b'],['marks','#7cc4ff']].filter(r => e[r[0]] > 0);
-    let el = document.getElementById('exSideCur');
-    if (!rows.length){ if (el){ el.remove(); } return; }
-    if (!el){
-        el = document.createElement('div');
-        el.id = 'exSideCur';
-        el.style.cssText = 'font-size:.8rem;padding:.2rem .4rem;border-top:1px solid rgba(255,255,255,.15)';
-    }
-    // inside the scrolling list: below it, the column would be taller than the window
-    if (el.parentNode !== host || el.nextSibling){ host.appendChild(el); }
-    let html = rows.map(r => `<div style="display:flex;justify-content:space-between;color:${r[1]}"><span>${loc(`ex3_cur_${r[0]}`)}</span><span>${Math.floor(e[r[0]]).toLocaleString()}</span></div>`).join('');
-    if (el.dataset.h !== html){ el.dataset.h = html; el.innerHTML = html; }
+    let host = $('#resources'), e = global.stats && global.stats.ex3 ? global.stats.ex3 : null;
+    if (!e || !host.length){ return; }
+    let have = Object.keys(sideRows).filter(c => Math.floor(e[c] || 0) > 0);
+    Object.keys(sideRows).forEach(c => { if (!have.includes(c)){ $(`#resEx_${c}`).remove(); } });
+    have.forEach(function(c){
+        if ($(`#resEx_${c}`).length){ return; }
+        host.append(`<div id="resEx_${c}" class="resource"><div><span class="res has-text-special">${loc(`ex3_cur_${c}`)}</span><span class="count"></span></div></div>`);
+        popover(`resEx_${c}`, function(){ return $(`<div>${sideText(c)}</div>`); });
+    });
+    // the game rebuilds its list now and then: keep these rows together at the end
+    let last = host.children().slice(host.children().length - have.length).toArray().map(el => el.id);
+    if (have.some((c, i) => last[i] !== `resEx_${c}`)){ have.forEach(c => host.append($(`#resEx_${c}`))); }
+    have.forEach(function(c){
+        let count = $(`#resEx_${c} .count`), text = `${sizeApproximation(Math.floor(e[c]), 3, false, true)}`;
+        if (count.text() !== text){ count.text(text); }
+    });
 }
 export function exCoreDaily(){
     skStatus();
-    sideCurrencies();
     weeklyBadge();
     eventTick();
     obOceanDaily();

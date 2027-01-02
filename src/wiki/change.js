@@ -3,6 +3,13 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.20.2`,
+        date: `1/2/2027`,
+        changes: [
+            `Divine Favor, Ascendant Sparks, Divine Ichor, Cursed Stones, Echoes of Oblivion, Leviathan Scales and the other permanent currencies are now listed on the side under Plasmids, also right after a reset. Hover over one to see what it does.`
+        ]
+    },
+    {
         version: `3.20.1`,
         date: `1/2/2027`,
         changes: [
