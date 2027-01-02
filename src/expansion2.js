@@ -7,7 +7,7 @@ import { loc } from './locale.js';
 
 // Late-bound helpers (set by functions.js once it has loaded) so this file never imports it.
 export const exHooks = {
-    obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, favor(){ return 0; }, holdBonus(){ return 0; }, masteryRecalc(){}, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
+    obMorale(){ return 0; }, mastery(){ return 0; }, modeBonus(){ return 0; }, eventBonus(){ return 0; }, permBonus(){ return 0; }, permKnowMult(){ return 1; }, favor(){ return 0; }, plasmids(){ return [0,0,0]; }, holdBonus(){ return 0; }, masteryRecalc(){}, govBonus(){ return 0; }, petBonus(){ return 0; }, arpaBonus(){ return 0; } };
 
 // Expansion 3.0: hooks for extower.js (kept here because this file always loads first)
 export const towerHooks = { alevel(){ return 1; }, unlockAchieve(){}, pharaohReset(){}, render(){}, renderSpace(){}, oceanGone(){} };

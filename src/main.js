@@ -41,6 +41,7 @@ import { exGovMorale, exGovProd, exGovDaily } from './civics.js';
 import { autoResTick } from './exautores.js';
 import { autoResOn } from './expansion2.js';
 import { scenRank } from './functions.js';
+exHooks.plasmids = function(){ return plasmidBonus('raw'); };
 godMigrate();
 scenarioClamp();
 trialSeal();

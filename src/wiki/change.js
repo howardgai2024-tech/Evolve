@@ -3,6 +3,17 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.19.0`,
+        date: `1/2/2027`,
+        changes: [
+            `Prestige resources now work in the Deep Ocean. Plasmids (Anti-Plasmids in the Antimatter universe) and Harmony Crystals give more Deep Sea materials, Phage gives more storage and Dark Energy gives more power. Each has less and less effect the more you have, and the buildings show how much.`,
+            `Deep Ocean buildings cost 1.5 times as much, and 2.5 times as many Deep Sea materials. Deep Sea research also costs 2.5 times as many materials, but the same Knowledge.`,
+            `Much more Deep Ocean storage: 2,000 of every material from the start instead of 500, 3 times as much from Pearl Vaults, 4 times as much from Sunken Hoards, and twice as much from Submarine Pens and the two Money storages.`,
+            `The Hall of Tablets gives 30,000 max Knowledge instead of 120,000.`,
+            `What a Pearl Diver finds every second is now only shown on the Pearl Diver job, not on the station.`
+        ]
+    },
+    {
         version: `3.18.0`,
         date: `1/2/2027`,
         changes: [

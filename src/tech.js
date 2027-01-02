@@ -16191,7 +16191,7 @@ const techs = {
         grant: ['ocean_tools',1],
         cost: {
             Knowledge(){ return 550000; },
-            Pearl(){ return 300; }
+            Pearl(){ return 750; }
         },
         effect(){ return loc('tech_ex_pressure_forging_effect',[races[global.race.species].home]); },
         action(){
@@ -16201,16 +16201,16 @@ const techs = {
             return false;
         }
     },
-    ex_diver_bunks: oceanTech('ex_diver_bunks', { ocean: 2 }, ['ocean_house',1], { Knowledge: 480000, Pearl: 150 }),
-    ex_coral_cutting: oceanTech('ex_coral_cutting', { ocean: 2, ocean_house: 1 }, ['ocean_dive',1], { Knowledge: 580000, Pearl: 350 }),
-    ex_twin_airlocks: oceanTech('ex_twin_airlocks', { ocean: 2, ocean_house: 1, ocean_dive: 1 }, ['ocean_house',2], { Knowledge: 650000, Pearl: 400, Black_Coral: 250 }),
-    ex_amber_lamps: oceanTech('ex_amber_lamps', { ocean: 3, ocean_dive: 1 }, ['ocean_dive',2], { Knowledge: 750000, Pearl: 500, Black_Coral: 400 }),
-    ex_living_pods: oceanTech('ex_living_pods', { ocean: 3, ocean_house: 2, ocean_dive: 2 }, ['ocean_house',3], { Knowledge: 850000, Black_Coral: 500, Sea_Amber: 300 }),
-    ex_glow_seeds: oceanTech('ex_glow_seeds', { ocean: 2, ocean_tools: 1 }, ['ocean_glow',1], { Knowledge: 600000, Pearl: 250 }),
-    ex_moon_nets: oceanTech('ex_moon_nets', { ocean: 2, ocean_dive: 1, ocean_glow: 1 }, ['ocean_moon',1], { Knowledge: 680000, Black_Coral: 200, Glowkelp: 200 }),
-    ex_tide_forging: oceanTech('ex_tide_forging', { ocean: 3, ocean_moon: 1 }, ['ocean_forge',1], { Knowledge: 780000, Black_Coral: 450, Moon_Jelly: 200 }),
-    ex_tablet_diving: oceanTech('ex_tablet_diving', { ocean: 3, ocean_dive: 2, ocean_glow: 1 }, ['ocean_tablet',1], { Knowledge: 800000, Sea_Amber: 200, Glowkelp: 350 }),
-    ex_sea_tongue: oceanTech('ex_sea_tongue', { ocean: 3, ocean_tools: 1, ocean_forge: 1, ocean_tablet: 1 }, ['ocean_tools',2], { Knowledge: 1000000, Moon_Jelly: 300, Tidesteel: 200, Sunken_Tablet: 100 }),
+    ex_diver_bunks: oceanTech('ex_diver_bunks', { ocean: 2 }, ['ocean_house',1], { Knowledge: 480000, Pearl: 375 }),
+    ex_coral_cutting: oceanTech('ex_coral_cutting', { ocean: 2, ocean_house: 1 }, ['ocean_dive',1], { Knowledge: 580000, Pearl: 875 }),
+    ex_twin_airlocks: oceanTech('ex_twin_airlocks', { ocean: 2, ocean_house: 1, ocean_dive: 1 }, ['ocean_house',2], { Knowledge: 650000, Pearl: 1000, Black_Coral: 625 }),
+    ex_amber_lamps: oceanTech('ex_amber_lamps', { ocean: 3, ocean_dive: 1 }, ['ocean_dive',2], { Knowledge: 750000, Pearl: 1250, Black_Coral: 1000 }),
+    ex_living_pods: oceanTech('ex_living_pods', { ocean: 3, ocean_house: 2, ocean_dive: 2 }, ['ocean_house',3], { Knowledge: 850000, Black_Coral: 1250, Sea_Amber: 750 }),
+    ex_glow_seeds: oceanTech('ex_glow_seeds', { ocean: 2, ocean_tools: 1 }, ['ocean_glow',1], { Knowledge: 600000, Pearl: 625 }),
+    ex_moon_nets: oceanTech('ex_moon_nets', { ocean: 2, ocean_dive: 1, ocean_glow: 1 }, ['ocean_moon',1], { Knowledge: 680000, Black_Coral: 500, Glowkelp: 500 }),
+    ex_tide_forging: oceanTech('ex_tide_forging', { ocean: 3, ocean_moon: 1 }, ['ocean_forge',1], { Knowledge: 780000, Black_Coral: 1125, Moon_Jelly: 500 }),
+    ex_tablet_diving: oceanTech('ex_tablet_diving', { ocean: 3, ocean_dive: 2, ocean_glow: 1 }, ['ocean_tablet',1], { Knowledge: 800000, Sea_Amber: 500, Glowkelp: 875 }),
+    ex_sea_tongue: oceanTech('ex_sea_tongue', { ocean: 3, ocean_tools: 1, ocean_forge: 1, ocean_tablet: 1 }, ['ocean_tools',2], { Knowledge: 1000000, Moon_Jelly: 750, Tidesteel: 500, Sunken_Tablet: 250 }),
     ex_ember_charts: {
         id: 'tech-ex_ember_charts',
         title(){ return loc('tech_ex_ember_charts'); },
