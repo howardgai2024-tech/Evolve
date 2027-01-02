@@ -1518,7 +1518,9 @@ function favorMastery(){
         });
     }
     if (own > 0 && global.race['divine_trial']){
-        total += Math.max(0, masteryType(global.race.universe, false, true, true) - masteryType(global.race.universe, false, true)) * own;
+        // never past 75% of what the same run without the Trial would have, so the Trial stays the harder one
+        let room = masteryType(global.race.universe, false, false, true) * 0.75 - masteryType(global.race.universe);
+        total += Math.max(0, Math.min(room, (masteryType(global.race.universe, false, true, true) - masteryType(global.race.universe, false, true)) * own));
     }
     return total;
 }

@@ -3,6 +3,14 @@ import { clearElement } from './../functions.js';
 
 export const changeList = [
     {
+        version: `3.14.2`,
+        date: `1/1/2027`,
+        changes: [
+            `Trial of the Gods always stays harder than a 9-star run: Blessings, Divine Favor and relics together can remove up to three quarters of each penalty, never all of it.`,
+            `At most 75% of your permanent upgrades, scenario perks and lost Mastery can work during a Trial.`
+        ]
+    },
+    {
         version: `3.14.1`,
         date: `1/1/2027`,
         changes: [

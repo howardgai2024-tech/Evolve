@@ -8,7 +8,8 @@ import { exHooks, trialResets, trialGains, trialRelics, relicWorth, relicNeed, r
 import { vBind, clearElement, messageQueue } from './functions.js';
 import { progressPanel } from './exprogress.js';
 
-// Each Blessing has 5 levels; each level costs one God Stone.
+// Each Blessing has 5 levels; each level costs one God Stone. The steps show what the penalty alone would fall to, but a
+// quarter of every penalty always stays (see godPenalty)
 export const godBlessings = {
     wisdom:     { base: 2,   step: -0.2  },  // Knowledge costs x2 -> x1
     prosperity: { base: 1.5, step: -0.1  },  // build costs +50% -> +0%
@@ -20,6 +21,7 @@ export const godBlessings = {
     spirit:     { base: -25, step: 5     }   // max morale -25 -> 0
 };
 export const godMaxLevel = 5;
+export const godKeep = 0.25;   // share of every penalty that always stays
 
 function pop(){ return global.resource[global.race.species] ? global.resource[global.race.species].amount : 0; }
 function know(){ return global.resource['Knowledge'] ? global.resource.Knowledge.max : 0; }
@@ -117,10 +119,11 @@ function questNeed(quest){ return Math.max(1, Math.ceil(quest.target * (1 - exHo
 export function godPenalty(blessing){
     let b = godBlessings[blessing];
     let lvl = global.race['godstones'] && global.race.godstones.up ? (global.race.godstones.up[blessing] || 0) : 0;
-    let v = b.base + b.step * Math.min(lvl, godMaxLevel);
-    // Divine Favor makes every penalty a little weaker (towards 1, or 0 for morale)
     let none = blessing === 'spirit' ? 0 : 1;
-    return +(none + (v - none) * (1 - Math.min(90, exHooks.favor('gods_mercy')) / 100)).toFixed(4);
+    // Blessings and Divine Favor work together, but never remove the last quarter: a Trial has to stay harder than a
+    // 9-star run, whatever you own
+    let left = (1 - Math.min(lvl, godMaxLevel) / godMaxLevel) * (1 - Math.min(100, exHooks.favor('gods_mercy')) / 100);
+    return +(none + (b.base - none) * (godKeep + (1 - godKeep) * left)).toFixed(4);
 }
 
 // Called every game tick: keeps the tab visible during a Trial and hands out stones for finished quest sets

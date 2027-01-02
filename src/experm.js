@@ -277,9 +277,11 @@ export function godFavor(kind){
         Object.keys(items).forEach(function(k){ if (items[k].kind === kind){ total += Math.min(exLevel(shop, k), items[k].max || Infinity) * items[k].val; } });
     });
     Object.keys(trialRelics).forEach(function(t){ if (trialRelics[t].kind === kind){ total += relicWorth(t, relicLevel(t)); } });
-    return total;
+    // what normally doesn't work in a Trial never works in full there, so a Trial stays behind a 9-star run
+    return trialShares.includes(kind) ? Math.min(75, total) : total;
 }
 exHooks.favor = godFavor;
+const trialShares = ['gods_perm','gods_perk','gods_mastery'];
 // Just holding a Trial resource gives a bonus: mult x ln(1 + amount / div), so each one adds less than the one before.
 // Works during a Trial too. Echoes of Oblivion raise everything at once.
 export const trialHold = {
